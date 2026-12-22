@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
+import ssh2 from "ssh2";
 import { withRemote } from "../src/deploy/remote.js";
 import { sftp } from "../src/deploy/sftp.js";
 import { listDist, sha256 } from "../src/dist.js";
@@ -113,6 +114,15 @@ async function cutAt(step, action) {
     server.control.failOn = () => false;
   }
 }
+
+test("small requests are sent at once, not held back by TCP", async (t) => {
+  const noDelay = t.mock.method(ssh2.Client.prototype, "setNoDelay");
+  await sftp.plan(local, site, await build(FIRST), {});
+  assert.deepEqual(
+    noDelay.mock.calls.map((call) => call.arguments),
+    [[true]],
+  );
+});
 
 test("a cut in any step of an update can be undone", async () => {
   let step = 0;

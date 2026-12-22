@@ -156,7 +156,7 @@ export async function withRemote(settings, use, { timeout = OPERATION_TIMEOUT } 
   const login = await credentials();
   let seen;
   try {
-    await client.connect({
+    const connected = client.connect({
       host: settings.host,
       port: settings.port,
       username: settings.user,
@@ -167,6 +167,9 @@ export async function withRemote(settings, use, { timeout = OPERATION_TIMEOUT } 
         return seen === settings.host_key;
       },
     });
+    // Each request waits for its answer: without this, TCP holds small packets back about 40 ms.
+    client.client.setNoDelay(true);
+    await connected;
   } catch (cause) {
     await remote.close();
     if (seen && seen !== settings.host_key) {

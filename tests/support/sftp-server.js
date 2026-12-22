@@ -109,6 +109,7 @@ export async function startSftpServer(root, { password = "test-password" } = {})
   const clients = new Set();
   const server = new Server({ hostKeys: [key.private] }, (client) => {
     clients.add(client);
+    client.setNoDelay(true);
     client.on("error", () => undefined);
     client.on("close", () => clients.delete(client));
     client.on("authentication", (context) => {
