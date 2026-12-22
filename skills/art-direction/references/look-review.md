@@ -6,7 +6,8 @@ The question is not "is it different?" but "would a good studio publish it this 
 references, the user's request in their words and this page: not your reasons. Without them, finish
 something else first and score each line by pointing at a place in a capture.
 
-**With what:** captures of each screen of the page at 1440 × 900 and 390 × 844, at real size. A long
+**With what:** captures of each screen of the page at 1440 × 900 and 390 × 844, at real size,
+and the first screen at 820, 1024 and 1920. A long
 page shrunk to one picture hides everything this review looks for.
 
 Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.

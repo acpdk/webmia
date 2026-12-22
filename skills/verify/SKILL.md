@@ -45,7 +45,7 @@ There is no option to skip a check. If a check is wrong, report it as a bug in W
    fault in the layout. Then build and check again.
 4. **Look.** Open every screenshot in `.webmia/screenshots/`. Look for text over images, cut words,
    lonely elements, empty areas and anything `design.avoid` lists. The command also narrows the page to
-   320 and 960 px, without a capture. If the look review in `design.md` is older than this build,
+   320, 960 and 1920 px, without a capture. If the look review in `design.md` is older than this build,
    repeat it.
 5. **By hand**, because no tool sees it:
    - Tab through each page: the focus is visible, in reading order, and never trapped.

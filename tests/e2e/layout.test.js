@@ -31,14 +31,16 @@ async function layoutOf({ body, css = "", direction = "ltr" }) {
     screenshots: join(base, `screenshots-${pages}`),
   });
   return problems
-    .filter(({ rule }) => ["overflow", "covered-text", "reversed-number", "inner-scroll"].includes(rule))
+    .filter(({ rule }) =>
+      ["overflow", "covered-text", "reversed-number", "inner-scroll", "covered-control"].includes(rule),
+    )
     .map(({ rule, detail }) => `${rule}: ${detail}`);
 }
 
 const DRAWING =
   '<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h10v10H0z" fill="#c33"/></svg>';
 const OVER = "position: absolute; top: 0; left: 0; width: 200px; height: 60px; pointer-events: none;";
-const everyWidth = (text) => [360, 320, 1440, 960].map((width) => `covered-text: ${text(width)}`);
+const everyWidth = (text) => [360, 320, 1440, 960, 1920].map((width) => `covered-text: ${text(width)}`);
 
 test("finds text under a drawing, an image or a decoration, at every width", async () => {
   const expected = everyWidth((width) => `1 word(s) cannot be read at ${width} px: Hidden`).sort();
@@ -63,12 +65,20 @@ test("finds text that is covered only between a phone and a desktop", async () =
   assert.deepEqual(problems, ["covered-text: 1 word(s) cannot be read at 960 px: Hidden"]);
 });
 
+test("finds covered text in plain black", async () => {
+  const problems = await layoutOf({
+    body: `<div class="box"><p>Hidden</p>${DRAWING}</div>`,
+    css: `body { color: #000; } .box { position: relative; } svg { ${OVER} }`,
+  });
+  assert.equal(problems.length, 5);
+});
+
 test("finds covered text far down a long page", async () => {
   const problems = await layoutOf({
     body: `<div class="tall"></div><div class="box"><p>Hidden</p>${DRAWING}</div>`,
     css: `.tall { height: 9000px; } .box { position: relative; } svg { ${OVER} }`,
   });
-  assert.equal(problems.length, 4);
+  assert.equal(problems.length, 5);
 });
 
 test("accepts text over a drawing, hidden on purpose, clipped, or in a scrolling box", async () => {
@@ -116,12 +126,43 @@ test("accepts outlined, transparent, cut short, late and decorative letters", as
   assert.deepEqual(problems, []);
 });
 
+test("finds a button under a transparent layer, and accepts those that answer", async () => {
+  const problems = await layoutOf({
+    body: `<div class="bar"></div><p><button>Under</button></p><p><button><span>Fine</span></button></p>
+      <label class="switch"><input type="checkbox"><span class="track"></span></label>
+      <a class="skip" href="#x">Skip</a><p id="x">${"Words that fill a line. ".repeat(20)}<a href="#x">A long
+      link that takes more than one line of this paragraph</a></p>`,
+    css: `h1 { height: 0; margin: 0; font-size: 0; } .bar { position: absolute; inset: 0 0 auto; height: 60px; }
+      .switch { position: relative; display: block; width: 50px; height: 24px; }
+      .track { position: absolute; inset: 0; background: #ccc; }
+      .skip { position: absolute; clip-path: inset(50%); }`,
+  });
+  assert.equal(problems.length, 5, problems.join());
+  assert.ok(
+    problems.every((problem) => problem.startsWith('covered-control: "Under"')),
+    problems.join(),
+  );
+});
+
+test("finds a button that is off the page, and accepts a link that comes in with the focus", async () => {
+  const problems = await layoutOf({
+    body: '<a class="skip" href="#x">Skip</a><div id="x" class="photo"><button>Sun</button></div>',
+    css: `.skip { position: absolute; left: -999px; } .skip:focus { left: 0; }
+      .photo { position: relative; overflow: clip; height: 200px; } .photo button { position: absolute; left: 105%; }`,
+  });
+  assert.equal(problems.length, 5, problems.join());
+  assert.ok(
+    problems.every((problem) => problem.startsWith('covered-control: "Sun"')),
+    problems.join(),
+  );
+});
+
 test("warns when a box scrolls instead of the page", async () => {
   const problems = await layoutOf({
     body: '<div class="app" tabindex="0"><p class="tall">Text</p></div>',
     css: ".app { height: 100vh; overflow: auto; } .tall { height: 3000px; }",
   });
-  assert.equal(problems.length, 4);
+  assert.equal(problems.length, 5);
   assert.match(problems[0], /^inner-scroll/);
 });
 
@@ -187,4 +228,5 @@ test("measures drawings by their box, and ignores textures and hidden pictures",
   assert.equal(await firstScreen("cover", box, ".fill { background: url(/x.png) no-repeat; }"), 0);
   assert.equal(await firstScreen("faint", image, ".fill { opacity: 0; }"), 2);
   assert.equal(await firstScreen("under", image + box, "div { background: #fff; }"), 2);
+  assert.equal(await firstScreen("under-black", image + box, "div { background: #000; }"), 2);
 });

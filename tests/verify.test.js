@@ -140,6 +140,12 @@ test("finds invented numbers in buttons, options, shared cards and false steps",
   assert.deepEqual(rulesOf(await check({ change })), ["unconfirmed-number"]);
 });
 
+test("the marks of a drawn scale are not facts, but a drawn claim is", async () => {
+  const drawing = (text) => `<svg aria-hidden="true" viewBox="0 0 9 9"><text>${text}</text></svg>`;
+  assert.deepEqual(await check({ body: drawing("1 250") }), []);
+  assert.deepEqual(rulesOf(await check({ body: drawing("5000 clients") })), ["unconfirmed-number"]);
+});
+
 test("numbers inside a name are not facts", async () => {
   assert.deepEqual(await check({ body: "<p>B2B and CO2, on A4.</p>" }), []);
 });
