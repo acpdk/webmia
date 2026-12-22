@@ -198,6 +198,33 @@ function scrollsInside() {
   );
 }
 
+/** Runs in the page. Finds what can be pressed and has something else on top at its centre. */
+function coveredControls() {
+  const controls = document.querySelectorAll("a[href], button, input, select, textarea, summary");
+  const names = [];
+  for (const control of controls) {
+    if (!control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+      continue;
+    }
+    control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    // A link in a sentence can take two lines, and the centre of both is outside of it.
+    const [{ left, top, width, height } = {}] = control.getClientRects();
+    const stack = document.elementsFromPoint(left + width / 2, top + height / 2);
+    const [first] = stack;
+    const label = first?.closest("label");
+    const answers =
+      control.contains(first) || first?.contains(control) || (label && label === control.closest("label"));
+    // One that is cut out of the page, such as a link to skip the menu, is not in the stack.
+    if (stack.includes(control) && !answers) {
+      names.push(
+        (control.textContent.trim() || control.getAttribute("aria-label") || control.tagName).slice(0, 40),
+      );
+    }
+  }
+  scrollTo({ top: 0, behavior: "instant" });
+  return names;
+}
+
 /** Checks the page at its present width: nothing sticks out, is covered or reads backwards. */
 export async function layoutProblems(address, page) {
   const { width } = page.viewportSize();
@@ -207,6 +234,7 @@ export async function layoutProblems(address, page) {
   const { words, reversed } = await page.evaluate(readWords);
   const covered = await coveredWords(page, words);
   const listed = covered.slice(0, MAX_REPORTED).join(", ");
+  const blocked = await page.evaluate(coveredControls);
   return [
     ...(overflow > 0
       ? [error("overflow", address, `is ${overflow} px wider than the screen at ${width} px`)]
@@ -224,6 +252,11 @@ export async function layoutProblems(address, page) {
           },
         ]
       : []),
+    ...blocked
+      .slice(0, MAX_REPORTED)
+      .map((name) =>
+        error("covered-control", address, `"${name}" cannot be pressed at ${width} px: something is on top`),
+      ),
     ...reversed.map((phone) => error("reversed-number", address, `shows ${phone} backwards`)),
   ];
 }

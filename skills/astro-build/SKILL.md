@@ -88,6 +88,8 @@ Ask in the user's language. In a run without questions, take the recommended opt
 - `first-screen` → the home page opens without a picture → go back to `art-direction`, step 2.
 - `covered-text` → a picture or drawing lies over a word at that width → move it with `grid-column`, or
   give the text its own layer with `position: relative`.
+- `covered-control` → a layer, often a transparent header, takes the press → `pointer-events: none` on
+  the layer, or room above the button.
 - `unconfirmed-number` on the numbers of steps → write them with a CSS counter.
 - `inner-scroll` → a box scrolls instead of the page, and its lower part goes unchecked → let the page
   scroll.
