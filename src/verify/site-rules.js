@@ -1,4 +1,5 @@
 import { gzipSync } from "node:zlib";
+import { headersFile } from "../headers.js";
 import { resourceUrls } from "./rules.js";
 
 const KB = 1024;
@@ -7,6 +8,11 @@ const BUDGETS = [
   { kind: "JavaScript", limit: 20 * KB, matches: /\.m?js$/ },
   { kind: "CSS", limit: 20 * KB, matches: /\.css$/ },
 ];
+const PUBLISHABLE =
+  /\.(?:html|css|m?js|json|svg|png|jpe?g|webp|avif|gif|ico|woff2?|txt|xml|webmanifest|pdf|mp4|webm|mp3|ogg|vtt)$/i;
+const OWN_FOLDERS = new Set(["_astro", ".well-known"]);
+const TRACKING_APIS =
+  /document\.cookie|\b(?:cookieStore|localStorage|sessionStorage|indexedDB|RTCPeerConnection|serviceWorker)\b|\bcaches\.open/g;
 const LARGE_IMAGE = 300 * KB;
 const ERROR_PAGE = "/404.html";
 
@@ -28,6 +34,9 @@ function structureProblems({ site, pages, preview, sitemap }) {
     if (!page) {
       problems.push(error("site-map", address, "was built but is not in site.yaml"));
       continue;
+    }
+    if (document.byName("title")[0]?.text !== page.title) {
+      problems.push(error("site-title", address, `<title> must be the one in site.yaml: ${page.title}`));
     }
     const shouldIndex = page.index && !preview;
     if (document.noindex === shouldIndex) {
@@ -130,11 +139,42 @@ function weightProblems({ files, contents }) {
   return problems;
 }
 
+/** Files a host could run, or read as its own settings, never go online by accident. */
+function fileProblems({ site, files }) {
+  const { path: ownHeaders } = headersFile(site.deploy.target);
+  return files
+    .filter(({ path }) => path !== ownHeaders && !isPublishable(path))
+    .map(({ path }) => error("file-type", `/${path}`, "is not a kind of file a static site publishes"));
+}
+
+function isPublishable(path) {
+  const [first, ...rest] = path.split("/");
+  const names = OWN_FOLDERS.has(first) && rest.length > 0 ? rest : [first, ...rest];
+  return PUBLISHABLE.test(path) && !names.some((name) => /^[._]/.test(name));
+}
+
+/** Scripts must not use what could follow a visitor, even if the page looks clean when it loads. */
+function trackingProblems({ contents }) {
+  return [...contents]
+    .filter(([path]) => /\.m?js$/.test(path))
+    .flatMap(([path, content]) => {
+      const found = new Set(content.toString("utf8").match(TRACKING_APIS) ?? []);
+      return [...found].map((name) => error("tracking-code", `/${path}`, `uses ${name}`));
+    });
+}
+
+const RULES = [
+  structureProblems,
+  uniquenessProblems,
+  legalProblems,
+  linkProblems,
+  weightProblems,
+  fileProblems,
+  trackingProblems,
+];
+
 /**
  * Checks the pages against each other and against site.yaml.
  * `pages` maps each address to its document; `contents` maps each text file to its bytes.
  */
-export const siteProblems = (context) =>
-  [structureProblems, uniquenessProblems, legalProblems, linkProblems, weightProblems].flatMap((rule) =>
-    rule(context),
-  );
+export const siteProblems = (context) => RULES.flatMap((rule) => rule(context));

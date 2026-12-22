@@ -39,6 +39,6 @@ export const isLegal = (page: Page) => [site.legal.privacy_page, site.legal.noti
 
 export const absolute = (path: string) => new URL(path, site.site.url).href;
 
-export const direction = new Intl.Locale(site.site.language).maximize().script?.match(/^(Arab|Hebr|Thaa|Syrc)$/)
+export const direction = new Intl.Locale(site.site.language).maximize().script?.match(/^(Adlm|Arab|Hebr|Nkoo|Rohg|Syrc|Thaa)$/)
   ? "rtl"
   : "ltr";

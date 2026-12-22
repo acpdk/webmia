@@ -52,6 +52,12 @@ const cases = {
   "a country name in place of its code": (data) => {
     data.legal.operator_country = "Mexico";
   },
+  "a code that is no country": (data) => {
+    data.legal.audience = ["MX", "UK"];
+  },
+  "a free address that is not the Worker's": (data) => {
+    data.deploy.custom_domain = false;
+  },
   "a privacy page that is not in the site": (data) => {
     data.legal.privacy_page = "/none/";
   },

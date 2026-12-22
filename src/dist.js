@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { badInput, WebmiaError } from "./envelope.js";
+import { isSafeRelativePath } from "./paths.js";
 
 const MAX_FILES = 5_000;
 
@@ -19,8 +20,8 @@ export async function listDist(directory) {
     }
     const absolute = join(entry.parentPath, entry.name);
     const path = relative(directory, absolute).split(sep).join("/");
-    if (!entry.isFile()) {
-      throw new WebmiaError(`dist/${path} is not a regular file`);
+    if (!entry.isFile() || !isSafeRelativePath(path)) {
+      throw new WebmiaError(`dist/${path} is not a regular file with a plain name`);
     }
     const content = await readFile(absolute);
     files.push({ path, size: content.length, sha256: sha256(content) });

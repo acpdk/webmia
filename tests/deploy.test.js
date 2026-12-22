@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { appendFile, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +7,7 @@ import { after, afterEach, before, beforeEach, test } from "node:test";
 import { writeState } from "../src/build.js";
 import { cloudflare, wranglerConfig } from "../src/deploy/cloudflare.js";
 import { deployRollback, deployUpload } from "../src/deploy/index.js";
-import { distHash, listDist } from "../src/dist.js";
+import { distHash, listDist, sha256 } from "../src/dist.js";
 import { headersFile, SECURITY_HEADERS } from "../src/headers.js";
 import { liveProblems } from "../src/verify/live.js";
 import { exampleSite, siteSource } from "./support/site.js";
@@ -51,7 +51,8 @@ afterEach(async () => {
 
 async function markVerified({ mode = "production", browser = true, passed = true } = {}) {
   const hash = distHash(await listDist(join(site, "dist")));
-  await writeState(site, "build.json", { mode, target: "cloudflare", hash });
+  const site_file = sha256(await readFile(join(site, "site.yaml")));
+  await writeState(site, "build.json", { mode, hash, site_file });
   await writeState(site, "verify.json", { mode, browser, passed, hash });
 }
 
@@ -67,6 +68,9 @@ test("nothing is published unless this exact build passed in a browser", async (
   await assert.rejects(publish(), /did not pass/);
   await markVerified();
   await writeFile(join(site, "dist", "index.html"), "<h1>Changed</h1>");
+  await assert.rejects(publish(), /changed after/);
+  await markVerified();
+  await appendFile(join(site, "site.yaml"), "# changed\n");
   await assert.rejects(publish(), /changed after/);
   assert.deepEqual(await calls(), []);
 });
@@ -102,6 +106,8 @@ test("Wrangler without a report or without a session is a failure", async () => 
   await fakeWrangler("");
   await markVerified();
   await assert.rejects(deployUpload(site, { preview: false, yes: true }), /without reporting/);
+  process.env.PATH = join(base, "empty");
+  await assert.rejects(cloudflare.check(site), { exit: 3 });
   await fakeWrangler("console.log(JSON.stringify({ loggedIn: false })); process.exitCode = 1;");
   await assert.rejects(cloudflare.check(site), { exit: 2 });
 });
@@ -113,12 +119,23 @@ test("a rollback target must be a version id, never an option", async () => {
   assert.deepEqual((await calls())[0].slice(0, 2), ["rollback", VERSION]);
 });
 
+test("a preview rollback never touches the live site", async () => {
+  await fakeWrangler("");
+  await assert.rejects(deployRollback(site, { yes: true, preview: true }), { exit: 2 });
+  assert.deepEqual(await calls(), []);
+  assert.equal((await deployRollback(site, { yes: false })).data.plan.changes_live_site, true);
+});
+
 test("the custom domain is asked for only when site.yaml says so", async () => {
-  assert.equal(wranglerConfig(await exampleSite()).routes, undefined);
-  const own = await exampleSite((data) => {
-    data.deploy.custom_domain = true;
+  const free = await exampleSite((data) => {
+    data.deploy.custom_domain = false;
+    data.site.url = "https://example-studio.someone.workers.dev";
   });
-  assert.deepEqual(wranglerConfig(own).routes, [{ pattern: "www.example.com", custom_domain: true }]);
+  assert.equal(wranglerConfig(free).routes, undefined);
+  assert.equal(wranglerConfig(free).workers_dev, true);
+  assert.deepEqual(wranglerConfig(await exampleSite()).routes, [
+    { pattern: "www.example.com", custom_domain: true },
+  ]);
 });
 
 test("both hosts get every security header", () => {

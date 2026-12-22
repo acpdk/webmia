@@ -8,8 +8,8 @@ const { STATUS_CODE: STATUS } = utils.sftp;
 
 const statusOf = (cause) => (cause.code === "ENOENT" ? STATUS.NO_SUCH_FILE : STATUS.FAILURE);
 
-/** Answers SFTP requests with the files of `root`. `failOn(operation, path)` injects failures. */
-function serveFiles(sftp, root, failOn) {
+/** Answers SFTP requests with the files of `root`. `control` can fail or ignore operations. */
+function serveFiles(sftp, root, control) {
   const handles = new Map();
   let nextHandle = 0;
   const local = (path) => join(root, normalize(`/${path}`));
@@ -20,8 +20,9 @@ function serveFiles(sftp, root, failOn) {
   };
   const answer = (operation, action) =>
     sftp.on(operation, (id, ...args) => {
+      if (control.ignore(operation)) return;
       try {
-        if (failOn(operation, String(args[0]))) throw new Error("injected failure");
+        if (control.failOn(operation, String(args[0]))) throw new Error("injected failure");
         if (action(id, ...args) !== false) sftp.status(id, STATUS.OK);
       } catch (cause) {
         sftp.status(id, statusOf(cause), cause.message);
@@ -104,21 +105,19 @@ function serveFiles(sftp, root, failOn) {
 /** Starts an SSH server on this computer that accepts one user and password. */
 export async function startSftpServer(root, { password = "test-password" } = {}) {
   const key = utils.generateKeyPairSync("ed25519");
-  const control = { failOn: () => false };
+  const control = { failOn: () => false, ignore: () => false, logins: 0 };
   const clients = new Set();
   const server = new Server({ hostKeys: [key.private] }, (client) => {
     clients.add(client);
     client.on("error", () => undefined);
     client.on("close", () => clients.delete(client));
-    client.on("authentication", (context) =>
-      context.method === "password" && context.password === password
-        ? context.accept()
-        : context.reject(["password"]),
-    );
+    client.on("authentication", (context) => {
+      control.logins++;
+      if (context.method === "password" && context.password === password) context.accept();
+      else context.reject(["password"]);
+    });
     client.on("session", (accept) =>
-      accept().on("sftp", (acceptSftp) =>
-        serveFiles(acceptSftp(), root, (...args) => control.failOn(...args)),
-      ),
+      accept().on("sftp", (acceptSftp) => serveFiles(acceptSftp(), root, control)),
     );
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

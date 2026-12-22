@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { STATE_DIRECTORY, writeState } from "../build.js";
-import { badInput, WebmiaError } from "../envelope.js";
+import { badInput, EXIT, WebmiaError } from "../envelope.js";
 import { run } from "../process.js";
 
 const WRANGLER = "wrangler@4.173.1";
@@ -46,7 +46,10 @@ async function wrangler(directory, args) {
 async function whoAmI(directory) {
   const stdout = await wrangler(directory, ["whoami", "--json"]).then(
     (result) => result.stdout,
-    (cause) => cause.data?.stdout ?? "",
+    (cause) => {
+      if (cause.exit === EXIT.missingTool) throw cause;
+      return cause.data?.stdout ?? "";
+    },
   );
   try {
     return JSON.parse(stdout);
@@ -55,10 +58,13 @@ async function whoAmI(directory) {
   }
 }
 
-async function upload(directory, site, args, type) {
+async function configured(directory, site, args) {
   await writeState(directory, CONFIG, wranglerConfig(site));
-  const config = join(STATE_DIRECTORY, CONFIG);
-  const { events } = await wrangler(directory, [...args, "--config", config]);
+  return wrangler(directory, [...args, "--config", join(STATE_DIRECTORY, CONFIG)]);
+}
+
+async function upload(directory, site, args, type) {
+  const { events } = await configured(directory, site, args);
   const event = events.find((candidate) => candidate.type === type);
   if (!event) {
     throw new WebmiaError(`Wrangler finished without reporting a ${type}`, { data: { events } });
@@ -89,6 +95,12 @@ export const cloudflare = {
 
   async preview(directory, site) {
     const event = await upload(directory, site, ["versions", "upload"], "version-upload");
+    if (!event.preview_url) {
+      throw new WebmiaError("Cloudflare stored the version without a preview address", {
+        data: { version: event.version_id },
+        next: ["Turn on preview URLs for the Worker in Cloudflare's dashboard and try again."],
+      });
+    }
     return { url: event.preview_url, version: event.version_id };
   },
 
@@ -97,26 +109,25 @@ export const cloudflare = {
     return { url: site.site.url, version: event.version_id, targets: event.targets };
   },
 
-  async rollbackPlan(_directory, site, { to }) {
+  async rollbackPlan(_directory, site, { preview, to }) {
+    if (preview) {
+      throw badInput("A Cloudflare preview is a separate version: there is nothing to roll back", {
+        next: ["To roll back the live site, leave out --preview."],
+      });
+    }
     if (to && !VERSION_ID.test(to)) {
       throw badInput("--to must be a Cloudflare version id");
     }
-    return { worker: site.site.name, to: to ?? "the version before the current one" };
+    return {
+      worker: site.site.name,
+      changes_live_site: true,
+      to: to ?? "the version before the current one",
+    };
   },
 
   async rollback(directory, site, { to }) {
-    await writeState(directory, CONFIG, wranglerConfig(site));
-    const config = join(STATE_DIRECTORY, CONFIG);
     const target = to ? [to] : [];
-    await wrangler(directory, [
-      "rollback",
-      ...target,
-      "--yes",
-      "--message",
-      "WebmIA rollback",
-      "--config",
-      config,
-    ]);
+    await configured(directory, site, ["rollback", ...target, "--yes", "--message", "WebmIA rollback"]);
     return { url: site.site.url, to: to ?? "previous" };
   },
 };

@@ -47,9 +47,12 @@ test("a missing program exits with 3", async () => {
   );
 });
 
-test("a program that takes too long is stopped", async () => {
-  const wait = run(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { timeout: 100 });
-  await assert.rejects(wait, /was stopped/);
+test("a program that takes too long is stopped with everything it started", async () => {
+  const child =
+    "require('node:child_process').spawn('sleep', ['30'], { stdio: 'inherit' }); setTimeout(() => {}, 30000)";
+  const start = Date.now();
+  await assert.rejects(run(process.execPath, ["-e", child], { timeout: 500 }), /was stopped/);
+  assert.ok(Date.now() - start < 5_000);
 });
 
 test("init creates every page, and never writes into a folder with content", async () => {

@@ -8,7 +8,7 @@ import { isInside, isSafeRelativePath } from "./paths.js";
 export const SITE_FILE = "site.yaml";
 
 const text = (max) => z.string().trim().min(1).max(max);
-const country = z.string().regex(/^[A-Z]{2}$/, "use a two-letter ISO 3166-1 code in capitals, such as MX");
+const country = z.string().refine(isCountry, "use a two-letter ISO 3166-1 code in capitals, such as MX");
 const pagePath = z
   .string()
   .regex(
@@ -132,10 +132,28 @@ const siteFile = z
         complain(["legal", key], "must be one of the pages, other than the home page");
       }
     }
+    const { host } = new URL(value.site.url);
+    if (value.deploy.custom_domain === false && !isWorkersAddress(host, value.site.name)) {
+      const address = `https://${value.site.name}.<subdomain>.workers.dev`;
+      complain(["site", "url"], `must be ${address} when custom_domain is false`);
+    }
     if (value.legal.privacy_page === value.legal.notice_page) {
       complain(["legal", "notice_page"], "must be a different page from privacy_page");
     }
   });
+
+// Codes that Intl names although no country has them.
+const NOT_COUNTRIES = new Set(["EU", "EZ", "UN", "XA", "XB", "ZZ"]);
+
+function isCountry(code) {
+  if (!/^[A-Z]{2}$/.test(code) || NOT_COUNTRIES.has(code)) {
+    return false;
+  }
+  // Current codes stay as they are; UK, for one, becomes GB.
+  const isCurrent = new Intl.Locale(`und-${code}`).region === code;
+  const names = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
+  return isCurrent && names.of(code) !== undefined;
+}
 
 function isLanguageTag(tag) {
   try {
@@ -144,6 +162,9 @@ function isLanguageTag(tag) {
     return false;
   }
 }
+
+const isWorkersAddress = (host, name) =>
+  host.startsWith(`${name}.`) && /^[^.]+\.[^.]+\.workers\.dev$/.test(host);
 
 const isSameOrNested = (left, right) => isInside(left, right) || isInside(right, left);
 

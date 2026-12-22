@@ -31,13 +31,13 @@ When two collide, the earlier one wins.
 
 | Threat | Defence |
 |---|---|
-| Publishing something other than what was checked | The report carries the hash of `dist/`; any change cancels it |
+| Publishing something other than what was checked | The report carries the hashes of `dist/` and `site.yaml`; any change cancels it. It protects from mistakes, not from an agent that forges the report |
 | An agent publishes on its own | `publish`, `preview` and `rollback` only show a plan without `--yes`; the skill asks the person. An agent that ignores its skill could still pass `--yes` |
 | A server that is not the user's | The SFTP host key must match `site.yaml`; there is no "accept any key" |
-| A tampered server | Its records are validated; paths that leave the site's folder are refused |
-| Losing the user's files | Foreign files are never replaced without `--adopt`, and always backed up |
+| A tampered server | Its records are validated; paths that leave the site's folder, also through a link, are refused. Every operation has a deadline |
+| Losing the user's files | Foreign files are never replaced without `--adopt`. They, and files edited by hand on the server, are copied first, and those copies are never deleted |
 | Leaking secrets | Read only from the environment; not saved or printed |
-| Third-party code on the site | The security policy allows only the site's own files; `verify` refuses inline code |
+| Third-party code on the site | The security policy allows only the site's own files; `verify` refuses inline code, scripts with tracking functions, and kinds of file a host could run |
 | Command injection | Programs run without a shell, and values in arguments are validated |
 
 Out of scope: a compromised computer, and the code of the site itself, which runs when it is built.

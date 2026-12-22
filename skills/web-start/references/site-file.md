@@ -47,8 +47,12 @@ legal:
   reviewed_by_professional: false
 deploy:
   target: cloudflare
-  custom_domain: true             # false for a workers.dev address
+  custom_domain: true             # false for a free workers.dev address
 ```
+
+With `custom_domain: false`, `site.url` must be `https://<name>.<subdomain>.workers.dev`: `<name>` is
+`site.name` and `<subdomain>` is the account's, which the user finds in Cloudflare's dashboard under
+Workers & Pages.
 
 For a host with SFTP, replace the last block:
 
