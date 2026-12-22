@@ -2,7 +2,8 @@
 
 Everything sits on the twelve columns of `.grid` and `.section`, in `src/styles/base.css`. Lines are
 named `full`, `page` and `column`: `grid-column: column 1 / column 8` covers the first seven columns,
-and `full-start / column 7` leaves the page by the edge.
+and `full-start / column 7` leaves the page by the edge. What is not on the grid, such as a header, lines
+up with it through `padding-inline: var(--page-edge)`.
 
 Choose by content. Never use the same one twice in a row, and change at least one of these from scene
 to scene: side of the weight, scale of the main thing, background, density.

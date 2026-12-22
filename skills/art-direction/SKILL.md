@@ -42,9 +42,9 @@ having any.
 
 ## Workflow
 
-1. **Look at good work first.** Open three to five current sites from the galleries in
-   [references/galleries.md](references/galleries.md): the best of this trade and two of other trades
-   with the right mood. Capture them at 1440 and 390 px. For each, write one line on how
+1. **Look at good work first.** Open four to six current sites from Awwwards and siteInspire, as
+   [references/galleries.md](references/galleries.md) says: the best of this trade and two of other
+   trades with the right mood. Name each one: "a modern look" is not a reference. Capture them at 1440 and 390 px. For each, write one line on how
    it composes, what it shows, how its type behaves and what moves. Take principles, never a layout or
    an asset. Without a network, ask the user for captures; if there are none, say in the report that
    no reference was seen.

@@ -86,3 +86,15 @@ test("headings are not tightened in scripts whose letters join", async () => {
   assert.equal(await spacing("ur-PK"), "normal");
   assert.notEqual(await spacing("en"), "normal");
 });
+
+test("the header and the footer line up with the first column at every width", async () => {
+  const body = `<header class="site-header"><a class="brand" href="/">Name</a></header>
+    <section class="section"><h2>Title</h2></section><footer class="site-footer"><p>End</p></footer>`;
+  for (const width of [320, 768, 1440, 1920, 2560]) {
+    const parts = [".brand", ".section > h2", ".site-footer > p"];
+    const { boxes, overflow } = await measure({ width, body, parts });
+    const [brand, title, end] = boxes.map(({ left }) => Math.round(left));
+    assert.equal(overflow, 0);
+    assert.ok(Math.abs(brand - title) <= 1 && Math.abs(end - title) <= 1, `${width}: ${[brand, title, end]}`);
+  }
+});
