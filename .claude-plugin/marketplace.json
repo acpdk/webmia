@@ -1,0 +1,19 @@
+{
+  "name": "webmia",
+  "owner": { "name": "WebmIA" },
+  "metadata": { "description": "WebmIA: skills and a command line to make websites with any AI agent." },
+  "plugins": [
+    {
+      "name": "webmia",
+      "source": "./",
+      "description": "WebmIA skills. They use the webmia command: npm install -g github:acpdk/webmia.",
+      "skills": [
+        "./skills/web-start",
+        "./skills/site-strategy",
+        "./skills/astro-build",
+        "./skills/verify",
+        "./skills/deploy"
+      ]
+    }
+  ]
+}

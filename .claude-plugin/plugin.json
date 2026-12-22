@@ -1,0 +1,7 @@
+{
+  "name": "webmia",
+  "version": "0.1.0",
+  "description": "Take a website from a first idea to a published, verified site: strategy, Astro pages, checks and deployment to Cloudflare or SFTP.",
+  "license": "Apache-2.0",
+  "keywords": ["website", "astro", "accessibility", "cloudflare", "sftp", "skills"]
+}

@@ -1,0 +1,18 @@
+name: Idea
+description: A skill, a host, a check or a change in how WebmIA works.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to achieve
+      description: The website or the task, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you propose
+  - type: markdown
+    attributes:
+      value: For a new dependency, say who maintains it, its age, its license and what it replaces.

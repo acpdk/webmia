@@ -1,0 +1,30 @@
+---
+import { labels } from "../lib/labels.ts";
+import { isLegal, site } from "../lib/site.ts";
+
+interface Props {
+  current: string;
+}
+
+const { current } = Astro.props;
+const links = site.pages.filter((page) => page.path !== "/" && !isLegal(page));
+---
+
+<header class="site-header">
+  <a class="brand" href="/">{site.site.title}</a>
+  {
+    links.length > 0 && (
+      <nav aria-label={labels.menu}>
+        <ul>
+          {links.map((page) => (
+            <li>
+              <a href={page.path} aria-current={page.path === current ? "page" : undefined}>
+                {page.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+</header>
