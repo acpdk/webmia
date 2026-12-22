@@ -31,7 +31,7 @@ async function layoutOf({ body, css = "", direction = "ltr" }) {
     screenshots: join(base, `screenshots-${pages}`),
   });
   return problems
-    .filter(({ rule }) => ["overflow", "covered-text", "reversed-number"].includes(rule))
+    .filter(({ rule }) => ["overflow", "covered-text", "reversed-number", "inner-scroll"].includes(rule))
     .map(({ rule, detail }) => `${rule}: ${detail}`);
 }
 
@@ -87,6 +87,44 @@ test("accepts text over a drawing, hidden on purpose, clipped, or in a scrolling
   assert.deepEqual(problems, []);
 });
 
+test("a bar fixed to the screen does not cover what scrolls behind it, but a drawing still does", async () => {
+  const problems = await layoutOf({
+    body: `<div class="bar">Call</div>${"<p>Line</p>".repeat(60)}<div class="box"><p>Hidden</p>${DRAWING}</div>
+      ${"<p>Line</p>".repeat(20)}`,
+    css: `body { padding-bottom: 80px; } .bar { position: fixed; inset: auto 0 0; height: 70px; background: #fd0; }
+      .box { position: relative; height: 80px; } svg { ${OVER} }`,
+  });
+  assert.deepEqual(
+    problems.sort(),
+    everyWidth((width) => `1 word(s) cannot be read at ${width} px: Hidden`).sort(),
+  );
+});
+
+test("accepts outlined, transparent, cut short, late and decorative letters", async () => {
+  const problems = await layoutOf({
+    body: `<p class="outline">Outline</p><p class="clear">Clear</p>
+      <p class="cut">${"Shortened ".repeat(200)}</p><p class="clamp">${"Clamped ".repeat(200)}</p>
+      <div class="tall"></div><section class="late"><p>Late</p></section>
+      <div class="box"><p aria-hidden="true">Letters</p>${DRAWING}</div>`,
+    css: `.outline { font-size: 80px; -webkit-text-stroke: 2px #111; }
+      .outline { -webkit-text-fill-color: #fff; } .clear { color: oklch(0.2 0.1 200 / 0); }
+      .cut { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+      .tall { height: 5000px; } .late { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+      .box { position: relative; } svg { ${OVER} }`,
+  });
+  assert.deepEqual(problems, []);
+});
+
+test("warns when a box scrolls instead of the page", async () => {
+  const problems = await layoutOf({
+    body: '<div class="app" tabindex="0"><p class="tall">Text</p></div>',
+    css: ".app { height: 100vh; overflow: auto; } .tall { height: 3000px; }",
+  });
+  assert.equal(problems.length, 4);
+  assert.match(problems[0], /^inner-scroll/);
+});
+
 test("finds a phone number that reads backwards on a page from right to left", async () => {
   const phone = (body) => layoutOf({ body: `<p>${body}</p>`, direction: "rtl" });
   const wrong = await phone('<a href="tel:+966500000000">+966 50 000 0000</a>');
@@ -109,4 +147,44 @@ test("finds a page that downloads too much, late pictures included", async () =>
   };
   assert.equal((await visit(1_100_000)).length, 2);
   assert.equal((await visit(900_000)).length, 0);
+});
+
+test("loads the late pictures in the middle of a long page", async () => {
+  const dist = join(base, "late");
+  await mkdir(dist);
+  const gap = '<div style="height: 9000px"></div>';
+  const html = `<!doctype html><title>x</title>${gap}<img loading="lazy" src="/a.png" alt="">${gap}`;
+  await writeFile(join(dist, "index.html"), html);
+  await writeFile(join(dist, "a.png"), Buffer.alloc(2_200_000));
+  const files = [{ path: "index.html" }, { path: "a.png" }];
+  const screenshots = join(base, "late-screenshots");
+  const source = { origin: "https://example.com", dist, files, addresses: ["/"], screenshots };
+  const { problems } = await browserProblems(source);
+  assert.equal(problems.filter(({ rule }) => rule === "page-weight").length, 2);
+});
+
+test("measures drawings by their box, and ignores textures and hidden pictures", async () => {
+  const firstScreen = async (name, body, css = "") => {
+    const dist = join(base, name);
+    await mkdir(dist);
+    const html = `<!doctype html><title>x</title><link rel="stylesheet" href="/page.css">${body}`;
+    await writeFile(join(dist, "index.html"), html);
+    await writeFile(
+      join(dist, "page.css"),
+      `.fill { position: absolute; inset: 0; width: 100%; height: 100%; } ${css}`,
+    );
+    const files = [{ path: "index.html" }, { path: "page.css" }];
+    const screenshots = join(base, `${name}-screenshots`);
+    const source = { origin: "https://example.com", dist, files, addresses: ["/"], screenshots };
+    const { problems } = await browserProblems({ ...source, pictureLevel: "error" });
+    return problems.filter(({ rule }) => rule === "first-screen").length;
+  };
+  const line = '<svg class="fill" viewBox="0 0 10 10"><path d="M0 0L10 10" stroke="#111"/></svg>';
+  const box = '<div class="fill"></div>';
+  const image = '<img class="fill" alt="" src="/x.png">';
+  assert.equal(await firstScreen("drawing", line), 0);
+  assert.equal(await firstScreen("texture", box, ".fill { background: url(/x.png); }"), 2);
+  assert.equal(await firstScreen("cover", box, ".fill { background: url(/x.png) no-repeat; }"), 0);
+  assert.equal(await firstScreen("faint", image, ".fill { opacity: 0; }"), 2);
+  assert.equal(await firstScreen("under", image + box, "div { background: #fff; }"), 2);
 });

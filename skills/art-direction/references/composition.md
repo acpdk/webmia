@@ -27,7 +27,7 @@ Uneven halves, with the picture leaving by the edge:
 ```css
 .workshop { row-gap: var(--space-4); align-items: end; }
 @media (width >= 60rem) {
-  .workshop > figure { grid-column: full-start / column 8; margin: 0; }
+  .workshop > figure { grid-column: full-start / column 8; }
   .workshop > .words { grid-column: column 9 / page-end; }
 }
 ```
@@ -35,26 +35,36 @@ Uneven halves, with the picture leaving by the edge:
 Overlap that keeps the reading order in the HTML:
 
 ```css
-.oven > * { grid-row: 1; }
-.oven > .wide { grid-column: column 1 / column 10; }
-.oven > .detail { grid-column: column 8 / page-end; align-self: end; margin-bottom: -4rem; box-shadow: var(--shadow-high); }
+.oven > img { width: 100%; }
+@media (width >= 60rem) {
+  .oven > * { grid-row: 1; }
+  .oven > .wide { grid-column: column 1 / column 10; }
+  .oven > .detail { grid-column: column 8 / page-end; align-self: end; margin-bottom: -4rem; box-shadow: var(--shadow-high); }
+}
 ```
 
-Filled screen that never hides the start of the next scene:
+Filled screen that never hides the start of the next scene. It is a `.grid`, not a `.section`, whose
+padding would leave a band around the picture. The picture has no height of its own, so it cannot
+stretch the row:
 
 ```css
 .opening { min-height: min(88svh, 60rem); align-items: end; }
-.opening > img { grid-area: 1 / full; width: 100%; height: 100%; object-fit: cover; }
+.opening > img { grid-area: 1 / full; width: 100%; height: 0; min-height: 100%; object-fit: cover; }
 .opening > .words { grid-area: 1 / column 1 / auto / column 8; padding-block: var(--space-5); }
 ```
 
 Steps beside a fixed picture:
 
 ```css
-.steps > figure { grid-column: column 1 / column 7; position: sticky; top: 7rem; align-self: start; }
-.steps > ol { grid-column: column 8 / page-end; }
-.steps li { min-height: 60vh; }
+@media (width >= 60rem) {
+  .steps > figure { grid-column: column 1 / column 7; position: sticky; top: 7rem; align-self: start; }
+  .steps > ol { grid-column: column 8 / page-end; }
+  .steps li { min-height: 60vh; }
+}
 ```
+
+Letters as picture: mark them `aria-hidden="true"`, and write the same words as normal text in the
+scene. The check for covered text skips the hidden ones.
 
 ## Rhythm
 

@@ -36,7 +36,7 @@ Ask in the user's language. In a run without questions, take the recommended opt
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Does this home page look like you? | Go on with it (recommended if it passes the review gate) / change something specific / try the second idea | Step 3, with phone and desktop captures |
+| Does this home page look like you? | Go on with it (recommended if it passes the review gate) / change something specific | Step 3, with phone and desktop captures |
 | A fact is missing: what do we do? | You send it (recommended) / remove that part | Step 5, for each fact only the user knows; add the answer to `facts` |
 
 ## Workflow
@@ -89,6 +89,8 @@ Ask in the user's language. In a run without questions, take the recommended opt
 - `covered-text` → a picture or drawing lies over a word at that width → move it with `grid-column`, or
   give the text its own layer with `position: relative`.
 - `unconfirmed-number` on the numbers of steps → write them with a CSS counter.
+- `inner-scroll` → a box scrolls instead of the page, and its lower part goes unchecked → let the page
+  scroll.
 - `page-weight` → pictures or films too large → smaller `sizes`, WebP or AVIF, shorter films.
 - A phone number reads backwards in Arabic or Hebrew → wrap it: `<bdi dir="ltr">`.
 - A style or script does nothing online → inline code is blocked by the security policy → move it to

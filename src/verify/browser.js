@@ -133,12 +133,17 @@ function listen(page, address, problems) {
   });
 }
 
-/** Loads the page, reaches its end and gives late scripts a moment to act. */
+/** Loads the page and goes down to its end screen by screen, as late pictures only load when they are near. */
 async function visit(page, url) {
   await page.goto(url, { waitUntil: "load", timeout: LOAD_TIMEOUT });
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(async () => {
+    for (let top = 0; top < document.documentElement.scrollHeight; top += innerHeight) {
+      scrollTo({ top, behavior: "instant" });
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 20)));
+    }
+  });
   await page.waitForLoadState("networkidle", { timeout: QUIET_TIMEOUT }).catch(() => undefined);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
 // "_" cannot be part of a page's path, so two pages never share a file.

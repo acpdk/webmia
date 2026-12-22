@@ -28,20 +28,39 @@ export function draftProblems({ pages, contents, preview }) {
 /** Runs in the page. The share of the first screen that shows a picture, in points of a grid. */
 function pictureShare() {
   const STEPS = 24;
+  const SMALLEST = 120;
   const sheet = new CSSStyleSheet();
   sheet.replaceSync("* { pointer-events: auto !important; }");
   document.adoptedStyleSheets.push(sheet);
+  const styles = (element) =>
+    [null, "::before", "::after"]
+      .map((part) => getComputedStyle(element, part))
+      .filter(({ content }, at) => at === 0 || content !== "none");
+  const isFaint = (element) => !element.checkVisibility({ opacityProperty: true });
+  // A texture that repeats is a surface, not a picture.
+  const hasPicture = ({ backgroundImage, backgroundRepeat }) =>
+    backgroundImage.includes("url(") && !/^(?:repeat|round|space)/.test(backgroundRepeat);
   const isPicture = (element) =>
-    ["IMG", "VIDEO", "CANVAS"].includes(element.tagName) ||
-    (element instanceof SVGGraphicsElement && element.ownerSVGElement !== null) ||
-    ["", "::before", "::after"].some((part) =>
-      getComputedStyle(element, part || null).backgroundImage.includes("url("),
-    );
+    ["IMG", "VIDEO", "CANVAS"].includes(element.tagName) || styles(element).some(hasPicture);
+  const isOpaque = (element) =>
+    !/^transparent$|[,/] 0(?:\.\d+)?\)$/.test(getComputedStyle(element).backgroundColor);
+  // The empty parts of a drawing answer to no point, so the whole box of a large one counts.
+  const drawings = [...document.querySelectorAll("svg:not(svg svg)")]
+    .filter((drawing) => !isFaint(drawing))
+    .map((drawing) => drawing.getBoundingClientRect())
+    .filter(({ width, height }) => width >= SMALLEST && height >= SMALLEST);
+  const showsPicture = (x, y) => {
+    for (const element of document.elementsFromPoint(x, y).filter((candidate) => !isFaint(candidate))) {
+      if (isPicture(element)) return true;
+      if (isOpaque(element) && element !== document.body && element !== document.documentElement) break;
+    }
+    return drawings.some((box) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom);
+  };
   let found = 0;
   for (let row = 0; row < STEPS; row += 1) {
     for (let column = 0; column < STEPS; column += 1) {
       const [x, y] = [((column + 0.5) * innerWidth) / STEPS, ((row + 0.5) * innerHeight) / STEPS];
-      found += document.elementsFromPoint(x, y).some(isPicture) ? 1 : 0;
+      found += showsPicture(x, y) ? 1 : 0;
     }
   }
   document.adoptedStyleSheets.pop();

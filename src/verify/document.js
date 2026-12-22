@@ -5,7 +5,9 @@ export function readDocument(html) {
   const elements = [];
   collect(parse(html, { scriptingEnabled: false }), elements);
   const byName = (name) => elements.filter((element) => element.name === name);
-  const meta = (name) => byName("meta").find((element) => element.attrs.name === name)?.attrs.content;
+  // Networks that share pages write the name of their data in property.
+  const meta = (name) =>
+    byName("meta").find(({ attrs }) => attrs.name === name || attrs.property === name)?.attrs.content;
   const link = (rel) => byName("link").find((element) => element.attrs.rel === rel)?.attrs.href;
   return {
     elements,

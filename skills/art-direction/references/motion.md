@@ -14,8 +14,10 @@ rest: rows, pictures, cards, menu, `summary`, fields.
 
 ```css
 .piece { overflow: clip; }
-.piece img { transition: scale var(--time-long) var(--ease-out); }
-.piece:is(:hover, :focus-within) img { scale: 1.04; }
+@media (prefers-reduced-motion: no-preference) {
+  .piece img { transition: scale var(--time-long) var(--ease-out); }
+  .piece:is(:hover, :focus-within) img { scale: 1.04; }
+}
 ```
 
 ## One main moment

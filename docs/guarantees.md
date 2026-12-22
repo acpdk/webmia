@@ -84,11 +84,13 @@ from them could still pass.
 
 - Test: tests/verify.test.js::finds numbers that nobody confirmed, in what is read and in what is heard
 - Test: tests/verify.test.js::accepts confirmed numbers, the owner's phone and the number of a step
+- Test: tests/verify.test.js::finds invented numbers in buttons, options, shared cards and false steps
 
 ## G14. Text under a picture or a decoration is found at 320, 360, 960 and 1440 px
 
 - Test: tests/e2e/layout.test.js::finds text under a drawing, an image or a decoration, at every width
 - Test: tests/e2e/layout.test.js::finds text that is covered only between a phone and a desktop
+- Test: tests/e2e/layout.test.js::a bar fixed to the screen does not cover what scrolls behind it, but a drawing still does
 
 ## G15. The template's own frame and colours never go online
 

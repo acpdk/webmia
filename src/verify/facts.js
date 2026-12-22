@@ -1,28 +1,34 @@
-const NUMBER = /\p{Nd}+(?:[.,:٫٬]\p{Nd}+)*/gu;
-const SPOKEN_ATTRIBUTES = ["alt", "aria-label", "title", "placeholder"];
+// Digits joined to a letter, as in B2B or CO2, are part of a name.
+const NUMBER = /(?<![\p{L}\p{Nd}.,:٫٬]|\p{Nd}[.,:٫٬])\p{Nd}+(?:[.,:٫٬]\p{Nd}+)*(?!\p{Nd})/gu;
+const SPOKEN_ATTRIBUTES = ["alt", "aria-label", "title", "placeholder", "label"];
+const BUTTON_TYPES = ["submit", "button", "reset"];
+const SHARED_METAS = ["description", "og:title", "og:description", "twitter:title", "twitter:description"];
 const EXCERPT = 80;
 // The number of a step or a section, such as "2. Turn it", states nothing.
-const ORDINAL = /^\p{Nd}{1,2}[.)]\s/u;
+const ORDINAL = /^(?:1?\p{Nd}|20)[.)]\s/u;
+const NUMBERED = ["h1", "h2", "h3", "h4", "h5", "h6", "li", "dt", "summary"];
 
-const numbersIn = (text) => text.replace(ORDINAL, "").match(NUMBER) ?? [];
+const numbersIn = (text) => text.match(NUMBER) ?? [];
 
 /** Each text a visitor can read or hear, piece by piece, so that two table cells never form one number. */
 function textsOf(document) {
   const written = document.elements
     .filter(({ name }) => name !== "script" && name !== "style")
-    .flatMap(({ node, attrs }) => [
+    .flatMap(({ name, node, attrs }) => [
       ...[...(node.content ?? node).childNodes]
         .filter((child) => child.nodeName === "#text")
-        .map((child) => child.value.replace(/\s+/g, " ").trim()),
-      ...SPOKEN_ATTRIBUTES.map((name) => attrs[name] ?? ""),
+        .map((child) => child.value.replace(/\s+/g, " ").trim())
+        .map((text) => (NUMBERED.includes(name) ? text.replace(ORDINAL, "") : text)),
+      ...SPOKEN_ATTRIBUTES.map((attribute) => attrs[attribute] ?? ""),
+      BUTTON_TYPES.includes(attrs.type) ? (attrs.value ?? "") : "",
     ]);
-  return [...written, document.meta("description") ?? ""];
+  return [...written, ...SHARED_METAS.map((name) => document.meta(name) ?? "")];
 }
 
 /** Every number on the site must be one the user confirmed, because invented ones look just as real. */
 export function factProblems({ site, pages, preview }) {
-  const { title, owner } = site.site;
-  const confirmed = new Set([title, ...Object.values(owner), ...site.facts].flatMap(numbersIn));
+  const { title, url, owner } = site.site;
+  const confirmed = new Set([title, url, ...Object.values(owner), ...site.facts].flatMap(numbersIn));
   return [...pages].flatMap(([page, document]) => {
     const unconfirmed = new Map();
     for (const text of textsOf(document)) {

@@ -36,7 +36,6 @@ recommended option and say so at the end.
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Which pictures can we use? | Your own photos, taken with my shot list if there are none (recommended) / licensed photos that do not claim to be you / rendered objects / drawings / only letters | *Always*, step 2 |
-| Which of these two first screens is you? | The one that scores higher in the review (recommended) / the other | Step 5, with captures of both |
 
 `design.imagery: type` is only for a user who asked for no pictures. It is never the way out of not
 having any.

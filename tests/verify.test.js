@@ -122,6 +122,28 @@ test("finds numbers that nobody confirmed, in what is read and in what is heard"
   assert.equal(problem.level, "warning");
 });
 
+test("finds invented numbers in buttons, options, shared cards and false steps", async () => {
+  for (const body of [
+    '<input type="submit" value="Join 5000 clients">',
+    '<label>Year <select><option label="Since 1987">x</option></select></label>',
+    "<p>98. of our clients return</p>",
+    "<h2>50) awards</h2>",
+  ]) {
+    assert.deepEqual(rulesOf(await check({ body })), ["unconfirmed-number"], body);
+  }
+  const change = (built) => {
+    built["index.html"] = built["index.html"].replace(
+      "</head>",
+      '<meta property="og:description" content="5000 clients"></head>',
+    );
+  };
+  assert.deepEqual(rulesOf(await check({ change })), ["unconfirmed-number"]);
+});
+
+test("numbers inside a name are not facts", async () => {
+  assert.deepEqual(await check({ body: "<p>B2B and CO2, on A4.</p>" }), []);
+});
+
 test("accepts confirmed numbers, the owner's phone and the number of a step", async () => {
   const facts = ["A class costs 1,250.50 and starts at 17:30.", "منذ ١٩٨٧"];
   const body = `<h2>2. Bring boots</h2><p>From 17:30, for 1,250.50.</p><p>١٩٨٧</p>

@@ -4,7 +4,11 @@ const MAX_REPORTED = 5;
 
 // Only the letters disappear: lines and drawings that share their colour stay.
 const WITHOUT_LETTERS = `
-  *, *::before, *::after { -webkit-text-fill-color: transparent !important; transition: none !important; }
+  *, *::before, *::after {
+    -webkit-text-fill-color: transparent !important;
+    -webkit-text-stroke-color: transparent !important;
+    transition: none !important;
+  }
   svg text, svg text * { fill: transparent !important; stroke: transparent !important; }`;
 
 const error = (rule, page, detail) => ({ rule, level: "error", page, detail });
@@ -19,16 +23,27 @@ function readWords() {
     const { left, top, width, height } = range.getBoundingClientRect();
     return { x: left + scrollX, y: top + scrollY, width, height };
   };
-  const isTransparent = (colour) => /^rgba\(.*, 0\)$/.test(colour);
+  const isTransparent = (colour) => /[,/] 0\)$/.test(colour);
   const isMeantToShow = (element) =>
     element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+    // Letters used as a picture: their words must also be somewhere else, for those who listen.
+    !element.closest('[aria-hidden="true"]') &&
     !isTransparent(getComputedStyle(element).webkitTextFillColor);
+
+  /** A box that cuts its text with an ellipsis hides the end on purpose. */
+  const isCutShort = (element) => {
+    const { textOverflow, webkitLineClamp } = getComputedStyle(element);
+    return (
+      (textOverflow === "ellipsis" && element.scrollWidth > element.clientWidth) ||
+      (webkitLineClamp !== "none" && element.scrollHeight > element.clientHeight)
+    );
+  };
 
   const words = [];
   const reversed = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let order = 0, node = walker.nextNode(); node; order += 1, node = walker.nextNode()) {
-    if (!isMeantToShow(node.parentElement)) {
+    if (!isMeantToShow(node.parentElement) || isCutShort(node.parentElement)) {
       continue;
     }
     for (const { 0: phone, index } of node.data.matchAll(PHONE)) {
@@ -113,35 +128,74 @@ function hideLetters(styles) {
   document.adoptedStyleSheets.push(sheet);
 }
 
-/** Compares the page with and without its letters: where nothing changes, nobody can read them. */
-async function coveredWords(page, words) {
+/** Captures the page with and without its letters, and returns those that look the same in both. */
+async function lettersWithoutInk(page, { top, letters, ...capture }) {
+  const options = { ...capture, animations: "disabled", scale: "css" };
+  const shown = await page.screenshot(options);
+  await page.evaluate(hideLetters, WITHOUT_LETTERS);
+  const hidden = await page.screenshot(options);
+  await page.evaluate(() => document.adoptedStyleSheets.pop());
+  const captures = [shown, hidden].map((image) => image.toString("base64"));
+  return page.evaluate(unchangedLetters, { captures, top, letters });
+}
+
+async function suspectsInPage(page, letters) {
   const { width, height } = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
     height: document.documentElement.scrollHeight,
   }));
-  const letters = words.flatMap((word, index) =>
-    word.letters.map((letter) => ({ ...letter, word: index, order: word.order })),
-  );
-  const unseen = [];
+  const suspects = [];
   for (let top = 0; top < height; top += STRIP_HEIGHT) {
     const inStrip = letters.filter(({ y, height: tall }) => {
       const middle = y + tall / 2;
       return middle >= top && middle < top + STRIP_HEIGHT;
     });
-    if (inStrip.length === 0) {
-      continue;
+    if (inStrip.length > 0) {
+      const clip = { x: 0, y: top, width, height: Math.min(STRIP_HEIGHT, height - top) };
+      suspects.push(...(await lettersWithoutInk(page, { top, letters: inStrip, clip, fullPage: true })));
     }
-    const clip = { x: 0, y: top, width, height: Math.min(STRIP_HEIGHT, height - top) };
-    const options = { clip, fullPage: true, animations: "disabled", scale: "css" };
-    const shown = await page.screenshot(options);
-    await page.evaluate(hideLetters, WITHOUT_LETTERS);
-    const hidden = await page.screenshot(options);
-    await page.evaluate(() => document.adoptedStyleSheets.pop());
-    const captures = [shown, hidden].map((capture) => capture.toString("base64"));
-    unseen.push(...(await page.evaluate(unchangedLetters, { captures, top, letters: inStrip })));
   }
-  const covered = await page.evaluate(lettersUnderSomething, unseen);
+  return page.evaluate(lettersUnderSomething, suspects);
+}
+
+/** A bar fixed to the screen covers a letter only at one point of the scroll: looks again in the middle. */
+async function lettersCoveredAnywhere(page, suspects) {
+  const { height } = page.viewportSize();
+  const covered = [];
+  for (let rest = suspects; rest.length > 0; ) {
+    const [first] = rest;
+    const top = await page.evaluate((y) => {
+      scrollTo({ top: y - innerHeight / 2, behavior: "instant" });
+      return scrollY;
+    }, first.y);
+    const isInMiddle = (letter) =>
+      letter === first ||
+      (letter.y >= top + height / 3 && letter.y + letter.height <= top + (height * 2) / 3);
+    covered.push(...(await lettersWithoutInk(page, { top, letters: rest.filter(isInMiddle) })));
+    rest = rest.filter((letter) => !isInMiddle(letter));
+  }
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  return covered;
+}
+
+/** Compares the page with and without its letters: where nothing changes, nobody can read them. */
+async function coveredWords(page, words) {
+  const letters = words.flatMap((word, index) =>
+    word.letters.map((letter) => ({ ...letter, word: index, order: word.order })),
+  );
+  const covered = await lettersCoveredAnywhere(page, await suspectsInPage(page, letters));
   return [...new Set(covered.map((letter) => words[letter.word].text))];
+}
+
+/** Runs in the page. Tells if a box as large as the screen scrolls instead of the page. */
+function scrollsInside() {
+  return [...document.body.querySelectorAll("*")].some(
+    (element) =>
+      element.clientHeight >= innerHeight * 0.9 &&
+      element.clientWidth >= innerWidth * 0.9 &&
+      element.scrollHeight > element.clientHeight * 1.2 &&
+      /auto|scroll/.test(getComputedStyle(element).overflowY),
+  );
 }
 
 /** Checks the page at its present width: nothing sticks out, is covered or reads backwards. */
@@ -159,6 +213,16 @@ export async function layoutProblems(address, page) {
       : []),
     ...(covered.length > 0
       ? [error("covered-text", address, `${covered.length} word(s) cannot be read at ${width} px: ${listed}`)]
+      : []),
+    ...((await page.evaluate(scrollsInside))
+      ? [
+          {
+            rule: "inner-scroll",
+            level: "warning",
+            page: address,
+            detail: `scrolls inside a box at ${width} px, so only what shows first was checked: let the page scroll`,
+          },
+        ]
       : []),
     ...reversed.map((phone) => error("reversed-number", address, `shows ${phone} backwards`)),
   ];
