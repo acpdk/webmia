@@ -1,4 +1,5 @@
 ---
+// Design the footer as the last scene of the page, then delete data-draft.
 import { labels } from "../lib/labels.ts";
 import { pageAt, site } from "../lib/site.ts";
 
@@ -6,11 +7,13 @@ const { owner } = site.site;
 const legalPages = [pageAt(site.legal.notice_page), pageAt(site.legal.privacy_page)];
 ---
 
-<footer class="site-footer">
+<footer class="site-footer" data-draft>
   <address>
-    {owner.name}<br />
-    <a href={`mailto:${owner.email}`}>{owner.email}</a>
-    {owner.phone && <><br /><a href={`tel:${owner.phone.replace(/[^+\d]/g, "")}`}>{owner.phone}</a></>}
+    {owner.name}
+    <div class="contact">
+      <a href={`mailto:${owner.email}`}>{owner.email}</a>
+      {owner.phone && <><br /><a href={`tel:${owner.phone.replace(/[^+\d]/g, "")}`}><bdi dir="ltr">{owner.phone}</bdi></a></>}
+    </div>
   </address>
   <nav aria-label={labels.legal}>
     <ul>

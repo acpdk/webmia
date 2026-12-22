@@ -33,6 +33,11 @@ export function staticProblems({ site, files, contents, preview }) {
   return { problems, addresses: [...pages.keys()] };
 }
 
+function pictureLevel(site, mode) {
+  if (site.design.imagery === "type") return undefined;
+  return mode === "preview" ? "warning" : "error";
+}
+
 /** Checks the current build and saves the report that publishing requires. */
 export async function verifySite(directory, { browser = false } = {}) {
   const site = await loadSite(directory);
@@ -49,6 +54,7 @@ export async function verifySite(directory, { browser = false } = {}) {
       files,
       addresses,
       screenshots: folder,
+      pictureLevel: pictureLevel(site, mode),
     });
     problems.push(...seen.problems);
     screenshots = seen.screenshots;

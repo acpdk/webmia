@@ -45,13 +45,16 @@ Never guess the country from the language: Spanish, English, French or Arabic ar
 ## Workflow
 
 1. **Ask.** Only the table above and facts nobody can infer: business name, contact email, what is
-   sold. Do not ask about frameworks, folders or file formats.
-2. **Plan.** Use `site-strategy` to fill in `strategy`, `pages` and `design`.
+   sold, and which photos they have. Do not ask about frameworks, folders or file formats.
+2. **Plan.** Use `site-strategy` to fill in `strategy`, `pages` and `design`. Write in `facts` what the
+   user told you, one fact per line and in their words, and show them the list: it is all the site may
+   claim.
 3. **Write the site file** outside the new folder, from the [example](references/site-file.md),
    which explains each field. Unknown facts stay as questions for the user, never as inventions.
 4. **Create.** `webmia init <folder> --answers <file>`, then `npm ci` in the folder. The command
    refuses a folder with content.
-5. **Build the pages** with `astro-build`.
+5. **Give it a look** with `art-direction`: references, pictures and `design.md`. Then build the pages
+   with `astro-build`.
 6. **Check** with `verify`, first as a preview.
 7. **Show it.** Use `deploy` for a preview address, or show the screenshots. Apply what the user
    asks and check again.

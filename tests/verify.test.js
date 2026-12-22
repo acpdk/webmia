@@ -15,8 +15,8 @@ function html(page, { url, body = "", robots } = {}) {
 }
 
 /** Checks a clean built site after `change` edits its files. */
-async function check({ body, change = () => undefined, preview = false } = {}) {
-  const site = await exampleSite();
+async function check({ body, change = () => undefined, preview = false, facts } = {}) {
+  const site = await exampleSite((data) => Object.assign(data, facts && { facts }));
   const { url } = site.site;
   const built = Object.fromEntries(
     site.pages.map((page) => [
@@ -107,6 +107,60 @@ test("accepts labelled fields and named controls", async () => {
 test("finds a link to an anchor that does not exist", async () => {
   assert.deepEqual(rulesOf(await check({ body: '<a href="/classes/#none">x</a>' })), ["link"]);
   assert.deepEqual(await check({ body: '<p id="here">x</p><a href="#here">x</a>' }), []);
+});
+
+test("finds numbers that nobody confirmed, in what is read and in what is heard", async () => {
+  for (const body of [
+    "<p>Since 1987</p>",
+    '<img src="/404.html" alt="Our 1987 kiln" width="1" height="1">',
+    "<table><tr><td>3</td><td>7</td></tr></table>",
+    "<p>سنة ١٩٨٧</p>",
+  ]) {
+    assert.deepEqual(rulesOf(await check({ body })), ["unconfirmed-number"], body);
+  }
+  const [problem] = await check({ body: "<p>Since 1987</p>", preview: true });
+  assert.equal(problem.level, "warning");
+});
+
+test("finds invented numbers in buttons, options, shared cards and false steps", async () => {
+  for (const body of [
+    '<input type="submit" value="Join 5000 clients">',
+    '<label>Year <select><option label="Since 1987">x</option></select></label>',
+    "<p>98. of our clients return</p>",
+    "<h2>50) awards</h2>",
+  ]) {
+    assert.deepEqual(rulesOf(await check({ body })), ["unconfirmed-number"], body);
+  }
+  const change = (built) => {
+    built["index.html"] = built["index.html"].replace(
+      "</head>",
+      '<meta property="og:description" content="5000 clients"></head>',
+    );
+  };
+  assert.deepEqual(rulesOf(await check({ change })), ["unconfirmed-number"]);
+});
+
+test("numbers inside a name are not facts", async () => {
+  assert.deepEqual(await check({ body: "<p>B2B and CO2, on A4.</p>" }), []);
+});
+
+test("accepts confirmed numbers, the owner's phone and the number of a step", async () => {
+  const facts = ["A class costs 1,250.50 and starts at 17:30.", "منذ ١٩٨٧"];
+  const body = `<h2>2. Bring boots</h2><p>From 17:30, for 1,250.50.</p><p>١٩٨٧</p>
+    <script type="application/ld+json">{"x":999}</script>`;
+  assert.deepEqual(await check({ body, facts }), []);
+  assert.deepEqual(rulesOf(await check({ body: "<p>1.250,50</p>", facts })), ["unconfirmed-number"]);
+});
+
+test("the template's frame and tokens warn in a preview and block the real version", async () => {
+  const change = (built) => {
+    built["index.html"] = built["index.html"].replace("<body>", "<body><header data-draft></header>");
+    built["_astro/a.css"] = ":root{--draft:tokens}";
+  };
+  const levels = async (preview) =>
+    (await check({ change, preview })).map(({ rule, level }) => [rule, level]);
+  assert.deepEqual(await levels(false), Array(2).fill(["draft", "error"]));
+  assert.deepEqual(await levels(true), Array(2).fill(["draft", "warning"]));
 });
 
 test("unfinished text only warns in a preview", async () => {

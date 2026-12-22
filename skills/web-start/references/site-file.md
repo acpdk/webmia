@@ -14,6 +14,9 @@ site:
     name: Example Studio Ltd      # who answers for the site
     email: hello@example.com      # public: it appears in the footer
     phone: "+254 700 000 000"     # optional
+facts:                            # what the user confirmed; every number on the site must be here
+  - "A class costs 2,500 KES and lasts 3 hours."   # as the pages write it: 2,500 is not 2500
+  - The clay comes from the studio's own pit.
 strategy:
   audience: Visitors and locals who have never thrown a pot.
   goal: Book a class.
@@ -37,6 +40,7 @@ pages:                            # the home page and both legal pages are requi
     index: false
 design:
   idea: The ring the wheel leaves in the clay.   # one sentence every visual choice follows
+  imagery: photos                 # photos, renders, illustration, or type for only letters
   avoid:
     - Identical cards in a row
 legal:
