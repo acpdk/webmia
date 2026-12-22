@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { appendFile, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -26,6 +26,31 @@ after(() => rm(base, { recursive: true }));
 const details = (report, rule) =>
   report.problems.filter((problem) => problem.rule === rule).map((problem) => problem.detail);
 
+/** Does the least that turns the template's draft into a site: its frame, its tokens and a picture. */
+async function finishDesign() {
+  for (const [path, mark, clean] of [
+    ["components/Header.astro", " data-draft>", ">"],
+    ["components/Footer.astro", " data-draft>", ">"],
+    ["styles/tokens.css", "--draft: tokens;", ""],
+  ]) {
+    const file = join(site, "src", path);
+    await writeFile(file, (await readFile(file, "utf8")).replace(mark, clean));
+  }
+  const picture = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 6"><path d="M0 0h9v6H0z"/></svg>';
+  await writeFile(join(site, "public/lead.svg"), picture);
+  await writeFile(
+    join(site, "src/styles/home.css"),
+    `.lead { width: 100%; } .section { padding-block: 0; }
+    @supports (animation-timeline: view()) { .lead { animation: grow 1ms linear both; animation-timeline: view(); } }`,
+  );
+  const source = await readFile(home, "utf8");
+  const image = '<img class="lead" src="/lead.svg" alt="" width="900" height="600">';
+  await writeFile(
+    home,
+    source.replace("---\n", '---\nimport "#src/styles/home.css";\n').replace("<h1>", `${image}<h1>`),
+  );
+}
+
 const rules = (report) => [...new Set(report.problems.map((problem) => problem.rule))];
 
 async function writePendingTexts() {
@@ -39,7 +64,7 @@ test("a new site passes as a preview with its texts pending, but not for product
   await buildSite(site, { preview: true });
   const preview = await verifySite(site, { browser: true });
   assert.equal(preview.report.passed, true, JSON.stringify(preview.report.problems));
-  assert.deepEqual(rules(preview.report), ["placeholder"]);
+  assert.deepEqual(rules(preview.report).sort(), ["draft", "first-screen", "placeholder"]);
   assert.equal(preview.report.screenshots.length, 10);
   assert.ok((await stat(preview.report.screenshots[0])).size > 0);
 
@@ -49,11 +74,37 @@ test("a new site passes as a preview with its texts pending, but not for product
 
 test("a finished site can be published", async () => {
   await writePendingTexts();
+  await finishDesign();
   const build = await buildSite(site);
   const { report } = await verifySite(site, { browser: true });
   assert.deepEqual(report.problems, []);
   const verified = await requireVerified(site, "production");
   assert.equal(verified.hash, build.hash);
+});
+
+test("the home page needs a picture, unless the site is only letters by choice", async () => {
+  const withPicture = await readFile(home, "utf8");
+  const answers = await readFile(join(site, "site.yaml"), "utf8");
+  await writeFile(home, withPicture.replace(/<img.*?>/, ""));
+  await buildSite(site);
+  const plain = (await verifySite(site, { browser: true })).report;
+  assert.deepEqual(rules(plain), ["first-screen"], JSON.stringify(plain.problems));
+
+  await writeFile(join(site, "site.yaml"), answers.replace("design:\n", "design:\n  imagery: type\n"));
+  await buildSite(site);
+  assert.deepEqual((await verifySite(site, { browser: true })).report.problems, []);
+  await writeFile(join(site, "site.yaml"), answers);
+  await writeFile(home, withPicture);
+});
+
+test("the build keeps the template's styles in a layer and animations tied to the scroll", async () => {
+  const css = await Promise.all(
+    (await readdir(join(site, "dist/_astro")))
+      .filter((name) => name.endsWith(".css"))
+      .map((name) => readFile(join(site, "dist/_astro", name), "utf8")),
+  );
+  assert.ok(css.some((styles) => /@layer base\s*\{/.test(styles)));
+  assert.ok(css.some((styles) => /animation: grow[^;]*both;\s*animation-timeline: view\(\)/.test(styles)));
 });
 
 test("the browser finds cookies, storage, blocked requests, overflow, contrast and script errors", async () => {

@@ -60,6 +60,13 @@ const page = z.strictObject({
   index: z.boolean().default(true),
 });
 
+const design = z.strictObject({
+  idea: text(500),
+  // `type` is for a site that is only letters by choice: its first screen needs no picture.
+  imagery: z.enum(["photos", "renders", "illustration", "type"]).default("photos"),
+  avoid: z.array(text(200)).max(20),
+});
+
 const legal = z.strictObject({
   operator_country: country,
   audience: z.union([z.literal("worldwide"), z.array(country).min(1).max(250)]),
@@ -109,9 +116,10 @@ const siteFile = z
   .strictObject({
     version: z.literal(1),
     site,
+    facts: z.array(text(300)).max(500).default([]),
     strategy,
     pages: z.array(page).min(1).max(200),
-    design: z.strictObject({ idea: text(500), avoid: z.array(text(200)).max(20) }),
+    design,
     legal,
     deploy,
   })
