@@ -6,6 +6,8 @@ import { chromium } from "playwright-core";
 import { within } from "../deadline.js";
 import { missingTool, WebmiaError } from "../envelope.js";
 import { SECURITY_HEADERS } from "../headers.js";
+import { layoutProblems } from "./layout.js";
+import { firstScreenProblems } from "./look.js";
 import { addressOf } from "./site-rules.js";
 
 // Each version of Playwright looks for its own build of Chromium.
@@ -30,10 +32,14 @@ const OFFLINE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"];
 const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
 const PAGE_TIMEOUT = 90_000;
+const MEGABYTE = 1024 * 1024;
+// This project's own limit.
+const PAGE_LIMIT = 2 * MEGABYTE;
 
+// Each screen is also narrowed to a width where layouts tend to break.
 const VIEWPORTS = [
-  { name: "mobile", viewport: { width: 360, height: 740 } },
-  { name: "desktop", viewport: { width: 1440, height: 900 } },
+  { name: "mobile", viewport: { width: 360, height: 740 }, narrowWidth: 320 },
+  { name: "desktop", viewport: { width: 1440, height: 900 }, narrowWidth: 960 },
 ];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -53,7 +59,7 @@ async function launch() {
  * Answers every request of the page from dist/, at the site's real address and with its real headers,
  * so cookies and the security policy behave as they will online. Nothing reaches the network.
  */
-async function serveFromDist(context, { origin, dist, files, foreign }) {
+async function serveFromDist(context, { origin, dist, files, foreign, received }) {
   const served = new Map(files.map((file) => [addressOf(file.path), join(dist, file.path)]));
   await context.route("**/*", async (route) => {
     const url = URL.parse(route.request().url());
@@ -64,13 +70,15 @@ async function serveFromDist(context, { origin, dist, files, foreign }) {
     }
     const file = served.get(url.pathname) ?? served.get(encodeURI(url.pathname));
     const shown = file ?? served.get("/404.html");
+    const body = shown ? await readFile(shown) : Buffer.alloc(0);
+    received.set(url.pathname, body.length);
     await route.fulfill({
       status: file ? 200 : 404,
       headers: {
         ...SECURITY_HEADERS,
         "Content-Type": TYPES[extname(shown ?? "")] ?? "application/octet-stream",
       },
-      body: shown ? await readFile(shown) : "",
+      body,
     });
   });
 }
@@ -92,13 +100,12 @@ async function privacyProblems(address, page, context, foreign) {
   ];
 }
 
-async function layoutProblems(address, page, viewport) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  return overflow > 0
-    ? [error("overflow", address, `is ${overflow} px wider than the screen at ${viewport.width} px`)]
-    : [];
+/** A page is all it downloads down to its end, pictures and films included. */
+function weightProblems(address, received, viewport) {
+  const total = [...received.values()].reduce((sum, bytes) => sum + bytes, 0);
+  const megabytes = (total / MEGABYTE).toFixed(1);
+  const detail = `downloads ${megabytes} MB at ${viewport.width} px; the limit is ${PAGE_LIMIT / MEGABYTE} MB`;
+  return total > PAGE_LIMIT ? [error("page-weight", address, detail)] : [];
 }
 
 async function accessibilityProblems(address, page) {
@@ -138,22 +145,30 @@ async function visit(page, url) {
 const screenshotName = (address) =>
   address === "/" ? "_home" : address.replace(/^\/|\/$|\.html$/g, "").replaceAll("/", "_");
 
-async function checkPage(browser, { address, viewport, name, screenshots, ...source }) {
+async function checkPage(
+  browser,
+  { address, viewport, narrowWidth, name, screenshots, pictureLevel, ...source },
+) {
   const context = await browser.newContext({ viewport, reducedMotion: "reduce", serviceWorkers: "block" });
   const foreign = new Set();
+  const received = new Map();
   const problems = [];
-  await serveFromDist(context, { ...source, foreign });
+  await serveFromDist(context, { ...source, foreign, received });
   const page = await context.newPage();
   listen(page, address, problems);
   try {
     await visit(page, source.origin + address);
     problems.push(
       ...(await accessibilityProblems(address, page)),
-      ...(await layoutProblems(address, page, viewport)),
+      ...(await layoutProblems(address, page)),
+      ...(pictureLevel && address === "/" ? await firstScreenProblems(address, page, pictureLevel) : []),
       ...(await privacyProblems(address, page, context, foreign)),
+      ...weightProblems(address, received, viewport),
     );
     const screenshot = join(screenshots, `${screenshotName(address)}-${name}.png`);
     await page.screenshot({ path: screenshot, fullPage: true });
+    await page.setViewportSize({ ...viewport, width: narrowWidth });
+    problems.push(...(await layoutProblems(address, page)));
     return { problems, screenshot };
   } catch (cause) {
     problems.push(error("page-failed", address, cause.message.split("\n")[0]));
@@ -170,6 +185,7 @@ export async function browserProblems({
   files,
   addresses,
   screenshots,
+  pictureLevel,
   pageTimeout = PAGE_TIMEOUT,
 }) {
   const browser = await launch();
@@ -179,7 +195,7 @@ export async function browserProblems({
     await mkdir(screenshots, { recursive: true });
     for (const address of addresses) {
       const sizes = VIEWPORTS.map((size) =>
-        checkPage(browser, { ...size, address, screenshots, origin, dist, files }),
+        checkPage(browser, { ...size, address, screenshots, pictureLevel, origin, dist, files }),
       );
       const checked = within(pageTimeout, Promise.all(sizes), "it keeps the browser busy without end");
       results.push(

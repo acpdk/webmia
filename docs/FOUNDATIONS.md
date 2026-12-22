@@ -11,7 +11,8 @@ AI agent. The skills hold the craft; the command does what must not depend on a 
    everything can be undone.
 2. **Private and accessible for anyone, anywhere.** The strict baseline is the default in every country.
 3. **Honest.** No invented facts, no manipulation, no claims about checks that did not run.
-4. **Distinctive and light.** Each site has its own idea and works on a modest phone.
+4. **Distinctive and light.** Each site has its own idea, looks like current studio work and works on a
+   modest phone.
 
 When two collide, the earlier one wins.
 
@@ -22,8 +23,8 @@ When two collide, the earlier one wins.
 
 | Module | Knows about |
 |---|---|
-| `site-file.js`, `paths.js`, `verify/rules.js`, `verify/site-rules.js`, `deploy/sftp-plan.js` | Data only |
-| `build.js`, `init.js`, `dist.js`, `verify/browser.js`, `verify/live.js` | Files, browser, network |
+| `site-file.js`, `paths.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `deploy/sftp-plan.js` | Data only |
+| `build.js`, `init.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/look.js`, `verify/live.js` | Files, browser, network |
 | `deploy/cloudflare.js`, `deploy/sftp.js` | One host each, with the same six operations |
 | `cli.js`, `envelope.js` | Arguments and answers |
 

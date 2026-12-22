@@ -1,151 +1,265 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/* In a layer, so that the styles of a page win in whatever order they are imported. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  background: var(--color-background);
-  color: var(--color-text);
-  font: var(--text-body) / 1.6 var(--font-body);
-}
-
-h1,
-h2,
-h3 {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-display);
-  line-height: 1.12;
-  text-wrap: balance;
-}
-
-h1 {
-  font-size: var(--text-display);
-}
-
-h2 {
-  font-size: var(--text-heading);
-}
-
-h3 {
-  font-size: var(--text-large);
-}
-
-p {
-  max-width: var(--measure);
-  margin: 0 0 var(--space-2);
-  text-wrap: pretty;
-}
-
-img,
-svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-a {
-  color: var(--color-accent);
-  text-underline-offset: 0.2em;
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-main:focus {
-  outline: none;
-}
-
-.skip-link {
-  position: absolute;
-  inset: var(--space-1) auto auto var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  z-index: 1;
-}
-
-.skip-link:not(:focus) {
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  padding: 0;
-}
-
-.site-header,
-.site-footer,
-.section {
-  width: min(100% - 2 * var(--space-2), var(--page-width));
-  margin-inline: auto;
-}
-
-.site-header,
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  align-items: baseline;
-  justify-content: space-between;
-  padding-block: var(--space-3);
-}
-
-.site-header ul,
-.site-footer ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-header li a,
-.site-footer li a {
-  display: inline-block;
-  padding-block: var(--space-1);
-}
-
-.brand {
-  color: inherit;
-  font: 700 var(--text-large) / 1.2 var(--font-display);
-  text-decoration: none;
-}
-
-.site-footer {
-  border-top: 1px solid var(--color-line);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
-
-.site-footer address {
-  font-style: normal;
-}
-
-.section {
-  padding-block: var(--space-5);
-}
-
-.button {
-  display: inline-block;
-  padding: 0.8rem 1.4rem;
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
   html {
-    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: var(--text-body) / 1.55 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  /* The larger the letters, the tighter the lines and the space between letters. */
+  h1 {
+    font-size: var(--text-display);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  h2 {
+    font-size: var(--text-heading);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
+  h3 {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-title);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  /* Tight letters break scripts that join them. */
+  :lang(ar, fa, ur, he, hi, bn, th) :is(h1, h2, h3) {
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  p {
+    max-width: var(--measure);
+    margin: 0 0 var(--space-2);
+    text-wrap: pretty;
+  }
+
+  img,
+  picture,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.22em;
+    transition: color var(--time-short), text-decoration-thickness var(--time-short);
+  }
+
+  a:hover {
+    color: var(--color-accent-strong);
+    text-decoration-thickness: 0.12em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset: var(--space-1) auto auto var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    z-index: 20;
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  /*
+   * Twelve columns inside the page margins. A child starts at the margins; `full` goes from edge to
+   * edge, and `grid-column` places anything else, overlaps included.
+   */
+  .grid,
+  .section {
+    display: grid;
+    grid-template-columns:
+      [full-start] minmax(var(--page-margin), 1fr)
+      [page-start] repeat(12, [column] minmax(0, calc((var(--page-width) - 11 * var(--space-3)) / 12)))
+      [page-end] minmax(var(--page-margin), 1fr) [full-end];
+    column-gap: clamp(0.25rem, 1.5vw, var(--space-3));
+  }
+
+  .grid > *,
+  .section > * {
+    grid-column: page;
+    min-width: 0;
+  }
+
+  .grid > .full,
+  .section > .full {
+    grid-column: full;
+  }
+
+  .section {
+    justify-items: start;
+    padding-block: var(--space-6);
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    align-items: center;
+    padding: var(--space-2) var(--page-margin);
+    background: color-mix(in oklch, var(--color-background) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+
+  .site-header nav {
+    margin-inline-start: auto;
+  }
+
+  .site-header ul,
+  .site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header li a,
+  .site-footer li a {
+    display: inline-block;
+    padding-block: var(--space-1);
+    color: inherit;
+    text-decoration-color: transparent;
+  }
+
+  .site-header li a:hover,
+  .site-header li a[aria-current],
+  .site-footer a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .site-header .button {
+    padding: 0.65rem 1.1rem;
+    font-size: var(--text-small);
+  }
+
+  .brand {
+    color: inherit;
+    font: 700 var(--text-large) / 1.2 var(--font-display);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .site-footer {
+    display: grid;
+    gap: var(--space-5) var(--space-4);
+    padding: var(--space-6) var(--page-margin) var(--space-4);
+    background: var(--color-text);
+    color: var(--color-background);
+  }
+
+  .site-footer a {
+    color: inherit;
+  }
+
+  .site-footer address {
+    font-style: normal;
+  }
+
+  .site-footer .contact {
+    font: 600 var(--text-title) / 1.35 var(--font-display);
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+
+  .site-footer nav {
+    font-size: var(--text-small);
+  }
+
+  @media (width >= 48rem) {
+    .site-footer {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+
+  .button {
+    display: inline-block;
+    padding: 0.95rem 1.6rem;
+    border-radius: var(--radius-small);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    box-shadow: var(--shadow-low);
+    transition:
+      background-color var(--time-short),
+      box-shadow var(--time-short),
+      translate var(--time-short) var(--ease-out);
+  }
+
+  .button:hover {
+    background: var(--color-accent-strong);
+    color: var(--color-on-accent);
+    box-shadow: var(--shadow-high);
+    translate: 0 -2px;
+  }
+
+  .button:active {
+    box-shadow: none;
+    translate: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Moving to another page of the site fades instead of blinking. */
+    @view-transition {
+      navigation: auto;
+    }
   }
 }

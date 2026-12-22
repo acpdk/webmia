@@ -44,12 +44,16 @@ There is no option to skip a check. If a check is wrong, report it as a bug in W
 3. **Fix causes, not symptoms.** Group `data.problems` by `rule`: the same one on every page is a
    fault in the layout. Then build and check again.
 4. **Look.** Open every screenshot in `.webmia/screenshots/`. Look for text over images, cut words,
-   lonely elements, empty areas and anything `design.avoid` lists.
+   lonely elements, empty areas and anything `design.avoid` lists. The command also narrows the page to
+   320 and 960 px, without a capture. If the look review in `design.md` is older than this build,
+   repeat it.
 5. **By hand**, because no tool sees it:
    - Tab through each page: the focus is visible, in reading order, and never trapped.
    - At 200 % zoom nothing is lost.
    - Read links and `alt` texts out of context: they still make sense.
-   - Facts, prices, phone numbers and addresses match what the user gave.
+   - **Facts.** Read every sentence that states something about the business and find its entry in
+     `facts`. The command compares only numbers: "handmade", "family-run" or "the oldest in town" pass
+     it. What has no entry is asked or removed.
 6. **Report** in the user's language: what passed, what you looked at yourself, what nobody has
    checked (screen readers, real phones, legal texts).
 
@@ -61,6 +65,9 @@ There is no option to skip a check. If a check is wrong, report it as a bug in W
 
 ## Gotchas
 
+- `unconfirmed-number` → the page shows a number that `facts` lacks → ask the user, then write it in
+  `facts` as the page shows it. Never add it to make the check pass: that is how an invented figure
+  goes online. Dates, sums and quoted laws go there too, with where they come from.
 - "dist/ changed after the last build" → a file was edited in `dist/` → edit `src/` and build.
 - Passing is not being accessible → automatic tools find only part of the barriers → say "passes the
   automatic checks", never "is accessible" or "complies with the law".

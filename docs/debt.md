@@ -22,3 +22,7 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D16 | No mutation tests: a check that could be deleted without any test failing is not found | The tool for Node.js runs the whole suite for each change to the code; it needs a faster setup | medium | 0.2 |
 | D17 | What reads outside data (`site.yaml`, pages, a server's records) is tested with chosen cases, not with random ones | It needs generators for each format and a time limit | medium | 0.2 |
 | D18 | The packages are not archived: a version withdrawn from npm would break the build of old commits | npm rarely withdraws one | low | 0.3 |
+| D19 | Only numbers are compared with the confirmed facts. A claim in words, such as "handmade", is checked by the agent, and so is whether a fact really came from the user | A program cannot tell a claim from any other sentence | medium | 0.2 |
+| D20 | Whether a site looks good is scored by an agent that did not make it, not by the command, which only stops what is plainly unfinished | No program measures it; the trials compare the scores with what people think | medium | 0.2 |
+| D21 | `covered-text` finds what lies over the letters, not letters over letters nor a drawing behind them that makes them hard to read | It compares the page with and without its letters | low | 0.2 |
+| D22 | The styles are published without minifying | Vite's minifier drops animations tied to the scroll; the cost is a few KB before compression | low | when it is fixed there |

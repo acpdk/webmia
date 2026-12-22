@@ -14,8 +14,8 @@ Version 0.1, the shortest complete path. What works:
 
 | Part | What it does |
 |---|---|
-| Skills | `web-start`, `site-strategy`, `astro-build`, `verify`, `deploy` |
-| Checks | Structure, links, accessibility (axe), privacy, security, weight, phone and desktop captures |
+| Skills | `web-start`, `site-strategy`, `art-direction`, `astro-build`, `verify`, `deploy` |
+| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered text at four widths, parts of the template left undesigned, phone and desktop captures |
 | Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP |
 | Law | One strict baseline for every country; no rules per country yet |
 

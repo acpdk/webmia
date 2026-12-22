@@ -1,5 +1,7 @@
 import { gzipSync } from "node:zlib";
 import { headersFile } from "../headers.js";
+import { factProblems } from "./facts.js";
+import { draftProblems } from "./look.js";
 import { resourceUrls } from "./rules.js";
 
 const KB = 1024;
@@ -182,6 +184,8 @@ const RULES = [
   structureProblems,
   uniquenessProblems,
   legalProblems,
+  factProblems,
+  draftProblems,
   linkProblems,
   weightProblems,
   fileProblems,

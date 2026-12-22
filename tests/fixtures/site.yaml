@@ -8,6 +8,8 @@ site:
   owner:
     name: Example Studio
     email: hello@example.com
+facts:
+  - A class lasts 3 hours and costs 40 USD.
 strategy:
   audience: People who have never thrown a pot.
   goal: Book a class.

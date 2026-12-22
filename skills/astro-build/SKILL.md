@@ -10,20 +10,23 @@ description: >
 
 # Astro build
 
-Replace the neutral template with the site's own design and finished texts, as static pages that
-need no JavaScript to be read.
+Turn `design.md` into finished pages at the level of current studio work, as static files that need no
+JavaScript to be read. The template is a draft with nothing to keep in sight: header, footer and
+styles are all to be designed.
 
 ## When to use
 
 - After `webmia init`, to turn the template into the site.
 - To change design, text, images or structure of an existing page.
 
-**Not this skill:** pages and message (`site-strategy`), checks (`verify`), publishing (`deploy`).
+**Not this skill:** how it should look (`art-direction`), pages and message (`site-strategy`), checks (`verify`), publishing (`deploy`).
 
 ## Inputs
 
-- `site.yaml`: `strategy`, `pages[].purpose` and above all `design`.
-- The user's texts, logo and photos. Ask for real photos before drawing or generating anything.
+- `design.md`, from `art-direction`. If it does not exist, go there first: a page built without it ends
+  as headings and paragraphs on flat colours.
+- `site.yaml`: `strategy`, `pages[].purpose`, `design` and `facts`.
+- The user's texts and logo, and the pictures in `src/images/`.
 - `src/`: `styles/tokens.css` holds the design, `layouts/Base.astro` the head, `lib/site.ts` reads
   `site.yaml`.
 
@@ -33,30 +36,38 @@ Ask in the user's language. In a run without questions, take the recommended opt
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Does this home page look like you? | Go on with it (recommended if it passes the review gate) / change something specific / try the second idea | Step 4, with phone and desktop captures |
-| A fact is missing: what do we do? | You send it (recommended) / remove that part | Step 5, for each fact only the user knows |
+| Does this home page look like you? | Go on with it (recommended if it passes the review gate) / change something specific / try the second idea | Step 3, with phone and desktop captures |
+| A fact is missing: what do we do? | You send it (recommended) / remove that part | Step 5, for each fact only the user knows; add the answer to `facts` |
 
 ## Workflow
 
-1. **Tokens first.** Rewrite `src/styles/tokens.css` from `design.idea`: four to six colours with
-   a job each, one or two typefaces, spacing, radius. Change `public/favicon.svg` to match.
-2. **One signature.** Choose one element that carries the idea (a drawing, a type treatment, a way
-   to order content) and keep the rest quiet.
-3. **Home page.** Write its real text while designing: layout follows content. Put page styles in
-   `src/styles/<page>.css` and import them in the page.
-4. **Look.** `webmia build --preview`, `webmia verify --browser`, then open the screenshots in
-   `.webmia/screenshots/`, phone first. Fix what you see before going on.
-5. **Other pages and legal texts.** Replace every `[[PENDING: …]]`. Legal pages follow
-   `site-strategy`'s legal baseline. A page added or removed changes `site.yaml` too.
-6. **Labels.** If the site's language is not in `src/lib/labels.ts`, add it.
-7. **Finish** with `verify`.
+1. **Tokens.** Rewrite all of `src/styles/tokens.css` from `design.md` and delete `--draft`. Change
+   `public/favicon.svg` to match.
+2. **Frame.** Redesign `Header.astro` and `Footer.astro` for this site and delete `data-draft`. Keep the
+   links to the legal pages, `aria-current` and the labels.
+3. **First screen, then look.** Build it with its real picture and words. Run `webmia build --preview`
+   and `webmia verify --browser`, open the captures at full size beside the references, and correct
+   before going on. What does not hold up here will not improve below.
+4. **The other scenes, one at a time,** each with the composition its storyboard gives. Put page styles
+   in `src/styles/<page>.css` and import them in the page. Look after each one, phone first.
+5. **Words and facts.** Replace every `[[PENDING: …]]`. State only what `facts` in `site.yaml` holds or
+   the user has said: no "family-run", "certified", "since" or "hundreds of" that nobody told you. A
+   number that is missing from `facts` blocks publishing; add it there only once it is confirmed.
+6. **States and motion** as `design.md` says, in every control.
+7. **Other pages.** They share the frame and the type, not a shrunk copy of the home page. Legal pages
+   follow `site-strategy`'s legal baseline. A page added or removed changes `site.yaml` too.
+8. **Labels.** If the site's language is not in `src/lib/labels.ts`, add it.
+9. **Look review.** Score it with `art-direction`'s [look review](../art-direction/references/look-review.md)
+   and fix until it passes. Then `verify`.
 
 ## Defaults
 
+- The page styles win over `base.css`, which is in a cascade layer: even a bare `a` or `p` of yours
+  beats its classes. Name your own classes and leave bare elements alone.
 - Text at 16 px or more, lines up to about 70 characters, line height near 1.5 (common practice).
 - Text contrast of at least 4.5:1, or 3:1 for large text [1]. Targets of at least 24 by 24 px [2].
 - Weight, compressed: page 40 KB, each script 20 KB, each stylesheet 20 KB. `verify` enforces them.
-- Images as AVIF or WebP through Astro's `<Image>`, always with `width`, `height` and `alt`; `alt=""`
+- Images in `src/images/`, as AVIF or WebP through Astro's `<Image>`, always with `width`, `height` and `alt`; `alt=""`
   only when the image adds nothing. Load the main one with `loading="eager"`.
 - Fonts as WOFF2 files in `src/fonts/`, with their licence checked and `font-display: swap`. Never
   from a font service.
@@ -67,11 +78,19 @@ Ask in the user's language. In a run without questions, take the recommended opt
 
 - No `[[PENDING` left: `grep -r "\[\[PENDING" src/pages` prints nothing.
 - `webmia verify --browser` passes for the production build.
-- You looked at the phone and desktop captures of every page, and can say in one sentence how the
-  idea shows. If the captures would suit another business, go back to step 1.
+- The look review in `design.md` was made on the last build, has at least 16 of 20 and no zero.
+- Every sentence that states something about the business has its entry in `facts`.
 
 ## Gotchas
 
+- `draft` → a part of the template is still as it came → design it; deleting the mark without designing
+  it is publishing the template.
+- `first-screen` → the home page opens without a picture → go back to `art-direction`, step 2.
+- `covered-text` → a picture or drawing lies over a word at that width → move it with `grid-column`, or
+  give the text its own layer with `position: relative`.
+- `unconfirmed-number` on the numbers of steps → write them with a CSS counter.
+- `page-weight` → pictures or films too large → smaller `sizes`, WebP or AVIF, shorter films.
+- A phone number reads backwards in Arabic or Hebrew → wrap it: `<bdi dir="ltr">`.
 - A style or script does nothing online → inline code is blocked by the security policy → move it to
   a file; use a class instead of `style="…"`.
 - A page needs a script → use a plain `<script>` in the component, which the build turns into a file;
