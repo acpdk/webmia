@@ -1,0 +1,15 @@
+---
+import Base from "#src/layouts/Base.astro";
+import { pageAt, site } from "#src/lib/site.ts";
+
+const page = pageAt("__PAGE_PATH__");
+const action = site.strategy.primary_action;
+---
+
+<Base page={page}>
+  <section class="section">
+    <h1>[[PENDING: what the visitor gets, in one sentence]]</h1>
+    <p>[[PENDING: who it is for and why they can trust it]]</p>
+    <a class="button" href={action.href}>{action.label}</a>
+  </section>
+</Base>

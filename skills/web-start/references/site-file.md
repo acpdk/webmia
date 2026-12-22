@@ -1,0 +1,70 @@
+# The site file
+
+`webmia validate` checks this file. Unknown fields are errors.
+
+```yaml
+version: 1
+site:
+  name: example-studio            # lowercase and hyphens; also the Cloudflare Worker's name
+  title: Example Studio           # the brand, shown in the header
+  description: A pottery studio in Nairobi.
+  url: https://www.example.com    # only https:// and the domain
+  language: en-KE                 # BCP 47 tag of the texts
+  owner:
+    name: Example Studio Ltd      # who answers for the site
+    email: hello@example.com      # public: it appears in the footer
+    phone: "+254 700 000 000"     # optional
+strategy:
+  audience: Visitors and locals who have never thrown a pot.
+  goal: Book a class.
+  primary_action:
+    label: Book a class
+    href: mailto:hello@example.com   # a page, mailto:, tel: or https://
+pages:                            # the home page and both legal pages are required
+  - path: /                       # lowercase words and hyphens, ending in /
+    title: Pottery classes in Nairobi   # up to 70 characters, unique
+    description: Learn to throw a pot in one afternoon.   # up to 170, unique
+    purpose: Explain the class and lead to a booking.     # for you, never shown
+  - path: /privacy/
+    title: Privacy
+    description: What happens to personal data on this site.
+    purpose: Inform about personal data.
+    index: false                  # keep it out of search engines; true by default
+  - path: /legal-notice/
+    title: Legal notice
+    description: Who runs this site.
+    purpose: Identify the operator.
+    index: false
+design:
+  idea: The ring the wheel leaves in the clay.   # one sentence every visual choice follows
+  avoid:
+    - Identical cards in a row
+legal:
+  operator_country: KE            # where the business is, ISO 3166-1 alpha-2
+  audience: [KE, TZ]              # countries it addresses, or the word worldwide
+  privacy_page: /privacy/
+  notice_page: /legal-notice/
+  reviewed_by_professional: false
+deploy:
+  target: cloudflare
+  custom_domain: true             # false for a workers.dev address
+```
+
+For a host with SFTP, replace the last block:
+
+```yaml
+deploy:
+  target: sftp
+  sftp:
+    host: sftp.example.com
+    port: 22                      # 22 by default
+    user: example
+    host_key: SHA256:...          # leave it out at first: webmia deploy check shows it
+    remote_path: public_html      # the public folder of the site
+    state_path: webmia-state      # records and backups; must be outside every public folder
+    preview_path: preview_html    # optional: the folder of a separate subdomain
+    preview_url: https://preview.example.com
+```
+
+Write every remote folder from the login folder, or every one from `/`. Passwords and keys never
+go in this file.

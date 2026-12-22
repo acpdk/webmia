@@ -1,0 +1,52 @@
+---
+import "../styles/tokens.css";
+import "../styles/base.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { labels } from "../lib/labels.ts";
+import { absolute, direction, isPreview, type Page, site } from "../lib/site.ts";
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const indexable = !isPreview && page.index !== false;
+const canonical = absolute(page.path);
+// "<" is escaped so that no text can close the script element.
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.site.title,
+  url: absolute("/"),
+  inLanguage: site.site.language,
+  publisher: { "@type": "Organization", name: site.site.owner.name },
+}).replaceAll("<", "\\u003c");
+---
+
+<!doctype html>
+<html lang={site.site.language} dir={direction}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    <meta name="robots" content={indexable ? "index, follow" : "noindex, nofollow"} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.site.title} />
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:url" content={canonical} />
+    {page.path === "/" && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{labels.skip}</a>
+    <Header current={page.path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

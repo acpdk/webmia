@@ -1,0 +1,86 @@
+---
+name: deploy
+description: >
+  Publishes a verified WebmIA site to Cloudflare or to a traditional host over SFTP: checks
+  access, uploads a preview, shows the plan, publishes after the user approves it, checks the live
+  site and goes back to the previous version if it fails. Use when the user says "publish it",
+  "put it online", "upload it to my hosting", "send me a preview link" or "undo the last version".
+  Not for building or checking the site beforehand (use astro-build and verify).
+---
+
+# Deploy
+
+Put the exact build that passed the checks online, prove that visitors get it, and know how to go
+back. The live site changes only after the user approves the plan.
+
+## When to use
+
+- To show a preview, publish, check the live site or undo a publication.
+
+**Not this skill:** building (`astro-build`), checks before uploading (`verify`), buying a domain.
+FTP and FTPS, Vercel, Netlify and GitHub Pages are not supported yet: say so.
+
+## Inputs
+
+- A passing `.webmia/verify.json`; `deploy` in `site.yaml`.
+- Access, which the user sets up on their computer. **Never ask for a password, token or key in the
+  chat, and never write one in a file.** The commands are in
+  [references/access.md](references/access.md).
+
+## Decision points
+
+Ask in the user's language.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Publish this version at this address? | Yes / show me a preview first (recommended the first time) / no | *Always*, step 4, with the plan in plain words |
+| The host already has files with these names: replace them? | Use an empty folder or subdomain (recommended) / replace them, with a backup | When the plan reports `conflicts` |
+| The live check fails: go back? | Yes, to the version before (recommended if visitors are affected) / fix it now | Step 6 |
+
+These steps change what the public sees, so a run without questions stops at the plan, unless the
+user already asked in their own words to publish this site.
+
+## Workflow
+
+1. **Check access.** `webmia deploy check`. On SFTP the first time, it shows the server's
+   fingerprint: the user compares it with the one their provider publishes before you write it in
+   `host_key`.
+2. **Preview.** `webmia build --preview`, `webmia verify --browser`, `webmia deploy preview --yes`.
+   Previews ask search engines not to index them but anyone with the address can see them.
+3. **Build for real.** `webmia build`, `webmia verify --browser`.
+4. **Show the plan.** `webmia deploy publish` changes nothing. Tell the user the address, whether DNS
+   changes, and what is replaced or removed. Wait for a yes.
+5. **Publish.** `webmia deploy publish --yes`. Note the `version` or `release`.
+6. **Check it live.** `webmia deploy verify`. A new domain can take a while to answer: wait and
+   repeat before you call it a failure.
+7. **If it fails**, `webmia deploy rollback` shows the plan and `--yes` applies it.
+8. **Report** the address, what was checked and how to go back.
+
+## Defaults
+
+- Preview before the first publication, and always when `--adopt` is needed.
+- SFTP keeps the last five backups in `state_path`, outside the public folder.
+
+## Review gate
+
+- `webmia deploy verify` exits with 0 for the public address, after publishing.
+- The user approved this plan, in words, before `--yes`.
+
+## Gotchas
+
+- Cloudflare's preview fails for a name that was never published → a Worker may need a first
+  deployment before it accepts versions → show screenshots, publish with approval, and use previews
+  from then on.
+- `custom_domain: true` fails → the domain is not managed in that Cloudflare account → the user adds
+  it there, or uses SFTP.
+- The live headers are missing on SFTP → the host ignores `.htaccess` (nginx, for example) → ask the
+  provider to add the headers in that file; the check will keep failing until then.
+- "The last upload was interrupted" → the site may mix two versions → `webmia deploy rollback`, then
+  publish again.
+- The server's key changed → the host moved, or someone is in the middle → stop until the provider
+  confirms the new fingerprint.
+
+## Resources
+
+- [references/access.md](references/access.md): how the user gives access to each host. Read at
+  step 1.

@@ -1,0 +1,47 @@
+version: 1
+site:
+  name: example-studio
+  title: Example Studio
+  description: A pottery studio that exists only in tests.
+  url: https://www.example.com
+  language: en
+  owner:
+    name: Example Studio
+    email: hello@example.com
+strategy:
+  audience: People who have never thrown a pot.
+  goal: Book a class.
+  primary_action:
+    label: Book a class
+    href: mailto:hello@example.com
+pages:
+  - path: /
+    title: Pottery classes for beginners
+    description: Learn to throw a pot in one afternoon.
+    purpose: Explain the class and lead to a booking.
+  - path: /classes/
+    title: Classes
+    description: What a class includes and what to bring.
+    purpose: Answer questions before booking.
+  - path: /legal-notice/
+    title: Legal notice
+    description: Who runs this site.
+    purpose: Identify the operator.
+    index: false
+  - path: /privacy/
+    title: Privacy
+    description: What happens to personal data.
+    purpose: Inform about personal data.
+    index: false
+design:
+  idea: The ring the wheel leaves in the clay.
+  avoid: [Identical cards in a row]
+legal:
+  operator_country: MX
+  audience: worldwide
+  privacy_page: /privacy/
+  notice_page: /legal-notice/
+  reviewed_by_professional: false
+deploy:
+  target: cloudflare
+  custom_domain: false

@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, afterEach, before, beforeEach, test } from "node:test";
+import { writeState } from "../src/build.js";
+import { cloudflare, wranglerConfig } from "../src/deploy/cloudflare.js";
+import { deployRollback, deployUpload } from "../src/deploy/index.js";
+import { distHash, listDist } from "../src/dist.js";
+import { headersFile, SECURITY_HEADERS } from "../src/headers.js";
+import { liveProblems } from "../src/verify/live.js";
+import { exampleSite, siteSource } from "./support/site.js";
+
+const PATH = process.env.PATH;
+const VERSION = "0b1c2d3e-1111-2222-3333-444455556666";
+let base;
+let site;
+
+/** Puts a stand-in for npx first in PATH: it records its arguments and answers like Wrangler. */
+async function fakeWrangler(script) {
+  const bin = join(base, "bin");
+  await mkdir(bin, { recursive: true });
+  const code = `#!${process.execPath}
+const fs = require("node:fs");
+fs.appendFileSync(${JSON.stringify(join(base, "calls"))}, JSON.stringify(process.argv.slice(2)) + "\\n");
+const report = (event) => fs.appendFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, JSON.stringify(event) + "\\n");
+${script}`;
+  await writeFile(join(bin, "npx"), code);
+  await chmod(join(bin, "npx"), 0o755);
+  process.env.PATH = `${bin}:${PATH}`;
+}
+
+const calls = async () =>
+  (await readFile(join(base, "calls"), "utf8").catch(() => ""))
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line).slice(2));
+
+beforeEach(async () => {
+  base = await mkdtemp(join(tmpdir(), "webmia-deploy-"));
+  site = join(base, "site");
+  await mkdir(join(site, "dist"), { recursive: true });
+  await writeFile(join(site, "site.yaml"), await siteSource());
+  await writeFile(join(site, "dist", "index.html"), "<h1>Hi</h1>");
+});
+afterEach(async () => {
+  process.env.PATH = PATH;
+  await rm(base, { recursive: true });
+});
+
+async function markVerified({ mode = "production", browser = true, passed = true } = {}) {
+  const hash = distHash(await listDist(join(site, "dist")));
+  await writeState(site, "build.json", { mode, target: "cloudflare", hash });
+  await writeState(site, "verify.json", { mode, browser, passed, hash });
+}
+
+test("nothing is published unless this exact build passed in a browser", async () => {
+  await fakeWrangler("");
+  const publish = () => deployUpload(site, { preview: false, yes: true });
+  await assert.rejects(publish(), /not been built/);
+  await markVerified({ mode: "preview" });
+  await assert.rejects(publish(), /preview build/);
+  await markVerified({ browser: false });
+  await assert.rejects(publish(), /in a browser/);
+  await markVerified({ passed: false });
+  await assert.rejects(publish(), /did not pass/);
+  await markVerified();
+  await writeFile(join(site, "dist", "index.html"), "<h1>Changed</h1>");
+  await assert.rejects(publish(), /changed after/);
+  assert.deepEqual(await calls(), []);
+});
+
+test("without --yes, publishing and rolling back only show the plan", async () => {
+  await fakeWrangler("");
+  await markVerified();
+  const upload = await deployUpload(site, { preview: false, yes: false });
+  assert.equal(upload.data.plan.changes_live_site, true);
+  assert.match(upload.next[0], /approve/);
+  await deployRollback(site, { yes: false });
+  assert.deepEqual(await calls(), []);
+});
+
+test("publish and preview call Wrangler and read its report", async () => {
+  await fakeWrangler(`
+    if (process.argv.includes("versions")) report({ type: "version-upload", version_id: "${VERSION}", preview_url: "https://p.example.workers.dev" });
+    else report({ type: "deploy", version_id: "${VERSION}", targets: ["https://www.example.com"] });`);
+  await markVerified();
+  const published = await deployUpload(site, { preview: false, yes: true });
+  assert.equal(published.data.version, VERSION);
+  await markVerified({ mode: "preview" });
+  const preview = await deployUpload(site, { preview: true, yes: true });
+  assert.equal(preview.data.url, "https://p.example.workers.dev");
+  assert.match(preview.next[0], /--preview --url https:\/\/p\.example/);
+  assert.deepEqual(await calls(), [
+    ["deploy", "--config", join(".webmia", "wrangler.json")],
+    ["versions", "upload", "--config", join(".webmia", "wrangler.json")],
+  ]);
+});
+
+test("Wrangler without a report or without a session is a failure", async () => {
+  await fakeWrangler("");
+  await markVerified();
+  await assert.rejects(deployUpload(site, { preview: false, yes: true }), /without reporting/);
+  await fakeWrangler("console.log(JSON.stringify({ loggedIn: false })); process.exitCode = 1;");
+  await assert.rejects(cloudflare.check(site), { exit: 2 });
+});
+
+test("a rollback target must be a version id, never an option", async () => {
+  await fakeWrangler("");
+  await assert.rejects(deployRollback(site, { yes: true, to: "--name=other" }), { exit: 2 });
+  await deployRollback(site, { yes: true, to: VERSION });
+  assert.deepEqual((await calls())[0].slice(0, 2), ["rollback", VERSION]);
+});
+
+test("the custom domain is asked for only when site.yaml says so", async () => {
+  assert.equal(wranglerConfig(await exampleSite()).routes, undefined);
+  const own = await exampleSite((data) => {
+    data.deploy.custom_domain = true;
+  });
+  assert.deepEqual(wranglerConfig(own).routes, [{ pattern: "www.example.com", custom_domain: true }]);
+});
+
+test("both hosts get every security header", () => {
+  for (const target of ["cloudflare", "sftp"]) {
+    const { content } = headersFile(target);
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+      assert.ok(content.includes(name) && content.includes(value), `${target} ${name}`);
+    }
+  }
+});
+
+let web;
+let answer;
+before(async () => {
+  web = createServer((request, response) => answer(request, response));
+  await new Promise((resolve) => web.listen(0, "127.0.0.1", resolve));
+});
+after(() => {
+  web.close();
+  web.closeAllConnections();
+});
+
+test("the live check finds what a visitor would get wrong", async () => {
+  const example = await exampleSite();
+  const origin = `http://127.0.0.1:${web.address().port}`;
+  const rules = async (preview) => [
+    ...new Set((await liveProblems(example, { origin, preview })).map((problem) => problem.rule)),
+  ];
+  const serve = ({ headers = SECURITY_HEADERS, robots, title, missing = 404 }) => {
+    answer = (request, response) => {
+      const page = example.pages.find((candidate) => candidate.path === request.url);
+      response.writeHead(page ? 200 : missing, { ...headers });
+      const content = robots ?? (page?.index ? "index" : "noindex");
+      response.end(`<title>${title ?? page?.title}</title><meta name="robots" content="${content}">`);
+    };
+  };
+  serve({});
+  assert.deepEqual(await rules(false), ["live-https"]);
+  serve({ headers: {}, robots: "index", title: "Old", missing: 200 });
+  assert.deepEqual(await rules(true), [
+    "live-title",
+    "live-robots",
+    "live-headers",
+    "live-404",
+    "live-https",
+  ]);
+  answer = (_request, response) => response.writeHead(302, { location: "https://parked.invalid/" }).end();
+  assert.ok((await rules(false)).includes("live-connection"));
+});
