@@ -19,7 +19,7 @@ Run when needed, not installed: `wrangler` 4.173.1 (MIT OR Apache-2.0), to publi
 The template depends on `astro`, `@astrojs/check` and `yaml`, plus `typescript` 6 and `@types/node` for its
 type check, which does not support TypeScript 7 yet. `@types/node` stays on the oldest Node.js supported.
 Astro's image tool (`sharp`) loads libvips, which is LGPL-3.0-or-later; it runs only on the computer that
-builds the site. It overrides `css-what`: see D9 in [debt.md](debt.md).
+builds the site. It overrides three packages of its SVG tool: see D9 in [debt.md](debt.md).
 
 Written here instead of using a package: the upload plan with backups over SFTP, because the packages
 found overwrite without one, and the static checks, which compare the pages with `site.yaml`.

@@ -59,9 +59,15 @@ export function isExternal(pr, permission) {
   );
 }
 
+/** `text` without its HTML comments. One that is never closed hides the rest, as it does on GitHub. */
+function withoutComments(text) {
+  const [start, ...parts] = text.split("<!--");
+  return start + parts.map((part) => part.split("-->").slice(1).join("-->")).join("");
+}
+
 /** The text of the template's "What and why" section, without its comments. */
 export function whatAndWhy(body) {
-  const text = (body ?? "").replace(/<!--[\s\S]*?-->/g, "");
+  const text = withoutComments(body ?? "");
   const sections = text.split(/^##[ \t]+/m);
   const section = sections.find((part) => /^what and why[ \t]*(\r?\n|$)/i.test(part));
   return (section ?? "").replace(/^.*/, "").trim();

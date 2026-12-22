@@ -61,10 +61,13 @@ test("a program that takes too long is stopped with everything it started", asyn
 test("cancelling WebmIA also stops the program it started", async () => {
   const beats = join(folder, "beats");
   const size = async () => (await readFile(beats, "utf8").catch(() => "")).length;
-  const program = `setInterval(() => require("fs").appendFileSync(${JSON.stringify(beats)}, "x"), 20)`;
-  const code = `import { run } from ${JSON.stringify(new URL("../src/process.js", import.meta.url))};
-    await run(process.execPath, ["-e", ${JSON.stringify(program)}]);`;
-  const parent = spawn(process.execPath, ["--input-type=module", "-e", code]);
+  const program = 'setInterval(() => require("fs").appendFileSync(process.argv[1], "x"), 20)';
+  const code = `const [, module, program, beats] = process.argv;
+    const { run } = await import(module);
+    await run(process.execPath, ["-e", program, beats]);`;
+  const module = new URL("../src/process.js", import.meta.url).href;
+  const args = ["--input-type=module", "-e", code, module, program, beats];
+  const parent = spawn(process.execPath, args);
   while ((await size()) === 0) await setTimeout(20);
   parent.kill("SIGINT");
   assert.deepEqual(await once(parent, "exit"), [null, "SIGINT"]);

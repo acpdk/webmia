@@ -96,7 +96,7 @@ export function behindProblem({ name, version }, { latest, published }, now) {
 }
 
 async function release(name) {
-  const response = await fetch(`${REGISTRY}/${name.replace("/", "%2f")}`, {
+  const response = await fetch(`${REGISTRY}/${encodeURIComponent(name)}`, {
     signal: AbortSignal.timeout(REQUEST_TIMEOUT),
   });
   if (!response.ok) {

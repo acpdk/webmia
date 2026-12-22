@@ -55,6 +55,8 @@ test("a member with private membership is not gated", () => {
 test("the description is the section without its comments", () => {
   assert.equal(whatAndWhy(DESCRIBED), "The build left out pages whose name has an accent.");
   assert.equal(whatAndWhy("## What and why\n\n<!-- What changes. -->\n\n## How"), "");
+  assert.equal(whatAndWhy("## What and why\n\nOne <!-- a --> two <!-- b -->three\n"), "One  two three");
+  assert.equal(whatAndWhy("## What and why\n\nSeen <!-- never closed"), "Seen");
   assert.equal(whatAndWhy(null), "");
   assert.equal(whatAndWhy("Fixed it."), "");
 });

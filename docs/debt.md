@@ -12,7 +12,7 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D6 | FTP and FTPS are not supported | Cheap hosts still offer only that; FTPS needs another library | medium | 0.2 |
 | D7 | No installer for agents other than Claude Code | Copying the folders works; ForjIA's installer can be adapted | medium | 0.2 |
 | D8 | Contact is only by email or phone | Forms need a server, protection from abuse and privacy rules | medium | 0.2 |
-| D9 | The template pins `css-what` 8.1.0 over the version Astro's SVG tool asks for | The older one has three moderate advisories; remove it when `svgo` updates | low | continuous |
+| D9 | The template pins `css-select` 7.0.0, `css-what` 8.1.0 and `domutils` 4.1.2 over the versions Astro's SVG tool asks for | The older ones have known advisories; remove the pins when `svgo` updates | low | continuous |
 | D10 | Wrangler is used although Cloudflare now recommends its newer `cf` command | Wrangler's report file is documented and stable | low | 0.3 |
 | D11 | Every SFTP plan and upload downloads the files WebmIA owns to compare them, one at a time, and folders left empty are not removed | It is the only sure way to notice a change made on the server; slow above a few hundred files | low | 0.3 |
 | D12 | Pages are English or Spanish out of the box; other languages need their six labels translated | The check blocks publishing until they are | low | 0.2 |
