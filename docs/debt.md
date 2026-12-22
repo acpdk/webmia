@@ -18,3 +18,7 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D12 | Pages are English or Spanish out of the box; other languages need their six labels translated | The check blocks publishing until they are | low | 0.2 |
 | D13 | Laboratory speed (LCP, CLS) is not measured, only weight | It needs a stable measure in CI | medium | 0.2 |
 | D14 | Files put back over SFTP get the server's default permissions, not the ones they had | It matters only for files with unusual permissions | low | 0.2 |
+| D15 | No merge queue: two pull requests are tested together only when the second is brought up to date by hand | GitHub offers it only to organizations | low | when it moves to one |
+| D16 | No mutation tests: a check that could be deleted without any test failing is not found | The tool for Node.js runs the whole suite for each change to the code; it needs a faster setup | medium | 0.2 |
+| D17 | What reads outside data (`site.yaml`, pages, a server's records) is tested with chosen cases, not with random ones | It needs generators for each format and a time limit | medium | 0.2 |
+| D18 | The packages are not archived: a version withdrawn from npm would break the build of old commits | npm rarely withdraws one | low | 0.3 |

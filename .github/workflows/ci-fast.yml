@@ -1,4 +1,4 @@
-# Fast tier: every pull request to main. Runs `npm run ci:fast`, the same as on a computer.
+# Fast tier: every pull request to main. See docs/ci.md.
 name: ci-fast
 
 on:
@@ -9,43 +9,69 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: ci-fast-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
+  ci-fast:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      # Main is frozen while an issue labelled `merge-freeze`, opened by someone of the project, is open.
+      - name: main is not frozen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          freeze=$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=merge-freeze&state=open&per_page=100" \
+            --jq '[.[] | select(.pull_request == null and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")))][0].html_url // empty')
+          if [ -n "$freeze" ]; then
+            echo "::error::main is frozen: $freeze"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run ci:fast
-
-  # Every commit reachable from this ref, scanned for leaked keys and tokens.
-  secrets:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+          # Every commit, for the search for secrets and the age of new packages.
           fetch-depth: 0
+      - uses: $/.github/actions/setup
+      - name: offline.sh blocks the network
+        run: |
+          .github/scripts/offline.sh true
+          status=0
+          .github/scripts/offline.sh curl -sS --max-time 5 https://registry.npmjs.org > /dev/null || status=$?
+          case $status in
+            6 | 7) ;;
+            *) echo "::error::offline.sh: curl exited with $status, not 6 or 7"; exit 1 ;;
+          esac
+      - run: .github/scripts/offline.sh npm run ci:fast
+      - run: npm run advisories
+      - name: new packages are at least 7 days old
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: npm run age -- "$BASE"
       # Updated by hand: Dependabot does not track this release.
-      - name: Install gitleaks
+      - name: install gitleaks
         env:
           VERSION: 8.30.1
           SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+          .github/scripts/retry.sh curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
             "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
           echo "${SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
-      - run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .'
+      - name: no commit holds a secret
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .'
+      # A person answers for every pull request of the project with a `Signed-off-by` line; the
+      # maintainer who merges a bot's answers for it. Last, so that a missing one hides no other fault.
+      - name: a person signed off
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot'
+        run: >-
+          node --input-type=module -e
+          'import { main } from "./.github/scripts/sign-off.mjs"; main();'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

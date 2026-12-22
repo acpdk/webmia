@@ -5,7 +5,7 @@ import { STATE_DIRECTORY, writeState } from "../build.js";
 import { badInput, EXIT, WebmiaError } from "../envelope.js";
 import { run } from "../process.js";
 
-const WRANGLER = "wrangler@4.173.1";
+export const WRANGLER = "wrangler@4.173.1";
 const COMPATIBILITY_DATE = "2026-12-01";
 const CONFIG = "wrangler.json";
 const VERSION_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;

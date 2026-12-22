@@ -1,4 +1,5 @@
-# Full tier: every pull request to main and every night, so new advisories are found without changes.
+# Full tier: every pull request to main, and every night so new advisories are found without changes.
+# The `ci-full` job sums up and always reports, so it can stay a required check. See docs/ci.md.
 name: ci-full
 
 on:
@@ -20,18 +21,34 @@ concurrency:
 jobs:
   site:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: $/.github/actions/setup
+      - run: .github/scripts/retry.sh npx playwright-core install --with-deps chromium
+      - run: npm run e2e
+
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - run: npm ci --ignore-scripts
-      - run: npx playwright-core install --with-deps chromium
-      - run: npm run ci:full
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: .github/scripts/offline.sh npm run coverage
+
+  advisories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: npm run advisories
 
   workflows:
     runs-on: ubuntu-24.04
@@ -43,4 +60,14 @@ jobs:
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: zizmor
-      - run: zizmor --offline .github/workflows
+      - run: zizmor --offline .github
+
+  ci-full:
+    if: always()
+    needs: [site, coverage, advisories, workflows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: jq -e 'all(.[]; .result == "success")' <<<"$NEEDS"
+        env:
+          NEEDS: ${{ toJSON(needs) }}

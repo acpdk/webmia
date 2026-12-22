@@ -1,0 +1,26 @@
+# Once a week: a failed run is the notice that a package used directly has had a newer stable release
+# for more than 30 days.
+name: dependencies
+
+on:
+  schedule:
+    # Off the hour: GitHub delays or drops scheduled runs at busy times.
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependencies
+
+jobs:
+  outdated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - run: npm run outdated

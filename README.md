@@ -69,7 +69,7 @@ explains `site.yaml`.
 ```sh
 npm ci && npm ci --prefix template --ignore-scripts
 npm run ci:fast    # lint, repository checks and tests, without network
-npm run ci:full    # adds audits and a whole site in a browser
+npm run ci:full    # adds coverage, known vulnerabilities and a whole site in a browser
 ```
 
 | Folder | Content |
@@ -77,7 +77,7 @@ npm run ci:full    # adds audits and a whole site in a browser
 | `src/` | The command: `verify/` has the checks, `deploy/` the hosts |
 | `template/` | The Astro project that `webmia init` copies |
 | `skills/` | The skills |
-| `docs/` | [Foundations](docs/FOUNDATIONS.md), [guarantees](docs/guarantees.md), [debt](docs/debt.md), [roadmap](docs/roadmap.md), [dependencies](docs/dependencies.md), [how to write a skill](docs/AUTHORING.md) |
+| `docs/` | [Foundations](docs/FOUNDATIONS.md), [guarantees](docs/guarantees.md), [debt](docs/debt.md), [roadmap](docs/roadmap.md), [dependencies](docs/dependencies.md), [how to write a skill](docs/AUTHORING.md), [checks and rules](docs/ci.md) |
 
 ## License
 

@@ -26,5 +26,37 @@ npm run ci:fast
   [docs/guarantees.md](docs/guarantees.md) with its test.
 - Use [Conventional Commits](https://www.conventionalcommits.org), in English. No personal data.
 
-Every pull request is audited by an agent that did not write it. Contributions made with a model are
-welcome if a person has read and understood them. By contributing you agree to the project's license.
+Pull requests are squash-merged. [docs/ci.md](docs/ci.md) explains every check and how `main` is protected.
+
+## A person signs off every commit
+
+Using an LLM is expected here, not a problem. Say in the description which parts it wrote. But a person
+always answers for the change: you have read it, you understand it, and you may submit it under the
+project's license. You state this with the
+[Developer Certificate of Origin](https://developercertificate.org/): every commit ends with a
+`Signed-off-by` line with your name and the same address as the commit's author.
+
+```sh
+git commit -s                     # adds: Signed-off-by: Your Name <you@example.org>
+git rebase --signoff origin/main  # signs off commits you already made
+```
+
+A sign-off from the address of a bot or a coding assistant does not count. In the project's own pull
+requests, `ci-fast` checks that at least one commit carries a person's sign-off.
+
+## How contributions are triaged
+
+Within about 15 minutes, a pull request from outside the project is closed automatically, with a comment
+that says why, when:
+
+- its "What and why" section is missing or shorter than 40 characters;
+- it changes more than 500 lines or 50 files, or has more than 250 commits;
+- a commit is not signed off by its author, merges included;
+- it changes what decides how the code is checked, built or which packages it trusts: `.github/`,
+  `.claude-plugin/`, `scripts/`, any `package.json`, `package-lock.json`, `.npmrc`, `.nvmrc` or
+  `.gitattributes`, `biome.json`, `docs/FOUNDATIONS.md` and `docs/guarantees.md`. Open an issue instead.
+
+Drafts are checked once they are marked ready. The rest go to the maintainer, who decides. Changes
+without tests, outside the roadmap or that add nothing are closed with a short note.
+
+By contributing you agree that your work is released under the [Apache License, Version 2.0](LICENSE).

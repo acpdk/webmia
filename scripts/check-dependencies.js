@@ -1,0 +1,166 @@
+import { execFileSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { WRANGLER } from "../src/deploy/cloudflare.js";
+
+const ROOT = new URL("..", import.meta.url);
+const FOLDERS = ["", "template/"];
+const REGISTRY = "https://registry.npmjs.org";
+const REQUEST_TIMEOUT = 60_000;
+const PARALLEL_REQUESTS = 8;
+const DAY = 24 * 60 * 60 * 1000;
+const MIN_AGE_DAYS = 7;
+const MAX_BEHIND_DAYS = 30;
+
+const PERMISSIVE = [
+  "0BSD",
+  "Apache-2.0",
+  "BlueOak-1.0.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "CC0-1.0",
+  "ISC",
+  "MIT",
+  "MPL-2.0",
+  "Unlicense",
+];
+/** Licenses accepted for one package only, with the reason. */
+const LICENSE_EXCEPTIONS = [
+  // Their package.json uses the old `licenses` list, which npm leaves out of the lock file.
+  { name: /^(ssh2|cpu-features|buildcheck)$/, license: "missing", means: "MIT" },
+  // libvips, a separate library that Astro's image tool loads; the site does not contain it.
+  { name: /^@img\/sharp-/, license: "LGPL-3.0-or-later", means: "LGPL-3.0-or-later" },
+];
+/** Versions held back on purpose; the reasons are in docs/dependencies.md. */
+const HELD = new Set(["typescript", "@types/node"]);
+
+/** The packages of a lock file, as `{ name, version, license }`. */
+export function lockedPackages(lock) {
+  return Object.entries(lock.packages)
+    .filter(([path, entry]) => path !== "" && !entry.link)
+    .map(([path, { name, version, license }]) => ({
+      name: name ?? path.split("node_modules/").at(-1),
+      version,
+      license: license ?? "missing",
+    }));
+}
+
+function isAccepted(name, license) {
+  return (
+    PERMISSIVE.includes(license) ||
+    LICENSE_EXCEPTIONS.some((exception) => exception.name.test(name) && exception.license === license)
+  );
+}
+
+/** Whether the project accepts the license of a package: every part of an AND, one part of an OR. */
+export function hasAcceptedLicense({ name, license }) {
+  return license
+    .replace(/[()]/g, "")
+    .split(" AND ")
+    .every((part) => part.split(" OR ").some((option) => isAccepted(name, option)));
+}
+
+/** The packages of `current` whose exact version is not in `base`. */
+export function addedPackages(current, base) {
+  const known = new Set(base.map(({ name, version }) => `${name}@${version}`));
+  return [...new Map(current.map((entry) => [`${entry.name}@${entry.version}`, entry]))]
+    .filter(([id]) => !known.has(id))
+    .map(([, entry]) => entry);
+}
+
+/** Why a version is too new to be trusted, or null. `published` maps each version to its date. */
+export function ageProblem({ name, version }, published, now) {
+  const date = Date.parse(published[version]);
+  if (Number.isNaN(date)) {
+    return `${name}@${version} is not in the npm registry`;
+  }
+  return now - date < MIN_AGE_DAYS * DAY
+    ? `${name}@${version} was published less than ${MIN_AGE_DAYS} days ago`
+    : null;
+}
+
+/** Why a package is too far behind its latest stable version, or null. */
+export function behindProblem({ name, version }, { latest, published }, now) {
+  return version !== latest && now - Date.parse(published[latest]) > MAX_BEHIND_DAYS * DAY
+    ? `${name} ${version}: ${latest} has been out for more than ${MAX_BEHIND_DAYS} days`
+    : null;
+}
+
+async function release(name) {
+  const response = await fetch(`${REGISTRY}/${name.replace("/", "%2f")}`, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+  });
+  if (!response.ok) {
+    throw new Error(`The npm registry answered ${response.status} for ${name}`);
+  }
+  const { time, "dist-tags": tags } = await response.json();
+  return { published: time, latest: tags.latest };
+}
+
+async function problemsOf(packages, problemOf) {
+  const queue = [...packages];
+  const problems = [];
+  const worker = async () => {
+    for (let entry = queue.shift(); entry; entry = queue.shift()) {
+      problems.push(problemOf(entry, await release(entry.name), Date.now()));
+    }
+  };
+  await Promise.all(Array.from({ length: PARALLEL_REQUESTS }, worker));
+  return problems.filter(Boolean).sort();
+}
+
+const readJson = async (path) => JSON.parse(await readFile(new URL(path, ROOT), "utf8"));
+
+async function currentPackages() {
+  const locks = await Promise.all(FOLDERS.map((folder) => readJson(`${folder}package-lock.json`)));
+  return locks.flatMap(lockedPackages);
+}
+
+/** The packages locked at a commit; a lock file that did not exist there adds none. */
+function packagesAt(commit) {
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: fileURLToPath(ROOT), encoding: "utf8", maxBuffer: 2 ** 26 });
+  const paths = git("ls-tree", "-r", "--name-only", commit).split("\n");
+  return FOLDERS.map((folder) => `${folder}package-lock.json`)
+    .filter((path) => paths.includes(path))
+    .flatMap((path) => lockedPackages(JSON.parse(git("show", `${commit}:${path}`))));
+}
+
+async function directPackages() {
+  const manifests = await Promise.all(FOLDERS.map((folder) => readJson(`${folder}package.json`)));
+  const [wrangler, version] = WRANGLER.split("@");
+  return Object.entries(
+    Object.assign(
+      {},
+      ...manifests.flatMap(({ dependencies, devDependencies }) => [dependencies, devDependencies]),
+      {
+        [wrangler]: version,
+      },
+    ),
+  )
+    .filter(([name]) => !HELD.has(name))
+    .map(([name, version]) => ({ name, version }));
+}
+
+const CHECKS = {
+  licenses: async () =>
+    (await currentPackages())
+      .filter((entry) => !hasAcceptedLicense(entry))
+      .map(({ name, license }) => `${name} has a license that is not accepted: ${license}`),
+  age: async (base) => {
+    if (!base) throw new Error("Usage: npm run age -- <commit to compare with>");
+    const added = addedPackages(await currentPackages(), packagesAt(base));
+    return problemsOf(added, (entry, { published }, now) => ageProblem(entry, published, now));
+  },
+  outdated: async () => problemsOf(await directPackages(), behindProblem),
+};
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [name, argument] = process.argv.slice(2);
+  if (!Object.hasOwn(CHECKS, name ?? "")) {
+    throw new Error(`Usage: check-dependencies.js ${Object.keys(CHECKS).join(" | ")}`);
+  }
+  const problems = await CHECKS[name](argument);
+  process.stdout.write(problems.map((problem) => `${problem}\n`).join("") || `No problems: ${name}.\n`);
+  process.exitCode = problems.length > 0 ? 1 : 0;
+}
