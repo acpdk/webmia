@@ -59,7 +59,8 @@ user already asked in their own words to publish this site.
 ## Defaults
 
 - Preview before the first publication, and always when `--adopt` is needed.
-- SFTP keeps the last five backups in `state_path`, outside the public folder.
+- SFTP keeps the last five backups in `state_path`, outside the public folder. Copies of files WebmIA did
+  not write stay there for good; `edited_by_hand` in a rollback plan lists the ones it will copy.
 
 ## Review gate
 
@@ -68,6 +69,8 @@ user already asked in their own words to publish this site.
 
 ## Gotchas
 
+- `deploy rollback --preview` is only for SFTP → on Cloudflare a preview never touches the live site →
+  leave it, or upload another.
 - Cloudflare's preview fails for a name that was never published → a Worker may need a first
   deployment before it accepts versions → show screenshots, publish with approval, and use previews
   from then on.
@@ -75,7 +78,7 @@ user already asked in their own words to publish this site.
   it there, or uses SFTP.
 - The live headers are missing on SFTP → the host ignores `.htaccess` (nginx, for example) → ask the
   provider to add the headers in that file; the check will keep failing until then.
-- "The last upload was interrupted" → the site may mix two versions → `webmia deploy rollback`, then
+- "The last change was interrupted" → the site may mix two versions → `webmia deploy rollback`, then
   publish again.
 - The server's key changed → the host moved, or someone is in the middle → stop until the provider
   confirms the new fingerprint.

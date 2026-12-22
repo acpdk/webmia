@@ -64,6 +64,8 @@ There is no option to skip a check. If a check is wrong, report it as a bug in W
 - "dist/ changed after the last build" → a file was edited in `dist/` → edit `src/` and build.
 - Passing is not being accessible → automatic tools find only part of the barriers → say "passes the
   automatic checks", never "is accessible" or "complies with the law".
+- `site-title` → the page writes its own `<title>` → take it from `site.yaml` through `Base.astro`.
+- `file-type` → a host could run that file or read it as settings → leave it out of `public/`.
 - `console` with "Content Security Policy" → something tries to load inline code or another
   company's → remove it; do not loosen the policy.
 - Exit code 3 → Chromium or the dependencies are missing → follow `next` in the answer.

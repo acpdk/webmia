@@ -44,4 +44,4 @@ legal:
   reviewed_by_professional: false
 deploy:
   target: cloudflare
-  custom_domain: false
+  custom_domain: true

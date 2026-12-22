@@ -53,7 +53,11 @@ async function init(_directory, { answers }, [folder]) {
     summary: `Created ${site.pages.length} page(s) in ${folder}`,
     data: { folder, pages: site.pages.map((page) => page.path) },
     warnings: legalWarnings(site),
-    next: [`cd ${folder} && npm ci`, "Replace every [[PENDING: …]] text", "webmia build --preview"],
+    next: [
+      `cd ${JSON.stringify(folder)} && npm ci`,
+      "Replace every [[PENDING: …]] text",
+      "webmia build --preview",
+    ],
   };
 }
 

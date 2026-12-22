@@ -3,7 +3,7 @@ import { accessibleName } from "./document.js";
 const RESOURCE_RELS =
   /^(?:stylesheet|preload|modulepreload|icon|apple-touch-icon|manifest|preconnect|dns-prefetch|prefetch)$/;
 const EMBEDS = ["iframe", "object", "embed", "frame"];
-const PLACEHOLDER = /\[\[PENDING|lorem ipsum|\bTODO:/i;
+const PLACEHOLDER = /\[\[PENDING|lorem ipsum/i;
 const UNLABELLED_INPUTS = new Set(["hidden", "submit", "button", "reset", "image"]);
 
 const error = (rule, detail) => ({ rule, level: "error", detail });

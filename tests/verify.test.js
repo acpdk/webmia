@@ -95,8 +95,41 @@ test("unfinished text only warns in a preview", async () => {
   assert.equal(problem.level, "warning");
 });
 
-test("the Spanish word TODO is not a placeholder", async () => {
-  assert.deepEqual(await check({ body: "<p>TODO INCLUIDO</p>" }), []);
+test("ordinary words are not placeholders", async () => {
+  assert.deepEqual(await check({ body: "<p>TODO INCLUIDO. Lo damos todo: barro y horno.</p>" }), []);
+});
+
+test("looks inside noscript, which visitors without scripts get", async () => {
+  const body = '<noscript><img src="https://t.example.net/x.gif" alt="" width="1" height="1"></noscript>';
+  assert.deepEqual(rulesOf(await check({ body })), ["third-party"]);
+});
+
+test("refuses files a host could run or read as settings, and allows ordinary ones", async () => {
+  const add = (paths) => (built) => {
+    for (const path of paths) built[path] = "x";
+  };
+  const refused = [
+    "x.php",
+    "promo.htm",
+    "_redirects",
+    "_worker.js",
+    "files/.htaccess",
+    ".env",
+    "a/_x/b.js",
+    "x",
+  ];
+  assert.equal((await check({ change: add(refused) })).length, refused.length);
+  const allowed = ["_headers", "_astro/a.B-1_x.css", "docs/price list.pdf", ".well-known/security.txt"];
+  assert.deepEqual(await check({ change: add(allowed) }), []);
+});
+
+test("finds code that could follow a visitor", async () => {
+  for (const code of ["document.cookie='a=1'", "indexedDB.open('x')", "new RTCPeerConnection()"]) {
+    const change = (built) => {
+      built["_astro/a.js"] = `setTimeout(() => { ${code} }, 9000)`;
+    };
+    assert.deepEqual(rulesOf(await check({ change })), ["tracking-code"], code);
+  }
 });
 
 const changes = {
@@ -120,6 +153,9 @@ const changes = {
   },
   "legal-links": (built) => {
     built["index.html"] = built["index.html"].replace('<a href="/privacy/">Privacy</a>', "");
+  },
+  "site-title": (built) => {
+    built["index.html"] = built["index.html"].replace("</title>", " | Example Studio</title>");
   },
   "unique-title": (built) => {
     built["index.html"] = built["index.html"].replace(/<title>.*<\/title>/, "<title>Classes</title>");

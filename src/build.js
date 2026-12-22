@@ -1,13 +1,13 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { distHash, listDist } from "./dist.js";
+import { distHash, listDist, sha256 } from "./dist.js";
 import { badInput, missingTool } from "./envelope.js";
 import { headersFile } from "./headers.js";
 import { run } from "./process.js";
-import { loadSite } from "./site-file.js";
+import { loadSite, SITE_FILE } from "./site-file.js";
 
 export const STATE_DIRECTORY = ".webmia";
-const BUILD_FILE = join(STATE_DIRECTORY, "build.json");
+const BUILD_FILE = "build.json";
 
 const exists = (path) =>
   stat(path).then(
@@ -20,8 +20,11 @@ export async function writeState(directory, name, value) {
   await writeFile(join(directory, STATE_DIRECTORY, name), `${JSON.stringify(value, null, 2)}\n`);
 }
 
+const siteFileHash = async (directory) => sha256(await readFile(join(directory, SITE_FILE)));
+
 export async function buildSite(directory, { preview = false } = {}) {
   const site = await loadSite(directory);
+  const siteFile = await siteFileHash(directory);
   if (!(await exists(join(directory, "node_modules", "astro")))) {
     throw missingTool("The site's dependencies are not installed", ["npm ci"]);
   }
@@ -35,22 +38,31 @@ export async function buildSite(directory, { preview = false } = {}) {
   const files = await listDist(dist);
   const build = {
     mode: preview ? "preview" : "production",
-    target: site.deploy.target,
     hash: distHash(files),
+    site_file: siteFile,
   };
-  await writeState(directory, "build.json", build);
+  await writeState(directory, BUILD_FILE, build);
   return { ...build, files: files.length, bytes: files.reduce((total, file) => total + file.size, 0) };
 }
 
-/** The last build, only if dist/ and the deploy target are still the ones it left. */
-export async function currentBuild(directory, site) {
-  const text = await readFile(join(directory, BUILD_FILE), "utf8").catch((cause) => {
-    throw badInput("The site has not been built", { cause, next: ["webmia build"] });
-  });
-  const build = JSON.parse(text);
+/** Reads a record of .webmia/; undefined when it is missing or damaged. */
+export async function readState(directory, name) {
+  try {
+    return JSON.parse(await readFile(join(directory, STATE_DIRECTORY, name), "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
+/** The last build, only if dist/ and site.yaml have not changed since. */
+export async function currentBuild(directory) {
+  const build = await readState(directory, BUILD_FILE);
+  if (!build) {
+    throw badInput("The site has not been built", { next: ["webmia build"] });
+  }
   const files = await listDist(join(directory, "dist"));
-  if (distHash(files) !== build.hash || build.target !== site.deploy.target) {
-    throw badInput("dist/ or the deploy target changed after the last build", { next: ["webmia build"] });
+  if (distHash(files) !== build.hash || (await siteFileHash(directory)) !== build.site_file) {
+    throw badInput("dist/ or site.yaml changed after the last build", { next: ["webmia build"] });
   }
   return { ...build, files };
 }

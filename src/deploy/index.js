@@ -20,7 +20,7 @@ export async function deployCheck(directory) {
 /** Uploads a preview or publishes. Without `yes`, it only says what it would do. */
 export async function deployUpload(directory, { preview, yes, adopt }) {
   const site = await loadSite(directory);
-  const build = await requireVerified(directory, site, preview ? "preview" : "production");
+  const build = await requireVerified(directory, preview ? "preview" : "production");
   const adapter = ADAPTERS[site.deploy.target];
   const command = `${preview ? "preview" : "publish"}${adopt ? " --adopt" : ""}`;
   const warnings = legalWarnings(site);
@@ -47,7 +47,11 @@ export async function deployRollback(directory, { preview, yes, to }) {
     return { summary: "Plan only: nothing was changed", data: { plan }, next: again(command) };
   }
   const data = await adapter.rollback(directory, site, { preview, to });
-  return { summary: `Rolled back: ${data.url}`, data, next: ["webmia deploy verify"] };
+  return {
+    summary: `Rolled back: ${data.url}`,
+    data,
+    next: [`webmia deploy verify${preview ? " --preview" : ""}`],
+  };
 }
 
 export async function deployVerify(directory, { preview, url }) {

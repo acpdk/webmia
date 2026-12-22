@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
+import { withRemote } from "../src/deploy/remote.js";
 import { sftp } from "../src/deploy/sftp.js";
 import { listDist, sha256 } from "../src/dist.js";
 import { startSftpServer } from "./support/sftp-server.js";
@@ -33,10 +34,15 @@ after(async () => {
 });
 
 beforeEach(async () => {
+  await resetServer();
+});
+
+async function resetServer() {
   server.control.failOn = () => false;
+  server.control.ignore = () => false;
   await rm(root, { recursive: true });
   await mkdir(join(root, "public"), { recursive: true });
-});
+}
 
 async function build(files) {
   await rm(join(local, "dist"), { recursive: true, force: true });
@@ -56,7 +62,7 @@ const listing = async () =>
     .sort();
 
 const FIRST = { "index.html": "one", "_astro/a.css": "a" };
-const SECOND = { "index.html": "two!", "_astro/b.css": "b" };
+const SECOND = { "index.html": "two", "_astro/b.css": "b" };
 
 test("publishes, updates, removes only its own files and rolls back twice", async () => {
   await writeFile(join(root, "public", "own.php"), "mine");
@@ -94,41 +100,115 @@ test("a plan changes nothing on the server", async () => {
   assert.deepEqual(await readdir(root), ["public"]);
 });
 
+/** Runs `action` with every operation failing from number `step` on. True if it was cut. */
+async function cutAt(step, action) {
+  let operations = 0;
+  server.control.failOn = (operation) => operation !== "CLOSE" && operations++ >= step;
+  try {
+    await action();
+    return false;
+  } catch {
+    return true;
+  } finally {
+    server.control.failOn = () => false;
+  }
+}
+
 test("a cut in any step of an update can be undone", async () => {
-  let cuts = 0;
-  for (let step = 0; step < 200; step++) {
-    await rm(root, { recursive: true });
-    await mkdir(join(root, "public"), { recursive: true });
-    server.control.failOn = () => false;
+  let step = 0;
+  for (; ; step++) {
+    await resetServer();
     await publish(FIRST);
-    let operations = 0;
-    server.control.failOn = (operation) => operation !== "CLOSE" && operations++ >= step;
-    const failed = await publish(SECOND).then(
-      () => false,
-      () => true,
-    );
-    server.control.failOn = () => false;
-    if (!failed) break;
-    cuts++;
-    const retried = await publish(SECOND).then(
-      () => true,
-      (cause) => assert.match(cause.message, /interrupted/),
-    );
+    if (!(await cutAt(step, () => publish(SECOND)))) break;
+    await publish(SECOND).catch((cause) => assert.match(cause.message, /interrupted/));
     await sftp.rollback(local, site, {});
-    assert.equal(await online("index.html"), "one", `cut at operation ${step}, retried: ${retried}`);
+    assert.equal(await online("index.html"), "one", `cut at operation ${step}`);
     assert.deepEqual(await listing(), ["a.css", "index.html"], `cut at operation ${step}`);
   }
-  assert.ok(cuts > 20, `only ${cuts} cuts were tried`);
+  assert.ok(step > 20, `only ${step} cuts were tried`);
+});
+
+test("a cut in any step of a rollback can be finished, and never goes back too far", async () => {
+  let step = 0;
+  for (; ; step++) {
+    await resetServer();
+    await publish(FIRST);
+    const { release } = await publish(SECOND);
+    if (!(await cutAt(step, () => sftp.rollback(local, site, {})))) break;
+    const plan = await sftp.rollbackPlan(local, site, {});
+    if (plan.undoes === release) await sftp.rollback(local, site, {});
+    assert.equal(await online("index.html"), "one", `cut at operation ${step}`);
+    assert.deepEqual(await listing(), ["a.css", "index.html"], `cut at operation ${step}`);
+  }
+  assert.ok(step > 20, `only ${step} cuts were tried`);
+});
+
+test("the site that was there before is never pruned", async () => {
+  await writeFile(join(root, "public", "index.html"), "old site");
+  const { release } = await publish(FIRST, { adopt: true });
+  for (let version = 0; version < 7; version++) {
+    await publish({ "index.html": `version ${version}` });
+  }
+  const backups = join(root, "webmia-state", "production", "backups");
+  assert.equal(await readFile(join(backups, release, "files", "index.html"), "utf8"), "old site");
+  assert.equal((await readdir(backups)).length, 6);
+});
+
+test("a rollback keeps a copy of what was edited by hand on the server", async () => {
+  await publish(FIRST);
+  await publish(SECOND);
+  await writeFile(join(root, "public", "index.html"), "by hand");
+  assert.deepEqual((await sftp.rollbackPlan(local, site, {})).edited_by_hand, ["index.html"]);
+  const { edited_files_kept_in: folder } = await sftp.rollback(local, site, {});
+  assert.equal(await readFile(join(root, folder, "index.html"), "utf8"), "by hand");
+  assert.equal(await online("index.html"), "one");
+});
+
+test("a file changed on the server with the same size is uploaded again", async () => {
+  await publish(FIRST);
+  await writeFile(join(root, "public", "index.html"), "bad");
+  assert.equal((await publish(FIRST)).replaced, 1);
+  assert.equal(await online("index.html"), "one");
+});
+
+test("a failed look-up is a failure, not a free place", async () => {
+  await writeFile(join(root, "public", "index.html"), "old site");
+  server.control.failOn = (operation, path) => operation === "LSTAT" && path.endsWith("public/index.html");
+  await assert.rejects(publish(FIRST));
+  assert.equal(await online("index.html"), "old site");
+});
+
+test("nothing is touched through a linked folder", async () => {
+  await mkdir(join(root, "other"));
+  await writeFile(join(root, "other", "secret.txt"), "secret");
+  await symlink("../other", join(root, "public", "link"));
+  await assert.rejects(publish({ "link/secret.txt": "new" }, { adopt: true }), (cause) => {
+    assert.deepEqual(cause.data.not_regular_files, ["link/secret.txt"]);
+    return true;
+  });
+  assert.equal(await readFile(join(root, "other", "secret.txt"), "utf8"), "secret");
+});
+
+test("a server that stops answering ends in an error", async () => {
+  server.control.ignore = (operation) => operation === "LSTAT";
+  const wait = withRemote(site.deploy.sftp, (remote) => remote.lstat("public"), { timeout: 200 });
+  await assert.rejects(wait, /stopped answering/);
+});
+
+test("a name the server's records could not hold is refused before uploading", async () => {
+  await assert.rejects(publish({ "a\\b.txt": "x" }), /plain name/);
 });
 
 test("sends nothing when the server's key is unknown or different", async () => {
   for (const key of [undefined, `SHA256:${"A".repeat(43)}`]) {
     const other = structuredClone(site);
     other.deploy.sftp.host_key = key;
+    const before = server.control.logins;
     await assert.rejects(sftp.check(local, other), (cause) => {
       assert.equal(cause.data.seen, server.hostKey);
       return true;
     });
+    assert.equal(server.control.logins, before);
   }
 });
 

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { currentBuild, STATE_DIRECTORY, writeState } from "../build.js";
+import { currentBuild, readState, STATE_DIRECTORY, writeState } from "../build.js";
 import { badInput, WebmiaError } from "../envelope.js";
 import { legalWarnings, loadSite } from "../site-file.js";
 import { browserProblems } from "./browser.js";
@@ -36,14 +36,20 @@ export function staticProblems({ site, files, contents, preview }) {
 /** Checks the current build and saves the report that publishing requires. */
 export async function verifySite(directory, { browser = false } = {}) {
   const site = await loadSite(directory);
-  const { files, hash, mode } = await currentBuild(directory, site);
+  const { files, hash, mode } = await currentBuild(directory);
   const dist = join(directory, "dist");
   const contents = await readContents(dist, files);
   const { problems, addresses } = staticProblems({ site, files, contents, preview: mode === "preview" });
   let screenshots = [];
   if (browser) {
     const folder = join(directory, STATE_DIRECTORY, "screenshots");
-    const seen = await browserProblems({ dist, files, addresses, screenshots: folder });
+    const seen = await browserProblems({
+      origin: site.site.url,
+      dist,
+      files,
+      addresses,
+      screenshots: folder,
+    });
     problems.push(...seen.problems);
     screenshots = seen.screenshots;
   }
@@ -54,18 +60,15 @@ export async function verifySite(directory, { browser = false } = {}) {
 }
 
 /** Refuses to continue unless this exact build passed every check for the given mode. */
-export async function requireVerified(directory, site, mode) {
-  const build = await currentBuild(directory, site);
+export async function requireVerified(directory, mode) {
+  const build = await currentBuild(directory);
   const flag = mode === "preview" ? " --preview" : "";
   const next = [`webmia build${flag}`, "webmia verify --browser"];
   if (build.mode !== mode) {
     throw badInput(`dist/ holds a ${build.mode} build, not a ${mode} one`, { next });
   }
-  const text = await readFile(join(directory, STATE_DIRECTORY, REPORT), "utf8").catch((cause) => {
-    throw badInput("The build has not been verified", { cause, next: next.slice(1) });
-  });
-  const report = JSON.parse(text);
-  if (report.hash !== build.hash || !report.browser) {
+  const report = await readState(directory, REPORT);
+  if (report?.hash !== build.hash || !report.browser) {
     throw badInput("This build has not been verified in a browser", { next: next.slice(1) });
   }
   if (!report.passed) {

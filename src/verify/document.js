@@ -3,7 +3,7 @@ import { parse } from "parse5";
 /** A read-only view of one built page, with the lookups the rules need. */
 export function readDocument(html) {
   const elements = [];
-  collect(parse(html), elements);
+  collect(parse(html, { scriptingEnabled: false }), elements);
   const byName = (name) => elements.filter((element) => element.name === name);
   const meta = (name) => byName("meta").find((element) => element.attrs.name === name)?.attrs.content;
   const link = (rel) => byName("link").find((element) => element.attrs.rel === rel)?.attrs.href;

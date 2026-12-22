@@ -12,10 +12,11 @@ Scope: the latest `main`. WebmIA has had no external security audit. Its securit
 
 - `build` runs the site's own build, so it runs the code in that folder. Do not build a site you do
   not trust.
-- `verify --browser` serves the site to your computer only.
+- `verify --browser` opens the pages in Chromium without network: nothing leaves your computer.
 - `deploy` runs a pinned version of Wrangler through npm for Cloudflare, or connects over SFTP after
   checking the server's key. It uploads, replaces or deletes only with `--yes`.
-- Over SFTP it backs up what it replaces, and removes only files it uploaded.
+- Over SFTP it backs up what it replaces, and removes only files it uploaded. Copies of files it did not
+  write are never deleted.
 - Passwords and tokens are read from the environment. They are never saved, printed or accepted as
   arguments.
 - There is no telemetry.

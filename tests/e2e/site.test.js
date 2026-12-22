@@ -22,6 +22,9 @@ before(async () => {
 });
 after(() => rm(base, { recursive: true }));
 
+const details = (report, rule) =>
+  report.problems.filter((problem) => problem.rule === rule).map((problem) => problem.detail);
+
 const rules = (report) => [...new Set(report.problems.map((problem) => problem.rule))];
 
 async function writePendingTexts() {
@@ -48,17 +51,20 @@ test("a finished site can be published", async () => {
   const build = await buildSite(site);
   const { report } = await verifySite(site, { browser: true });
   assert.deepEqual(report.problems, []);
-  const verified = await requireVerified(site, { deploy: { target: "cloudflare" } }, "production");
+  const verified = await requireVerified(site, "production");
   assert.equal(verified.hash, build.hash);
 });
 
 test("the browser finds cookies, storage, blocked requests, overflow, contrast and script errors", async () => {
   await writeFile(
     join(site, "public/tracker.js"),
-    `document.cookie = "id=1";
+    `document.cookie = "id=1; domain=example.com";
+     indexedDB.open("visitor");
      localStorage.setItem("id", "1");
      fetch("https://tracker.invalid/collect").catch(() => undefined);
      document.body.insertAdjacentHTML("beforeend", '<p class="broken">Pale and wide</p>');
+     document.body.insertAdjacentHTML("beforeend", '<img src="/%E0%A4%A.png" alt="">');
+     setInterval(() => fetch("/robots.txt"), 200);
      throw new Error("broken script");`,
   );
   await appendFile(
@@ -68,8 +74,10 @@ test("the browser finds cookies, storage, blocked requests, overflow, contrast a
   const source = await readFile(home, "utf8");
   await writeFile(home, source.replace("</Base>", '<script is:inline src="/tracker.js"></script></Base>'));
   await buildSite(site);
-  const found = rules((await verifySite(site, { browser: true })).report);
-  for (const rule of ["cookies", "storage", "console", "overflow", "axe", "script-error"]) {
+  const { report } = await verifySite(site, { browser: true });
+  const found = rules(report);
+  assert.ok(details(report, "storage").some((detail) => detail.includes("visitor")));
+  for (const rule of ["cookies", "storage", "tracking-code", "console", "overflow", "axe", "script-error"]) {
     assert.ok(found.includes(rule), `${rule} is not in ${found}`);
   }
 });

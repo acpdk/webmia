@@ -1,6 +1,8 @@
 # Access to each host
 
-The user runs these commands on their own computer. Secrets stay in their terminal or password
+The user runs these commands on their own computer, in the terminal from which they then start the
+agent: an agent that is already running does not see variables set elsewhere. Otherwise the user runs
+the `deploy` commands and passes on the answers. Secrets stay in their terminal or password
 manager: do not ask to see them, and do not print environment variables.
 
 ## Cloudflare
