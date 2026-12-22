@@ -38,8 +38,8 @@ const PAGE_LIMIT = 2 * MEGABYTE;
 
 // Each screen is also narrowed to a width where layouts tend to break.
 const VIEWPORTS = [
-  { name: "mobile", viewport: { width: 360, height: 740 }, narrowWidth: 320 },
-  { name: "desktop", viewport: { width: 1440, height: 900 }, narrowWidth: 960 },
+  { name: "mobile", viewport: { width: 360, height: 740 }, otherWidths: [320] },
+  { name: "desktop", viewport: { width: 1440, height: 900 }, otherWidths: [960, 1920] },
 ];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -152,7 +152,7 @@ const screenshotName = (address) =>
 
 async function checkPage(
   browser,
-  { address, viewport, narrowWidth, name, screenshots, pictureLevel, ...source },
+  { address, viewport, otherWidths, name, screenshots, pictureLevel, ...source },
 ) {
   const context = await browser.newContext({ viewport, reducedMotion: "reduce", serviceWorkers: "block" });
   const foreign = new Set();
@@ -172,8 +172,10 @@ async function checkPage(
     );
     const screenshot = join(screenshots, `${screenshotName(address)}-${name}.png`);
     await page.screenshot({ path: screenshot, fullPage: true });
-    await page.setViewportSize({ ...viewport, width: narrowWidth });
-    problems.push(...(await layoutProblems(address, page)));
+    for (const width of otherWidths) {
+      await page.setViewportSize({ ...viewport, width });
+      problems.push(...(await layoutProblems(address, page)));
+    }
     return { problems, screenshot };
   } catch (cause) {
     problems.push(error("page-failed", address, cause.message.split("\n")[0]));

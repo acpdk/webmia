@@ -1,6 +1,8 @@
 // Chromium cannot capture very tall images in one piece.
 const STRIP_HEIGHT = 4000;
 const MAX_REPORTED = 5;
+// A film or a canvas that never rests must not hold the check.
+const CAPTURE_ATTEMPTS = 5;
 
 // Only the letters disappear: lines and drawings that share their colour stay.
 const WITHOUT_LETTERS = `
@@ -23,7 +25,7 @@ function readWords() {
     const { left, top, width, height } = range.getBoundingClientRect();
     return { x: left + scrollX, y: top + scrollY, width, height };
   };
-  const isTransparent = (colour) => /[,/] 0\)$/.test(colour);
+  const isTransparent = (colour) => /^rgba\(.*, 0\)$|\/ 0\)$/.test(colour);
   const isMeantToShow = (element) =>
     element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
     // Letters used as a picture: their words must also be somewhere else, for those who listen.
@@ -128,12 +130,25 @@ function hideLetters(styles) {
   document.adoptedStyleSheets.push(sheet);
 }
 
+/** Right after a scroll, Chromium can capture a page with drawings still to paint: waits for two alike. */
+async function steadyCapture(page, options) {
+  let last = await page.screenshot(options);
+  for (let attempt = 1; attempt < CAPTURE_ATTEMPTS; attempt += 1) {
+    const next = await page.screenshot(options);
+    if (next.equals(last)) {
+      break;
+    }
+    last = next;
+  }
+  return last;
+}
+
 /** Captures the page with and without its letters, and returns those that look the same in both. */
 async function lettersWithoutInk(page, { top, letters, ...capture }) {
   const options = { ...capture, animations: "disabled", scale: "css" };
-  const shown = await page.screenshot(options);
+  const shown = await steadyCapture(page, options);
   await page.evaluate(hideLetters, WITHOUT_LETTERS);
-  const hidden = await page.screenshot(options);
+  const hidden = await steadyCapture(page, options);
   await page.evaluate(() => document.adoptedStyleSheets.pop());
   const captures = [shown, hidden].map((image) => image.toString("base64"));
   return page.evaluate(unchangedLetters, { captures, top, letters });
@@ -198,6 +213,51 @@ function scrollsInside() {
   );
 }
 
+/** Runs in the page. Finds what can be pressed and is off the page or has something else on top. */
+function coveredControls() {
+  const controls = document.querySelectorAll("a[href], button, input, select, textarea, summary");
+  const names = [];
+  // The smallest target that WCAG 2.2 accepts.
+  const SMALLEST = 24;
+  /** The centre of the part on the screen, or nothing when that part is too small to press. */
+  const centreOf = (control) => {
+    control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    // A link in a sentence can take two lines, and the centre of both is outside of it.
+    const [box = new DOMRect()] = control.getClientRects();
+    const [left, top] = [Math.max(0, box.left), Math.max(0, box.top)];
+    const [right, bottom] = [Math.min(innerWidth, box.right), Math.min(innerHeight, box.bottom)];
+    const isEnough = (visible, whole) => visible >= Math.min(SMALLEST, whole) - 1;
+    return isEnough(right - left, box.width) && isEnough(bottom - top, box.height)
+      ? [(left + right) / 2, (top + bottom) / 2]
+      : undefined;
+  };
+  for (const control of controls) {
+    if (!control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+      continue;
+    }
+    let centre = centreOf(control);
+    if (!centre) {
+      // A link to skip the menu waits outside until it has the focus.
+      control.focus();
+      centre = centreOf(control);
+      control.blur();
+    }
+    const stack = centre ? document.elementsFromPoint(...centre) : [];
+    const [first] = stack;
+    const label = first?.closest("label");
+    const answers =
+      control.contains(first) || first?.contains(control) || (label && label === control.closest("label"));
+    // One that is cut out of the page, such as a link to skip the menu, is not in the stack.
+    if (!centre || (stack.includes(control) && !answers)) {
+      names.push(
+        (control.textContent.trim() || control.getAttribute("aria-label") || control.tagName).slice(0, 40),
+      );
+    }
+  }
+  scrollTo({ top: 0, behavior: "instant" });
+  return names;
+}
+
 /** Checks the page at its present width: nothing sticks out, is covered or reads backwards. */
 export async function layoutProblems(address, page) {
   const { width } = page.viewportSize();
@@ -207,6 +267,7 @@ export async function layoutProblems(address, page) {
   const { words, reversed } = await page.evaluate(readWords);
   const covered = await coveredWords(page, words);
   const listed = covered.slice(0, MAX_REPORTED).join(", ");
+  const blocked = await page.evaluate(coveredControls);
   return [
     ...(overflow > 0
       ? [error("overflow", address, `is ${overflow} px wider than the screen at ${width} px`)]
@@ -224,6 +285,15 @@ export async function layoutProblems(address, page) {
           },
         ]
       : []),
+    ...blocked
+      .slice(0, MAX_REPORTED)
+      .map((name) =>
+        error(
+          "covered-control",
+          address,
+          `"${name}" cannot be pressed at ${width} px: it is off the page or under something`,
+        ),
+      ),
     ...reversed.map((phone) => error("reversed-number", address, `shows ${phone} backwards`)),
   ];
 }

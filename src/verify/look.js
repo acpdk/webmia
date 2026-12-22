@@ -43,7 +43,7 @@ function pictureShare() {
   const isPicture = (element) =>
     ["IMG", "VIDEO", "CANVAS"].includes(element.tagName) || styles(element).some(hasPicture);
   const isOpaque = (element) =>
-    !/^transparent$|[,/] 0(?:\.\d+)?\)$/.test(getComputedStyle(element).backgroundColor);
+    !/^rgba\(.*, 0(?:\.\d+)?\)$|\/ 0(?:\.\d+)?\)$/.test(getComputedStyle(element).backgroundColor);
   // The empty parts of a drawing answer to no point, so the whole box of a large one counts.
   const drawings = [...document.querySelectorAll("svg:not(svg svg)")]
     .filter((drawing) => !isFaint(drawing))

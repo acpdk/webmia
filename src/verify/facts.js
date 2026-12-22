@@ -8,20 +8,31 @@ const EXCERPT = 80;
 const ORDINAL = /^(?:1?\p{Nd}|20)[.)]\s/u;
 const NUMBERED = ["h1", "h2", "h3", "h4", "h5", "h6", "li", "dt", "summary"];
 
+/** The marks of a drawn scale or clock, such as 250 or 12, claim nothing. */
+const isScaleMark = (element, text) =>
+  /^[\p{Nd}.,\s]+$/u.test(text) &&
+  [element, ...element.ancestors].some(
+    ({ name, attrs }) => name === "svg" && attrs["aria-hidden"] === "true",
+  );
+
 const numbersIn = (text) => text.match(NUMBER) ?? [];
 
 /** Each text a visitor can read or hear, piece by piece, so that two table cells never form one number. */
 function textsOf(document) {
   const written = document.elements
     .filter(({ name }) => name !== "script" && name !== "style")
-    .flatMap(({ name, node, attrs }) => [
-      ...[...(node.content ?? node).childNodes]
-        .filter((child) => child.nodeName === "#text")
-        .map((child) => child.value.replace(/\s+/g, " ").trim())
-        .map((text) => (NUMBERED.includes(name) ? text.replace(ORDINAL, "") : text)),
-      ...SPOKEN_ATTRIBUTES.map((attribute) => attrs[attribute] ?? ""),
-      BUTTON_TYPES.includes(attrs.type) ? (attrs.value ?? "") : "",
-    ]);
+    .flatMap((element) => {
+      const { name, node, attrs } = element;
+      return [
+        ...[...(node.content ?? node).childNodes]
+          .filter((child) => child.nodeName === "#text")
+          .map((child) => child.value.replace(/\s+/g, " ").trim())
+          .filter((text) => !isScaleMark(element, text))
+          .map((text) => (NUMBERED.includes(name) ? text.replace(ORDINAL, "") : text)),
+        ...SPOKEN_ATTRIBUTES.map((attribute) => attrs[attribute] ?? ""),
+        BUTTON_TYPES.includes(attrs.type) ? (attrs.value ?? "") : "",
+      ];
+    });
   return [...written, ...SHARED_METAS.map((name) => document.meta(name) ?? "")];
 }
 
