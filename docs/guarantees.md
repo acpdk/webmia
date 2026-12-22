@@ -95,3 +95,9 @@ from them could still pass.
 ## G15. The template's own frame and colours never go online
 
 - Test: tests/verify.test.js::the template's frame and tokens warn in a preview and block the real version
+
+## G16. The interactive parts work with the keyboard, with less motion and when their scene fails
+
+- Test: tests/e2e/parts.test.js::a range moves its scene with the keyboard, smoothly or at once
+- Test: tests/e2e/parts.test.js::a sequence follows the scroll and keeps its picture until it can
+- Test: tests/e2e/parts.test.js::a real-time scene starts when it is near, rests out of sight and leaves the picture if it fails

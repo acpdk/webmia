@@ -174,6 +174,21 @@ test("unfinished text only warns in a preview", async () => {
   assert.equal(problem.level, "warning");
 });
 
+test("a script may be larger when the page only loads it later", async () => {
+  const large = () =>
+    `export const x = "${Array.from({ length: 40_000 }, (_, i) => (i * 7919).toString(36)).join("")}";`;
+  const change = (first) => (built) => {
+    built["index.html"] = built["index.html"].replace(
+      "</body>",
+      '<script type="module" src="/_astro/a.js"></script></body>',
+    );
+    built["_astro/a.js"] = first;
+    built["_astro/b.js"] = large();
+  };
+  assert.deepEqual(await check({ change: change('const go=()=>import("./b.js");go();') }), []);
+  assert.deepEqual(rulesOf(await check({ change: change('import{x}from"./b.js";x;') })), ["weight"]);
+});
+
 test("ordinary words are not placeholders", async () => {
   assert.deepEqual(await check({ body: "<p>TODO INCLUIDO. Lo damos todo: barro y horno.</p>" }), []);
 });
@@ -243,7 +258,7 @@ const changes = {
     built["index.html"] = built["index.html"].replace(' lang="en"', "");
   },
   weight: (built) => {
-    built["big.js"] = `//${randomBytes(40_000).toString("hex")}`;
+    built["big.js"] = `//${randomBytes(210_000).toString("hex")}`;
   },
 };
 

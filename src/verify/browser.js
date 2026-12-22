@@ -26,6 +26,10 @@ const TYPES = {
   ".webp": "image/webp",
   ".avif": "image/avif",
   ".woff2": "font/woff2",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".gltf": "model/gltf+json",
+  ".glb": "model/gltf-binary",
 };
 // Chromium warms up connections by itself, before any request can be intercepted.
 const OFFLINE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"];
@@ -185,6 +189,30 @@ async function checkPage(
   }
 }
 
+/** The other checks ask for less motion, to be repeatable. This one lets films, scenes and sequences run. */
+async function movingProblems(browser, { address, ...source }) {
+  const { viewport } = VIEWPORTS[1];
+  const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+  const foreign = new Set();
+  const received = new Map();
+  const problems = [];
+  await serveFromDist(context, { ...source, foreign, received });
+  const page = await context.newPage();
+  listen(page, address, problems);
+  try {
+    await visit(page, source.origin + address);
+    problems.push(
+      ...(await privacyProblems(address, page, context, foreign)),
+      ...weightProblems(address, received, viewport),
+    );
+  } catch (cause) {
+    problems.push(error("page-failed", address, cause.message.split("\n")[0]));
+  } finally {
+    await context.close();
+  }
+  return { problems };
+}
+
 /** Opens every page on a phone and a desktop screen. Returns problems and screenshot paths. */
 export async function browserProblems({
   origin,
@@ -204,6 +232,7 @@ export async function browserProblems({
       const sizes = VIEWPORTS.map((size) =>
         checkPage(browser, { ...size, address, screenshots, pictureLevel, origin, dist, files }),
       );
+      sizes.push(movingProblems(browser, { address, origin, dist, files }));
       const checked = within(pageTimeout, Promise.all(sizes), "it keeps the browser busy without end");
       results.push(
         ...(await checked.catch((cause) => {

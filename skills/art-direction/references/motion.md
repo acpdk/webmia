@@ -2,7 +2,8 @@
 
 Last verified: 2026-12-22.
 
-Motion explains or rewards; it never makes people wait. All of it goes inside
+Motion explains or rewards; it never makes people wait. What people do themselves is in
+[interaction.md](interaction.md). All of it goes inside
 `@media (prefers-reduced-motion: no-preference)`, and the page is complete without it.
 
 ## States: always
@@ -52,8 +53,9 @@ other. A name can appear only once per page.
 
 ## Limits
 
-- A script weighs at most 20 KB compressed, so animation and 3D libraries do not fit. Render 3D
-  beforehand: as a picture, or as a short silent MP4 or WebM with `muted`, `playsinline` and a `poster`.
+- What a page loads at once weighs at most 20 KB compressed per script. A 3D scene or a library comes
+  later, with `import()`, and up to 200 KB: see [interaction.md](interaction.md).
+- A film is short, silent, MP4 or WebM, with `muted`, `playsinline` and a `poster`.
 - What moves by itself for more than five seconds beside other content needs a way to stop it [3].
 - Nothing flashes more than three times a second [4].
 - No custom pointer, no scroll taken over, no loading screen.

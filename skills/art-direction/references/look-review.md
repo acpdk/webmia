@@ -22,13 +22,16 @@ Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 | **Type** | Two sizes, default spacing | Six sizes with a job, tight display, cared-for details |
 | **Colour** | A strong colour per band, or default black and white | Taken from the subject, in proportion |
 | **Frame** | Header with a name, footer with links | Both drawn for this site |
-| **Response** | Nothing answers to the pointer | Every control has states, and one moment is worth remembering |
+| **Response** | Links change colour and little more | One interaction that belongs to the subject, tried with mouse, keyboard and touch, and states in every control |
 | **Content** | Three thin blocks | It answers the visitor's questions with confirmed facts |
 
 - Less than 16, or any 0: not finished. Fix the lowest line first and score again with new captures.
 - When the user asked for only letters, "Pictures" is scored on the letters themselves, and "Depth" on
   the hierarchy of the page.
+- "Response" is scored on the page in use, not on still captures: use it, and capture it before, during
+  and after.
 - Then answer in one line each: which year does it look from? Which site of the references would it sit
-  beside? What would you cut?
+  beside? What would you cut? What would
+  a visitor tell someone else about it? Which of the last sites made here does it resemble?
 
 Write the scores, the places and the answers in `design.md`. A score without its place counts as 0.

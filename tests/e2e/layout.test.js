@@ -190,6 +190,21 @@ test("finds a page that downloads too much, late pictures included", async () =>
   assert.equal((await visit(900_000)).length, 0);
 });
 
+test("finds what fails only for people who did not ask for less motion", async () => {
+  const dist = join(base, "moving");
+  await mkdir(dist);
+  await writeFile(join(dist, "index.html"), '<!doctype html><title>x</title><script src="/a.js"></script>');
+  await writeFile(
+    join(dist, "a.js"),
+    'if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { fetch("https://cdn.example/model.glb").catch(() => 0); }',
+  );
+  const files = [{ path: "index.html" }, { path: "a.js" }];
+  const screenshots = join(base, "moving-screenshots");
+  const source = { origin: "https://example.com", dist, files, addresses: ["/"], screenshots };
+  const { problems } = await browserProblems(source);
+  assert.ok(problems.some(({ detail }) => detail.includes("cdn.example")));
+});
+
 test("loads the late pictures in the middle of a long page", async () => {
   const dist = join(base, "late");
   await mkdir(dist);

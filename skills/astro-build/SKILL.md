@@ -10,8 +10,8 @@ description: >
 
 # Astro build
 
-Turn `design.md` into finished pages at the level of current studio work, as static files that need no
-JavaScript to be read. The template is a draft with nothing to keep in sight: header, footer and
+Turn `design.md` into finished pages at the level of current studio work, as static files that can be
+read without JavaScript and become interactive with it. The template is a draft with nothing to keep in sight: header, footer and
 styles are all to be designed.
 
 ## When to use
@@ -53,7 +53,11 @@ Ask in the user's language. In a run without questions, take the recommended opt
 5. **Words and facts.** Replace every `[[PENDING: …]]`. State only what `facts` in `site.yaml` holds or
    the user has said: no "family-run", "certified", "since" or "hundreds of" that nobody told you. A
    number that is missing from `facts` blocks publishing; add it there only once it is confirmed.
-6. **States and motion** as `design.md` says, in every control.
+6. **Interaction, states and motion** as `design.md` says. Build the signature interaction first, because
+   it can change the layout. Copy the parts it needs from [parts/](parts/) to `src/parts/`, with
+   `glide.ts`, which three of them use: `range` (a slider moves something), `pointer` (light and depth
+   follow the mouse), `frames` (a sequence plays with the scroll) and `stage` (a 3D scene in real time).
+   Try it with the keyboard, on a phone's width and with less motion.
 7. **Other pages.** They share the frame and the type, not a shrunk copy of the home page. Legal pages
    follow `site-strategy`'s legal baseline. A page added or removed changes `site.yaml` too.
 8. **Labels.** If the site's language is not in `src/lib/labels.ts`, add it.
@@ -66,7 +70,8 @@ Ask in the user's language. In a run without questions, take the recommended opt
   beats its classes. Name your own classes and leave bare elements alone.
 - Text at 16 px or more, lines up to about 70 characters, line height near 1.5 (common practice).
 - Text contrast of at least 4.5:1, or 3:1 for large text [1]. Targets of at least 24 by 24 px [2].
-- Weight, compressed: page 40 KB, each script 20 KB, each stylesheet 20 KB. `verify` enforces them.
+- Weight, compressed: page 40 KB, each script 20 KB, or 200 KB if only `import()` loads it, each
+  stylesheet 20 KB. `verify` enforces them.
 - Images in `src/images/`, as AVIF or WebP through Astro's `<Image>`, always with `width`, `height` and `alt`; `alt=""`
   only when the image adds nothing. Load the main one with `loading="eager"`.
 - Fonts as WOFF2 files in `src/fonts/`, with their licence checked and `font-display: swap`. Never
@@ -99,6 +104,10 @@ Ask in the user's language. In a run without questions, take the recommended opt
   a file; use a class instead of `style="…"`.
 - A page needs a script → use a plain `<script>` in the component, which the build turns into a file;
   `is:inline` leaves it in the page and the security policy blocks it.
+- A 3D model appears without its textures → they are inside the file, and the policy blocks them →
+  export `.gltf` with separate textures.
+- A script goes over 20 KB → a library entered through a normal `import` → load it with `import()`, and
+  with `import type` for its types.
 - `verify` says the page is wider than the screen → a decoration sticks out → `overflow: clip` on
   its container, not on `body`.
 - Direction-dependent CSS breaks Arabic or Hebrew → use logical properties such as
