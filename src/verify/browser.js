@@ -260,7 +260,7 @@ export async function browserProblems({
       const checked = within(
         pageTimeout,
         Promise.all([...sizes, ...moving]),
-        "it keeps the browser busy without end",
+        `it did not finish in ${pageTimeout / 1000} s: something in it never stops, or this computer is busy; try once more with nothing else running`,
       );
       results.push(
         ...(await checked.catch((cause) => {

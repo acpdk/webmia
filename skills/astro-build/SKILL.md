@@ -96,6 +96,8 @@ Ask in the user's language. In a run without questions, take the recommended opt
 - `covered-control` → a layer, often a transparent header, takes the press, or the button is left
   outside the screen → `pointer-events: none` on the layer, or another place for the button.
 - `unconfirmed-number` on the numbers of steps → write them with a CSS counter.
+- `unconfirmed-number` on the axis of a chart → draw the axis inside an SVG with `aria-hidden="true"`, where
+  marks with digits alone are not claims, and say what the chart shows in words.
 - `inner-scroll` → a box scrolls instead of the page, and its lower part goes unchecked → let the page
   scroll.
 - `page-weight` → pictures or films too large → smaller `sizes`, WebP or AVIF, shorter films.

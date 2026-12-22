@@ -157,6 +157,15 @@ test("finds a button that is off the page, and accepts a link that comes in with
   );
 });
 
+test("names what makes the page wider than the screen", async () => {
+  const css = ".cut { overflow: clip; } .cut p { width: 9000px; } .wide { width: 2000px; }";
+  const body = '<div class="cut"><p>Cut</p></div><section><p class="wide big">Wide</p></section>';
+  for (const direction of ["ltr", "rtl"]) {
+    const [first] = await layoutOf({ body, css, direction });
+    assert.equal(first, "overflow: is 1640 px wider than the screen at 360 px, because of <p.wide.big>");
+  }
+});
+
 test("warns when a box scrolls instead of the page", async () => {
   const problems = await layoutOf({
     body: '<div class="app" tabindex="0"><p class="tall">Text</p></div>',
