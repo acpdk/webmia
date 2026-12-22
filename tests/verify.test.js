@@ -187,6 +187,17 @@ test("a script may be larger when the page only loads it later", async () => {
   };
   assert.deepEqual(await check({ change: change('const go=()=>import("./b.js");go();') }), []);
   assert.deepEqual(rulesOf(await check({ change: change('import{x}from"./b.js";x;') })), ["weight"]);
+  for (const early of [
+    '<script type="module" src="/my%20lib.js"></script>',
+    '<link rel="ModulePreload" href="/my%20lib.js">',
+    '<link rel="preload" as="script" href="/my%20lib.js">',
+  ]) {
+    const addEarly = (built) => {
+      built["index.html"] = built["index.html"].replace("</head>", `${early}</head>`);
+      built["my lib.js"] = large();
+    };
+    assert.ok(rulesOf(await check({ change: addEarly })).includes("weight"), early);
+  }
 });
 
 test("ordinary words are not placeholders", async () => {

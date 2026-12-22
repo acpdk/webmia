@@ -1,7 +1,11 @@
 const SHARPEST = 2;
+const LONGEST_FRAME = 0.1;
 
 export interface Scene {
-  /** Draws one frame. `seconds` only counts while the scene is on the screen. */
+  /**
+   * Draws one frame. `seconds` only counts while the scene is on the screen, and stays at 0 for
+   * people who asked for less motion: what moves by itself must depend on it, and look right at 0.
+   */
   draw(seconds: number): void;
   resize(width: number, height: number, ratio: number): void;
 }
@@ -14,16 +18,18 @@ export interface Scene {
  *     openStage(stage, () => import("./shoe-scene"));
  *
  * The scene is downloaded when it comes near, rests while nobody sees it, and gets `data-live` once its
- * first frame is drawn: the styles then hide the picture. If anything fails, the picture stays.
+ * first frame is drawn: the styles then hide the picture. If anything fails, the picture stays or comes
+ * back. `create` may be async, to wait for a model before the picture goes.
  */
 export function openStage(
   stage: HTMLElement,
-  load: () => Promise<{ create(canvas: HTMLCanvasElement): Scene }>,
+  load: () => Promise<{ create(canvas: HTMLCanvasElement): Scene | Promise<Scene> }>,
 ) {
   const canvas = stage.querySelector("canvas");
-  if (!canvas || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!canvas) {
     return;
   }
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   let scene: Scene | undefined;
   let isLoading = false;
   let isRunning = false;
@@ -31,15 +37,27 @@ export function openStage(
   let seconds = 0;
   let before = 0;
 
+  const stop = (cause: unknown) => {
+    scene = undefined;
+    delete stage.dataset.live;
+    reportError(cause);
+  };
   const frame = (now: number) => {
     if (!scene || !isSeen) {
       isRunning = false;
       before = 0;
       return;
     }
-    seconds += before ? (now - before) / 1000 : 0;
+    if (before && !still.matches) {
+      seconds += Math.min(LONGEST_FRAME, Math.max(0, now - before) / 1000);
+    }
     before = now;
-    scene.draw(seconds);
+    try {
+      scene.draw(seconds);
+    } catch (cause) {
+      stop(cause);
+      return;
+    }
     stage.dataset.live = "";
     requestAnimationFrame(frame);
   };
@@ -55,22 +73,19 @@ export function openStage(
     isLoading = true;
     try {
       const { create } = await load();
-      scene = create(canvas);
+      scene = await create(canvas);
       new ResizeObserver(fit).observe(stage);
       fit();
       play();
-    } catch {
-      // A device without WebGL, or a file that did not arrive: the picture is already there.
-      scene = undefined;
+    } catch (cause) {
+      // Such as a device without WebGL, or a file that did not arrive.
+      stop(cause);
     }
   };
-  canvas.addEventListener("webglcontextlost", () => {
-    scene = undefined;
-    delete stage.dataset.live;
-  });
+  canvas.addEventListener("webglcontextlost", () => stop("The scene lost the graphics card"));
   new IntersectionObserver(
-    ([entry]) => {
-      isSeen = entry?.isIntersecting ?? false;
+    (entries) => {
+      isSeen = entries.at(-1)?.isIntersecting ?? false;
       if (isSeen && !isLoading) {
         start();
       }

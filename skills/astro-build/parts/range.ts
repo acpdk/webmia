@@ -21,6 +21,8 @@ export function followRange(host: HTMLElement) {
   };
   const move = glide(share(), (value) => host.style.setProperty("--value", value.toFixed(4)));
   input.addEventListener("input", () => move(share()));
+  // Coming back to the page, the browser puts the slider where it was, without an event.
+  addEventListener("pageshow", () => move(share()));
 }
 
 for (const host of document.querySelectorAll<HTMLElement>("[data-range]")) {

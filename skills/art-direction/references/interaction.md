@@ -61,7 +61,8 @@ Write the direction in `design.md`, and the three columns that change from the l
   mouse is an extra: no information depends on it.
 - **The first picture is already the scene.** Words, picture and main action are there before any
   script. A scene in real time replaces its own picture once it is ready.
-- **With less motion** it jumps to the result, and nothing is missing.
+- **With less motion** what people move still answers, at once, and nothing moves by itself. A sequence
+  is replaced by the picture that explains the most.
 - **What moves by itself** stops within five seconds or has a visible way to stop it [4]. An object
   that moves with the scroll or with a slider needs none.
 - **The canvas is `aria-hidden`,** and what it teaches is also in words beside it.
@@ -79,6 +80,7 @@ Write the direction in `design.md`, and the three columns that change from the l
 - Rendering beforehand is better when the object only turns or opens in one way: it looks better, and
   the phone does not suffer. All the frames count towards the page's limit of 2 MB: weigh a few before
   rendering the rest, and lower their number before their sharpness.
+- `create` waits for the model before it returns the scene, or the picture goes too soon.
 - Take the poster from the scene itself, at its first position, so that the change is not seen.
 
 ## Libraries

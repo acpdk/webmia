@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import axe from "axe-core";
 import { chromium } from "playwright-core";
 import { within } from "../deadline.js";
@@ -35,6 +36,7 @@ const TYPES = {
 const OFFLINE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"];
 const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
+const QUIET_TIME = 500;
 const PAGE_TIMEOUT = 90_000;
 const MEGABYTE = 1024 * 1024;
 // This project's own limit.
@@ -137,8 +139,29 @@ function listen(page, address, problems) {
   });
 }
 
+/** Playwright's "networkidle" happens once, often before a long page has been scrolled to its end. */
+function networkOf(page) {
+  let pending = 0;
+  let changed = Date.now();
+  const count = (step) => () => {
+    pending += step;
+    changed = Date.now();
+  };
+  page.on("request", count(1));
+  page.on("requestfinished", count(-1));
+  page.on("requestfailed", count(-1));
+  return async function quiet() {
+    const start = Date.now();
+    changed = start;
+    while (Date.now() - start < QUIET_TIMEOUT && (pending > 0 || Date.now() - changed < QUIET_TIME)) {
+      await pause(50);
+    }
+  };
+}
+
 /** Loads the page and goes down to its end screen by screen, as late pictures only load when they are near. */
 async function visit(page, url) {
+  const quiet = networkOf(page);
   await page.goto(url, { waitUntil: "load", timeout: LOAD_TIMEOUT });
   await page.evaluate(async () => {
     for (let top = 0; top < document.documentElement.scrollHeight; top += innerHeight) {
@@ -146,7 +169,7 @@ async function visit(page, url) {
       await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 20)));
     }
   });
-  await page.waitForLoadState("networkidle", { timeout: QUIET_TIMEOUT }).catch(() => undefined);
+  await quiet();
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
@@ -190,8 +213,7 @@ async function checkPage(
 }
 
 /** The other checks ask for less motion, to be repeatable. This one lets films, scenes and sequences run. */
-async function movingProblems(browser, { address, ...source }) {
-  const { viewport } = VIEWPORTS[1];
+async function movingProblems(browser, { address, viewport, ...source }) {
   const context = await browser.newContext({ viewport, serviceWorkers: "block" });
   const foreign = new Set();
   const received = new Map();
@@ -232,8 +254,14 @@ export async function browserProblems({
       const sizes = VIEWPORTS.map((size) =>
         checkPage(browser, { ...size, address, screenshots, pictureLevel, origin, dist, files }),
       );
-      sizes.push(movingProblems(browser, { address, origin, dist, files }));
-      const checked = within(pageTimeout, Promise.all(sizes), "it keeps the browser busy without end");
+      const moving = VIEWPORTS.map(({ viewport }) =>
+        movingProblems(browser, { viewport, address, origin, dist, files }),
+      );
+      const checked = within(
+        pageTimeout,
+        Promise.all([...sizes, ...moving]),
+        "it keeps the browser busy without end",
+      );
       results.push(
         ...(await checked.catch((cause) => {
           throw new WebmiaError(`${address} could not be checked: ${cause.message}`, { cause });

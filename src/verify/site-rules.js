@@ -9,6 +9,7 @@ const SCRIPT = /\.m?js$/;
 // Enough for a 3D library and its scene, once the page can already be read and used.
 const LATER_SCRIPT = { kind: "JavaScript loaded later", limit: 200 * KB };
 const STATIC_IMPORT = /\b(?:import|from)\s*["']([^"']+)["']/g;
+const EARLY = /(?:^|\s)(?:module)?preload(?:\s|$)/i;
 const BUDGETS = [
   { kind: "HTML", limit: 40 * KB, matches: /\.html$/ },
   { kind: "JavaScript", limit: 20 * KB, matches: SCRIPT },
@@ -132,7 +133,7 @@ function decodePath(path) {
 function firstScripts({ site, pages, contents }) {
   const first = new Set();
   const follow = (reference, from) => {
-    const path = URL.parse(reference, from)?.pathname.slice(1);
+    const path = decodePath(URL.parse(reference, from)?.pathname.slice(1) ?? "");
     if (!path || first.has(path) || !SCRIPT.test(path) || !contents.has(path)) {
       return;
     }
@@ -145,7 +146,7 @@ function firstScripts({ site, pages, contents }) {
     for (const script of document.byName("script")) {
       follow(script.attrs.src ?? "", site.site.url + address);
     }
-    for (const link of document.byName("link").filter(({ attrs }) => attrs.rel === "modulepreload")) {
+    for (const link of document.byName("link").filter(({ attrs }) => EARLY.test(attrs.rel))) {
       follow(link.attrs.href ?? "", site.site.url + address);
     }
   }

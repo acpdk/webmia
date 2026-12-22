@@ -13,7 +13,8 @@ export function glide(start: number, apply: (value: number) => void) {
   let target = start;
   let before = 0;
   const step = (now: number) => {
-    const elapsed = Math.min(LONGEST_FRAME, now - before);
+    // A frame can be dated before the event that asked for it.
+    const elapsed = Math.min(LONGEST_FRAME, Math.max(0, now - before));
     before = now;
     value += (target - value) * (1 - Math.exp(-STIFFNESS * elapsed));
     if (still.matches || Math.abs(target - value) < SETTLED) {

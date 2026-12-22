@@ -190,19 +190,28 @@ test("finds a page that downloads too much, late pictures included", async () =>
   assert.equal((await visit(900_000)).length, 0);
 });
 
-test("finds what fails only for people who did not ask for less motion", async () => {
+test("finds what happens only with motion, on any screen and at the end of a long page", async () => {
   const dist = join(base, "moving");
   await mkdir(dist);
-  await writeFile(join(dist, "index.html"), '<!doctype html><title>x</title><script src="/a.js"></script>');
-  await writeFile(
-    join(dist, "a.js"),
-    'if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { fetch("https://cdn.example/model.glb").catch(() => 0); }',
-  );
-  const files = [{ path: "index.html" }, { path: "a.js" }];
-  const screenshots = join(base, "moving-screenshots");
-  const source = { origin: "https://example.com", dist, files, addresses: ["/"], screenshots };
-  const { problems } = await browserProblems(source);
-  assert.ok(problems.some(({ detail }) => detail.includes("cdn.example")));
+  const html = '<!doctype html><title>x</title><div></div><p>End</p><script src="/a.js"></script>';
+  await writeFile(join(dist, "index.html"), html);
+  await writeFile(join(dist, "model.bin"), Buffer.alloc(2_200_000));
+  const files = ["index.html", "a.js", "model.bin"].map((path) => ({ path }));
+  const rulesWhen = async (condition, action) => {
+    const script = `document.querySelector("div").style.height = "20000px";
+      new IntersectionObserver(([entry]) => {
+        const moves = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (entry.isIntersecting && moves && ${condition}) setTimeout(() => ${action}, 60);
+      }).observe(document.querySelector("p"));`;
+    await writeFile(join(dist, "a.js"), script);
+    const screenshots = join(base, "moving-screenshots");
+    const source = { origin: "https://example.com", dist, files, addresses: ["/"], screenshots };
+    return (await browserProblems(source)).problems.map(({ rule }) => rule);
+  };
+  const foreign = 'fetch("https://cdn.example/model.glb").catch(() => 0)';
+  assert.ok((await rulesWhen("innerWidth < 800", foreign)).includes("console"));
+  assert.ok((await rulesWhen("innerWidth > 800", foreign)).includes("console"));
+  assert.ok((await rulesWhen("true", 'fetch("/model.bin")')).includes("page-weight"));
 });
 
 test("loads the late pictures in the middle of a long page", async () => {

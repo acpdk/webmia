@@ -8,7 +8,10 @@ import { glide } from "./glide.ts";
  *     </section>
  *
  * The section is taller than the screen and `.pinned` is sticky. The picture stays for those who do not
- * get the sequence: without scripts, with less motion or while the frames arrive.
+ * get the sequence: without scripts, with less motion or while the frames arrive. If the end is what
+ * explains the object, show it to those who asked for less motion:
+ *
+ *     <picture><source srcset={last} media="(prefers-reduced-motion: reduce)"><img …></picture>
  */
 export function playFrames(section: HTMLElement) {
   const canvas = section.querySelector("canvas");
@@ -18,7 +21,9 @@ export function playFrames(section: HTMLElement) {
     return;
   }
   const frames: ImageBitmap[] = [];
+  let shown = 0;
   const draw = (progress: number) => {
+    shown = progress;
     const wanted = Math.round(progress * (urls.length - 1));
     // Until all have arrived, the nearest earlier one stands in.
     const frame = frames.slice(0, wanted + 1).findLast(Boolean);
@@ -37,13 +42,14 @@ export function playFrames(section: HTMLElement) {
   const load = async (url: string, index: number) => {
     const response = await fetch(url);
     frames[index] = await createImageBitmap(await response.blob());
-    draw(progress());
+    draw(shown);
   };
   const watcher = new IntersectionObserver(
-    ([entry]) => {
-      if (entry?.isIntersecting) {
+    (entries) => {
+      if (entries.at(-1)?.isIntersecting) {
         watcher.disconnect();
         addEventListener("scroll", () => move(progress()), { passive: true });
+        move(progress());
         // One that fails leaves a gap that the earlier frame fills.
         Promise.allSettled(urls.map(load));
       }

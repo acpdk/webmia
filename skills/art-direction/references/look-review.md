@@ -3,7 +3,7 @@
 The question is not "is it different?" but "would a good studio publish it this year?".
 
 **Who:** someone who did not make it. With subagents, open a new one and give it only the captures, the
-references, the user's request in their words and this page: not your reasons. Without them, finish
+address of the preview to use it, the references, the user's request in their words and this page: not your reasons. Without them, finish
 something else first and score each line by pointing at a place in a capture.
 
 **With what:** captures of each screen of the page at 1440 × 900 and 390 × 844, at real size,
