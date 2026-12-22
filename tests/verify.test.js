@@ -1,0 +1,201 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { test } from "node:test";
+import { staticProblems } from "../src/verify/index.js";
+import { exampleSite } from "./support/site.js";
+
+const LEGAL = '<a href="/privacy/">Privacy</a> <a href="/legal-notice/">Legal notice</a>';
+
+function html(page, { url, body = "", robots } = {}) {
+  const index = robots ?? (page.index ? "index" : "noindex");
+  return `<!doctype html><html lang="en"><head><title>${page.title}</title>
+    <meta name="viewport" content="width=device-width"><meta name="description" content="${page.description}">
+    <meta name="robots" content="${index}"><link rel="canonical" href="${url}${page.path}">
+    </head><body><h1>${page.title}</h1>${body}${LEGAL}</body></html>`;
+}
+
+/** Checks a clean built site after `change` edits its files. */
+async function check({ body, change = () => undefined, preview = false } = {}) {
+  const site = await exampleSite();
+  const { url } = site.site;
+  const built = Object.fromEntries(
+    site.pages.map((page) => [
+      `${page.path}index.html`.slice(1),
+      html(page, { url, body: page.path === "/" ? body : "", robots: preview ? "noindex" : undefined }),
+    ]),
+  );
+  const missing = { path: "/404.html", title: "Not found", description: "Nothing here", index: false };
+  built["404.html"] = html(missing, { url });
+  built["sitemap.xml"] = `<loc>${url}/</loc><loc>${url}/classes/</loc>`;
+  change(built, site);
+  const contents = new Map(Object.entries(built).map(([path, text]) => [path, Buffer.from(text)]));
+  const files = [...contents].map(([path, content]) => ({ path, size: content.length }));
+  return staticProblems({ site, files, contents, preview }).problems;
+}
+
+const rulesOf = (problems) => [...new Set(problems.map((problem) => problem.rule))];
+
+test("a clean site has no problems, in production and in preview", async () => {
+  assert.deepEqual(await check(), []);
+  assert.deepEqual(await check({ preview: true }), []);
+});
+
+const bodies = {
+  "one-h1": "<h1>Another</h1>",
+  "heading-order": "<h3>Skipped</h3>",
+  "img-alt": '<img src="/404.html" width="1" height="1">',
+  "img-size": '<img src="/404.html" alt="">',
+  label: '<input name="email" placeholder="Email">',
+  "empty-control": "<button><svg></svg></button>",
+  "inline-code": '<p style="color:red">x</p>',
+  embed: '<iframe src="/404.html"></iframe>',
+  "meta-refresh": '<meta http-equiv="refresh" content="0;url=/">',
+  "third-party": '<img src="https://cdn.example.net/x.png" alt="" width="1" height="1">',
+  placeholder: "<p>[[PENDING: write this]]</p>",
+  link: '<a href="/nowhere/">Nowhere</a>',
+};
+
+for (const [rule, body] of Object.entries(bodies)) {
+  test(`finds ${rule}`, async () => {
+    assert.deepEqual(rulesOf(await check({ body })), [rule]);
+  });
+}
+
+test("finds every way to load from another server", async () => {
+  for (const body of [
+    '<script src="//cdn.example.net/x.js"></script>',
+    '<link rel="stylesheet" href="https://cdn.example.net/x.css">',
+    '<img src="/404.html" srcset="/404.html 1x, https://cdn.example.net/2.png 2x" alt="" width="1" height="1">',
+    '<img src="/404.html" srcset="/404.html 1x,https://cdn.example.net/2.png 2x" alt="" width="1" height="1">',
+    '<video poster="https://cdn.example.net/x.jpg"></video>',
+  ]) {
+    assert.ok(rulesOf(await check({ body })).includes("third-party"), body);
+  }
+});
+
+test("finds styles that load from another server, and accepts the site's own", async () => {
+  const withStyles = (css) => check({ change: (built) => Object.assign(built, { "a.css": css }) });
+  for (const css of [
+    "a:hover{background:url(https://cdn.example.net/t.gif)}",
+    '@import "//cdn.example.net/x.css";',
+  ]) {
+    assert.deepEqual(rulesOf(await withStyles(css)), ["third-party"], css);
+  }
+  const own = `/* https://example.net */ a{background:url("/a.png")}
+    b{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>")}`;
+  assert.deepEqual(await withStyles(own), []);
+});
+
+test("a page or script with a capital extension is refused, because it would go unchecked", async () => {
+  const change = (built) => Object.assign(built, { "Promo.HTML": "x", "tracker.JS": "x" });
+  assert.deepEqual(rulesOf(await check({ change })), ["file-type"]);
+});
+
+test("finds inline scripts, handlers and javascript: addresses, but allows structured data", async () => {
+  for (const body of ["<script>x()</script>", '<p onclick="x()">x</p>', '<a href=" javascript:x()">x</a>']) {
+    assert.ok(rulesOf(await check({ body })).includes("inline-code"), body);
+  }
+  assert.deepEqual(await check({ body: '<script type="application/ld+json">{}</script>' }), []);
+});
+
+test("accepts labelled fields and named controls", async () => {
+  const body = `<label for="a">Name</label><input id="a"><label>Mail <input></label>
+    <input aria-label="Phone"><a href="/"><img src="/404.html" alt="Home" width="1" height="1"></a>`;
+  assert.deepEqual(await check({ body }), []);
+});
+
+test("finds a link to an anchor that does not exist", async () => {
+  assert.deepEqual(rulesOf(await check({ body: '<a href="/classes/#none">x</a>' })), ["link"]);
+  assert.deepEqual(await check({ body: '<p id="here">x</p><a href="#here">x</a>' }), []);
+});
+
+test("unfinished text only warns in a preview", async () => {
+  const [problem] = await check({ body: bodies.placeholder, preview: true });
+  assert.equal(problem.level, "warning");
+});
+
+test("ordinary words are not placeholders", async () => {
+  assert.deepEqual(await check({ body: "<p>TODO INCLUIDO. Lo damos todo: barro y horno.</p>" }), []);
+});
+
+test("looks inside noscript, which visitors without scripts get", async () => {
+  const body = '<noscript><img src="https://t.example.net/x.gif" alt="" width="1" height="1"></noscript>';
+  assert.deepEqual(rulesOf(await check({ body })), ["third-party"]);
+});
+
+test("refuses files a host could run or read as settings, and allows ordinary ones", async () => {
+  const add = (paths) => (built) => {
+    for (const path of paths) built[path] = "x";
+  };
+  const refused = [
+    "x.php",
+    "promo.htm",
+    "_redirects",
+    "_worker.js",
+    "files/.htaccess",
+    ".env",
+    "a/_x/b.js",
+    "x",
+  ];
+  assert.equal((await check({ change: add(refused) })).length, refused.length);
+  const allowed = ["_headers", "_astro/a.B-1_x.css", "docs/price list.pdf", ".well-known/security.txt"];
+  assert.deepEqual(await check({ change: add(allowed) }), []);
+});
+
+test("finds code that could follow a visitor", async () => {
+  for (const code of ["document.cookie='a=1'", "indexedDB.open('x')", "new RTCPeerConnection()"]) {
+    const change = (built) => {
+      built["_astro/a.js"] = `setTimeout(() => { ${code} }, 9000)`;
+    };
+    assert.deepEqual(rulesOf(await check({ change })), ["tracking-code"], code);
+  }
+});
+
+const changes = {
+  "site-map": (built) => {
+    built["extra/index.html"] = built["classes/index.html"];
+  },
+  robots: (built) => {
+    built["index.html"] = built["index.html"].replace('content="index"', 'content="noindex"');
+  },
+  canonical: (built) => {
+    built["index.html"] = built["index.html"].replace(
+      'rel="canonical" href="https://www',
+      'rel="canonical" href="https://old',
+    );
+  },
+  sitemap: (built) => {
+    built["sitemap.xml"] = "";
+  },
+  "error-page": (built) => {
+    delete built["404.html"];
+  },
+  "legal-links": (built) => {
+    built["index.html"] = built["index.html"].replace('<a href="/privacy/">Privacy</a>', "");
+  },
+  "site-title": (built) => {
+    built["index.html"] = built["index.html"].replace("</title>", " | Example Studio</title>");
+  },
+  "unique-title": (built) => {
+    built["index.html"] = built["index.html"].replace(/<title>.*<\/title>/, "<title>Classes</title>");
+  },
+  "html-lang": (built) => {
+    built["index.html"] = built["index.html"].replace(' lang="en"', "");
+  },
+  weight: (built) => {
+    built["big.js"] = `//${randomBytes(40_000).toString("hex")}`;
+  },
+};
+
+for (const [rule, change] of Object.entries(changes)) {
+  test(`finds ${rule} across the site`, async () => {
+    assert.ok(rulesOf(await check({ change })).includes(rule));
+  });
+}
+
+test("a preview that can be indexed is an error", async () => {
+  const change = (built) => {
+    built["index.html"] = built["index.html"].replace('content="noindex"', 'content="index"');
+  };
+  assert.deepEqual(rulesOf(await check({ change, preview: true })), ["robots"]);
+});

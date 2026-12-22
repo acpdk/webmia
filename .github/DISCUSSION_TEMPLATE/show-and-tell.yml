@@ -1,0 +1,12 @@
+title: "[Show] "
+body:
+  - type: markdown
+    attributes:
+      value: Made a website with WebmIA, or a skill for it? Show it here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What you made
+      description: A link or captures are welcome. Leave out private details such as host names, accounts or local paths.
+    validations:
+      required: true

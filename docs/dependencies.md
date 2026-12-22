@@ -1,0 +1,25 @@
+# Dependencies
+
+All are pinned to an exact version. `npm run age` fails when a package, direct or not, was published less
+than 7 days before it is added, and `npm run check` when it does not come from the npm registry
+or its license is not on the list of `scripts/check-dependencies.js`.
+
+| Package | License | Why |
+|---|---|---|
+| `yaml` | ISC | Reads `site.yaml`; Node.js has no YAML reader |
+| `zod` | MIT | Checks `site.yaml` and the records kept on the server |
+| `parse5` | MIT | Reads HTML the way browsers do; regular expressions miss cases |
+| `playwright-core` | Apache-2.0 | Drives Chromium for the browser checks |
+| `axe-core` | MPL-2.0 | Accessibility rules; used unmodified |
+| `ssh2-sftp-client` (with `ssh2`) | Apache-2.0 (MIT) | SFTP; Node.js has none |
+| `@biomejs/biome` (development) | MIT OR Apache-2.0 | Lint and format |
+
+Run when needed, not installed: `wrangler` 4.173.1 (MIT OR Apache-2.0), to publish on Cloudflare.
+
+The template depends on `astro`, `@astrojs/check` and `yaml`, plus `typescript` 6 and `@types/node` for its
+type check, which does not support TypeScript 7 yet. `@types/node` stays on the oldest Node.js supported.
+Astro's image tool (`sharp`) loads libvips, which is LGPL-3.0-or-later; it runs only on the computer that
+builds the site. It overrides three packages of its SVG tool: see D9 in [debt.md](debt.md).
+
+Written here instead of using a package: the upload plan with backups over SFTP, because the packages
+found overwrite without one, and the static checks, which compare the pages with `site.yaml`.

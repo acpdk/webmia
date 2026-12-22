@@ -3,4 +3,84 @@
 Skills and a command line that take a website from a first idea to a published, verified site, with
 any AI agent.
 
-Licensed under [Apache-2.0](LICENSE).
+You say what your business does. The agent asks the few questions that matter, writes the site in
+[Astro](https://astro.build), checks it in a real browser, and publishes it to Cloudflare or to your
+hosting over SFTP once you approve. Inspired by [ForjIA](https://github.com/acpdk/forjia), which does
+the same for games.
+
+## State
+
+Version 0.1, the shortest complete path. What works:
+
+| Part | What it does |
+|---|---|
+| Skills | `web-start`, `site-strategy`, `astro-build`, `verify`, `deploy` |
+| Checks | Structure, links, accessibility (axe), privacy, security, weight, phone and desktop captures |
+| Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP |
+| Law | One strict baseline for every country; no rules per country yet |
+
+What does not exist yet: shops, user accounts, contact forms, analytics, blogs, FTP, Vercel and
+Netlify. **Publishing to a real Cloudflare account has not been tested yet**, only against a stand-in
+and Cloudflare's local server. See [docs/debt.md](docs/debt.md) and [docs/roadmap.md](docs/roadmap.md).
+
+## Install
+
+Needs [Node.js](https://nodejs.org) 22.18 or later, on macOS or Linux (on Windows, use WSL).
+
+```sh
+npm install -g github:acpdk/webmia
+```
+
+WebmIA is not on the npm registry: do not run `npx webmia`, that name is not ours.
+
+In Claude Code, add the skills:
+
+```text
+/plugin marketplace add acpdk/webmia
+/plugin install webmia@webmia
+```
+
+For another agent, copy the folders in `skills/` to the place where it reads skills. Then ask it for
+a website.
+
+The browser checks need Chromium. If you do not have it, run
+`npx playwright-core@1.66.0 install chromium`, or set `WEBMIA_CHROMIUM` to the path of yours.
+
+## Commands
+
+```sh
+webmia init my-site --answers site.yaml   # create the project from a filled-in site file
+cd my-site && npm ci
+webmia build --preview                    # build a version that search engines will not index
+webmia verify --browser                   # check files and pages; save the report and captures
+webmia deploy preview --yes               # upload it to a preview address
+webmia build && webmia verify --browser   # the real version
+webmia deploy publish                     # show the plan; add --yes to publish
+webmia deploy verify                      # check the live site from outside
+webmia deploy rollback                    # go back; shows the plan first
+```
+
+Every command prints one JSON envelope: `ok`, `summary`, `data`, `warnings` and `next`. Exit codes: 0
+done, 1 failed, 2 bad input, 3 something is not installed. [The site file](skills/web-start/references/site-file.md)
+explains `site.yaml`.
+
+## Development
+
+```sh
+npm ci && npm ci --prefix template --ignore-scripts
+npm run ci:fast    # lint, repository checks and tests, without network
+npm run ci:full    # adds coverage, known vulnerabilities and a whole site in a browser
+```
+
+| Folder | Content |
+|---|---|
+| `src/` | The command: `verify/` has the checks, `deploy/` the hosts |
+| `template/` | The Astro project that `webmia init` copies |
+| `skills/` | The skills |
+| `docs/` | [Foundations](docs/FOUNDATIONS.md), [guarantees](docs/guarantees.md), [debt](docs/debt.md), [roadmap](docs/roadmap.md), [dependencies](docs/dependencies.md), [how to write a skill](docs/AUTHORING.md), [checks and rules](docs/ci.md) |
+
+## License
+
+[Apache-2.0](LICENSE). Keep the [NOTICE](NOTICE) in every derivative work. The sites you make with
+WebmIA are yours. The packages it uses keep their own licenses, listed in
+[docs/dependencies.md](docs/dependencies.md).

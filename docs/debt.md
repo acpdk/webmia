@@ -1,0 +1,24 @@
+# Known debt
+
+Severity: critical (breaks a guarantee or a pillar), high, medium, low.
+
+| ID | What | Why | Severity | Phase |
+|---|---|---|---|---|
+| D1 | Cloudflare publishing has run only against a stand-in for Wrangler, a dry run and its local server. Whether a preview can be uploaded before the first publication is not documented | It needs a real account and the owner's approval | high | 0.1 |
+| D2 | SFTP has run only against a test server in the same process, without `posix-rename`. `.htaccess` has not run on a real Apache | It needs a real host | high | 0.1 |
+| D3 | No rules per country: the command warns, and the skill tells the agent to look up each country | Each country needs sources and a review date | high | 0.2 |
+| D4 | The skills have not been compared with and without, on the same site | It needs several runs with a model | medium | 0.2 |
+| D5 | Windows is not supported: `npm` and `npx` cannot start there without a shell | Starting them safely needs its own code and CI | medium | 0.3 |
+| D6 | FTP and FTPS are not supported | Cheap hosts still offer only that; FTPS needs another library | medium | 0.2 |
+| D7 | No installer for agents other than Claude Code | Copying the folders works; ForjIA's installer can be adapted | medium | 0.2 |
+| D8 | Contact is only by email or phone | Forms need a server, protection from abuse and privacy rules | medium | 0.2 |
+| D9 | The template pins `css-select` 7.0.0, `css-what` 8.1.0 and `domutils` 4.1.2 over the versions Astro's SVG tool asks for | The older ones have known advisories; remove the pins when `svgo` updates | low | continuous |
+| D10 | Wrangler is used although Cloudflare now recommends its newer `cf` command | Wrangler's report file is documented and stable | low | 0.3 |
+| D11 | Every SFTP plan and upload downloads the files WebmIA owns to compare them, one at a time, and folders left empty are not removed | It is the only sure way to notice a change made on the server; slow above a few hundred files | low | 0.3 |
+| D12 | Pages are English or Spanish out of the box; other languages need their six labels translated | The check blocks publishing until they are | low | 0.2 |
+| D13 | Laboratory speed (LCP, CLS) is not measured, only weight | It needs a stable measure in CI | medium | 0.2 |
+| D14 | Files put back over SFTP get the server's default permissions, not the ones they had | It matters only for files with unusual permissions | low | 0.2 |
+| D15 | No merge queue: two pull requests are tested together only when the second is brought up to date by hand | GitHub offers it only to organizations | low | when it moves to one |
+| D16 | No mutation tests: a check that could be deleted without any test failing is not found | The tool for Node.js runs the whole suite for each change to the code; it needs a faster setup | medium | 0.2 |
+| D17 | What reads outside data (`site.yaml`, pages, a server's records) is tested with chosen cases, not with random ones | It needs generators for each format and a time limit | medium | 0.2 |
+| D18 | The packages are not archived: a version withdrawn from npm would break the build of old commits | npm rarely withdraws one | low | 0.3 |

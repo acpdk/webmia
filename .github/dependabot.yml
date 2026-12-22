@@ -1,0 +1,29 @@
+# A new release waits two weeks before it is proposed, so a compromised one is likely caught first.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/template"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+      semver-major-days: 60
+    groups:
+      npm:
+        patterns: ["*"]
+    # astro check does not support TypeScript 7 yet. See docs/dependencies.md.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]
+      # The oldest Node.js supported.
+      - dependency-name: "@types/node"
+        versions: [">=23"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      github-actions:
+        patterns: ["*"]

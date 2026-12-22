@@ -1,0 +1,75 @@
+---
+name: verify
+description: >
+  Proves that a WebmIA site is ready: builds it, runs the file checks and the browser checks on
+  phone and desktop, reads the report and the screenshots, and covers by hand what no tool can
+  see. Use after any change to a site, before showing or publishing it, or when the user asks "is
+  it ready?", "does it work on mobile?" or "is it accessible?". Not for fixing the design (use
+  astro-build) or for checking a site already online (use deploy).
+---
+
+# Verify
+
+Show with files, not with opinions, that this exact build can be published. Publishing refuses any
+build without a passing report, and a changed file cancels the report.
+
+## When to use
+
+- At the end of every change, and before `deploy`.
+
+**Not this skill:** changing pages (`astro-build`), the site once online (`webmia deploy verify`, in
+`deploy`).
+
+## Inputs
+
+- The site's folder, with `npm ci` done.
+- Chromium. If it is missing, the command's answer says how to install the right one;
+  `WEBMIA_CHROMIUM` can hold the path of another.
+
+## Decision points
+
+Ask in the user's language. In a run without questions, take the recommended option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| A check fails because of something you asked for: what gives way? | The request, with an alternative that passes (recommended) / the site stays unpublished until it is solved | Step 3 |
+| Has a professional reviewed the legal texts for your countries? | Not yet: publish knowing it (only if the user accepts it) / yes: record it / wait | *Always*, before the first publication |
+
+There is no option to skip a check. If a check is wrong, report it as a bug in WebmIA.
+
+## Workflow
+
+1. **Build.** `webmia build --preview` while texts are pending, `webmia build` for the real one.
+2. **Check.** `webmia verify` for a fast answer, `webmia verify --browser` for the full one.
+3. **Fix causes, not symptoms.** Group `data.problems` by `rule`: the same one on every page is a
+   fault in the layout. Then build and check again.
+4. **Look.** Open every screenshot in `.webmia/screenshots/`. Look for text over images, cut words,
+   lonely elements, empty areas and anything `design.avoid` lists.
+5. **By hand**, because no tool sees it:
+   - Tab through each page: the focus is visible, in reading order, and never trapped.
+   - At 200 % zoom nothing is lost.
+   - Read links and `alt` texts out of context: they still make sense.
+   - Facts, prices, phone numbers and addresses match what the user gave.
+6. **Report** in the user's language: what passed, what you looked at yourself, what nobody has
+   checked (screen readers, real phones, legal texts).
+
+## Review gate
+
+- `.webmia/verify.json` has `passed: true`, `browser: true` and `mode: production`.
+- You opened the screenshots after the last build.
+- The report to the user separates what was checked from what was not.
+
+## Gotchas
+
+- "dist/ changed after the last build" → a file was edited in `dist/` → edit `src/` and build.
+- Passing is not being accessible → automatic tools find only part of the barriers → say "passes the
+  automatic checks", never "is accessible" or "complies with the law".
+- `site-title` → the page writes its own `<title>` → take it from `site.yaml` through `Base.astro`.
+- `file-type` → a host could run that file or read it as settings → leave it out of `public/`.
+- `console` with "Content Security Policy" → something tries to load inline code or another
+  company's → remove it; do not loosen the policy.
+- Exit code 3 → Chromium or the dependencies are missing → follow `next` in the answer.
+
+## Resources
+
+- `webmia help` lists the commands. Each answer has `summary`, `data`, `warnings` and `next`.

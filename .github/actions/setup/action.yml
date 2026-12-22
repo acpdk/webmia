@@ -1,0 +1,12 @@
+# Shared setup of the hosted jobs: Node.js and the locked packages, without running their scripts.
+name: setup
+description: Install Node.js and the packages of the lock file
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        package-manager-cache: false
+    - shell: bash
+      run: .github/scripts/retry.sh npm ci --ignore-scripts --no-audit --no-fund

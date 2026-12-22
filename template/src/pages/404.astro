@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+import { labels } from "../lib/labels.ts";
+
+const page = {
+  path: "/404/",
+  title: labels.notFoundTitle,
+  description: labels.notFoundText,
+  index: false,
+};
+---
+
+<Base page={page}>
+  <section class="section">
+    <h1>{labels.notFoundTitle}</h1>
+    <p>{labels.notFoundText}</p>
+    <a class="button" href="/">{labels.notFoundLink}</a>
+  </section>
+</Base>

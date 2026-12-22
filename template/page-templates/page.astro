@@ -1,0 +1,13 @@
+---
+import Base from "#src/layouts/Base.astro";
+import { pageAt } from "#src/lib/site.ts";
+
+const page = pageAt("__PAGE_PATH__");
+---
+
+<Base page={page}>
+  <section class="section">
+    <h1>{page.title}</h1>
+    <p>[[PENDING: content that serves the purpose this page has in site.yaml]]</p>
+  </section>
+</Base>

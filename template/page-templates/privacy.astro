@@ -1,0 +1,20 @@
+---
+import Base from "#src/layouts/Base.astro";
+import { pageAt, site } from "#src/lib/site.ts";
+
+const page = pageAt("__PAGE_PATH__");
+const { owner } = site.site;
+---
+
+<Base page={page}>
+  <section class="section">
+    <h1>{page.title}</h1>
+    <p>[[PENDING: say who is responsible for the data and how to reach them, in the site's language]]</p>
+    <p>{owner.name}, <a href={`mailto:${owner.email}`}>{owner.email}</a></p>
+    <p>[[PENDING: what the web host logs (such as IP address and time), why, for how long and in which country]]</p>
+    <p>[[PENDING: what happens to the data people send by email or phone]]</p>
+    <p>[[PENDING: say that this site sets no cookies and loads nothing from other companies, if webmia verify --browser passes]]</p>
+    <p>[[PENDING: the rights people have in the countries listed in site.yaml, how to use them and which authority to complain to]]</p>
+    <p>[[PENDING: date of the last change]]</p>
+  </section>
+</Base>
