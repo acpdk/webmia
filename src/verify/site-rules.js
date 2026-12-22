@@ -9,10 +9,10 @@ const BUDGETS = [
   { kind: "CSS", limit: 20 * KB, matches: /\.css$/ },
 ];
 const PUBLISHABLE =
-  /\.(?:html|css|m?js|json|svg|png|jpe?g|webp|avif|gif|ico|woff2?|txt|xml|webmanifest|pdf|mp4|webm|mp3|ogg|vtt)$/i;
+  /\.(?:html|css|m?js|json|svg|png|jpe?g|webp|avif|gif|ico|woff2?|txt|xml|webmanifest|pdf|mp4|webm|mp3|ogg|vtt)$/;
 const OWN_FOLDERS = new Set(["_astro", ".well-known"]);
 const TRACKING_APIS =
-  /document\.cookie|\b(?:cookieStore|localStorage|sessionStorage|indexedDB|RTCPeerConnection|serviceWorker)\b|\bcaches\.open/g;
+  /document\.cookie|\b(?:cookieStore|localStorage|sessionStorage|indexedDB|RTCPeerConnection|serviceWorker|getDirectory)\b|\bcaches\.open/g;
 const LARGE_IMAGE = 300 * KB;
 const ERROR_PAGE = "/404.html";
 
@@ -163,6 +163,21 @@ function trackingProblems({ contents }) {
     });
 }
 
+/** Styles can load from other servers too, and only when someone hovers or prints. */
+function styleProblems({ site, contents }) {
+  return [...contents]
+    .filter(([path]) => path.endsWith(".css"))
+    .flatMap(([path, content]) => {
+      const styles = content
+        .toString("utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/url\(\s*(["']?)data:[\s\S]*?\1\s*\)/gi, "");
+      return (styles.match(/(?:https?:)?\/\/[^\s"')]+/gi) ?? [])
+        .filter((url) => URL.parse(url, site.site.url)?.origin !== site.site.url)
+        .map((url) => error("third-party", `/${path}`, `loads ${url} from another server`));
+    });
+}
+
 const RULES = [
   structureProblems,
   uniquenessProblems,
@@ -171,6 +186,7 @@ const RULES = [
   weightProblems,
   fileProblems,
   trackingProblems,
+  styleProblems,
 ];
 
 /**

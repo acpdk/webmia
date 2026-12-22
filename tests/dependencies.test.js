@@ -6,6 +6,7 @@ import {
   behindProblem,
   hasAcceptedLicense,
   lockedPackages,
+  sourceProblem,
 } from "../scripts/check-dependencies.js";
 
 const NOW = Date.parse("2026-02-01T00:00:00Z");
@@ -13,13 +14,13 @@ const NOW = Date.parse("2026-02-01T00:00:00Z");
 test("a lock file lists every package, nested ones too", () => {
   const packages = {
     "": { name: "root" },
-    "node_modules/a": { version: "1.0.0", license: "MIT" },
+    "node_modules/a": { version: "1.0.0", license: "MIT", resolved: "url", integrity: "hash" },
     "node_modules/a/node_modules/@b/c": { version: "2.0.0" },
     "node_modules/linked": { link: true },
   };
   assert.deepEqual(lockedPackages({ packages }), [
-    { name: "a", version: "1.0.0", license: "MIT" },
-    { name: "@b/c", version: "2.0.0", license: "missing" },
+    { name: "a", version: "1.0.0", license: "MIT", resolved: "url", integrity: "hash" },
+    { name: "@b/c", version: "2.0.0", license: "missing", resolved: undefined, integrity: undefined },
   ]);
 });
 
@@ -39,6 +40,18 @@ test("a new version of a known package counts as added, once", () => {
   const old = { name: "a", version: "1.0.0" };
   const updated = { name: "a", version: "1.0.1" };
   assert.deepEqual(addedPackages([old, updated, updated], [old]), [updated]);
+  const replaced = { ...old, integrity: "sha512-other" };
+  assert.deepEqual(addedPackages([replaced], [old]), [replaced]);
+});
+
+test("a package comes from the npm registry, with its hash", () => {
+  const entry = { name: "a", resolved: "https://registry.npmjs.org/a/-/a-1.0.0.tgz", integrity: "sha512-x" };
+  assert.equal(sourceProblem(entry), null);
+  assert.match(
+    sourceProblem({ ...entry, resolved: "https://registry.npmjs.org.example/a.tgz" }),
+    /does not come/,
+  );
+  assert.match(sourceProblem({ ...entry, integrity: undefined }), /does not come/);
 });
 
 test("a version needs seven days in the registry", () => {

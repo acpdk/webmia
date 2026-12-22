@@ -36,7 +36,7 @@ export function staticProblems({ site, files, contents, preview }) {
 /** Checks the current build and saves the report that publishing requires. */
 export async function verifySite(directory, { browser = false } = {}) {
   const site = await loadSite(directory);
-  const { files, hash, mode } = await currentBuild(directory);
+  const { files, hash, mode, site_file } = await currentBuild(directory);
   const dist = join(directory, "dist");
   const contents = await readContents(dist, files);
   const { problems, addresses } = staticProblems({ site, files, contents, preview: mode === "preview" });
@@ -54,7 +54,7 @@ export async function verifySite(directory, { browser = false } = {}) {
     screenshots = seen.screenshots;
   }
   const passed = !problems.some((problem) => problem.level === "error");
-  const report = { mode, browser, passed, hash, pages: addresses.length, problems, screenshots };
+  const report = { mode, browser, passed, hash, site_file, pages: addresses.length, problems, screenshots };
   await writeState(directory, REPORT, report);
   return { report, warnings: legalWarnings(site) };
 }
@@ -68,7 +68,8 @@ export async function requireVerified(directory, mode) {
     throw badInput(`dist/ holds a ${build.mode} build, not a ${mode} one`, { next });
   }
   const report = await readState(directory, REPORT);
-  if (report?.hash !== build.hash || !report.browser) {
+  const isSame = ["hash", "mode", "site_file"].every((key) => report?.[key] === build[key]);
+  if (!isSame || !report.browser) {
     throw badInput("This build has not been verified in a browser", { next: next.slice(1) });
   }
   if (!report.passed) {

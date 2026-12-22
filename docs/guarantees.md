@@ -6,6 +6,9 @@ when a named test does not exist, or when a `Not tested` line has no row in [deb
 ## G1. Only a build that passed every check in a browser can be uploaded
 
 - Test: tests/deploy.test.js::nothing is published unless this exact build passed in a browser
+- Test: tests/deploy.test.js::a report made for another site.yaml does not count
+- Test: tests/sftp.test.js::a file that changes in dist/ after its check is not uploaded
+- Test: tests/verify.test.js::a page or script with a capital extension is refused, because it would go unchecked
 - Test: tests/e2e/site.test.js::a new site passes as a preview with its texts pending, but not for production
 
 ## G2. Without --yes, no public site changes
@@ -20,12 +23,16 @@ when a named test does not exist, or when a `Not tested` line has no row in [deb
 - Test: tests/sftp.test.js::refuses to replace foreign files, and with adopt it can give them back
 - Test: tests/sftp.test.js::the site that was there before is never pruned
 - Test: tests/sftp.test.js::a rollback keeps a copy of what was edited by hand on the server
+- Test: tests/sftp.test.js::a repeated rollback keeps the copies of every edit
+- Test: tests/sftp.test.js::a foreign file that appears during the upload is not replaced
 - Test: tests/sftp.test.js::a failed look-up is a failure, not a free place
 
 ## G4. An upload or a rollback cut at any step can be put right completely
 
 - Test: tests/sftp.test.js::a cut in any step of an update can be undone
 - Test: tests/sftp.test.js::a cut in any step of a rollback can be finished, and never goes back too far
+- Test: tests/sftp.test.js::a rollback refuses a backup that was changed or replaced by a link
+- Test: tests/sftp.test.js::empty files, own or foreign, are published, replaced and given back
 
 ## G5. Nothing is sent to a server whose key is not the expected one
 
@@ -36,6 +43,7 @@ when a named test does not exist, or when a `Not tested` line has no row in [deb
 - Test: tests/sftp-plan.test.js::a manifest cannot name files outside the site folder
 - Test: tests/sftp.test.js::a tampered manifest stops the upload
 - Test: tests/sftp.test.js::nothing is touched through a linked folder
+- Test: tests/sftp.test.js::a link left at a temporary name is never followed
 
 ## G7. A site that uses cookies, browser storage or other companies' servers does not pass
 
@@ -44,6 +52,7 @@ from them could still pass.
 
 - Test: tests/e2e/site.test.js::the browser finds cookies, storage, blocked requests, overflow, contrast and script errors
 - Test: tests/verify.test.js::finds every way to load from another server
+- Test: tests/verify.test.js::finds styles that load from another server, and accepts the site's own
 - Test: tests/verify.test.js::finds code that could follow a visitor
 - Test: tests/verify.test.js::looks inside noscript, which visitors without scripts get
 
@@ -54,10 +63,12 @@ from them could still pass.
 ## G9. A server that stops answering cannot hang the command
 
 - Test: tests/sftp.test.js::a server that stops answering ends in an error
+- Test: tests/sftp.test.js::a server that accepts the login and then goes silent ends in an error
 
 ## G10. Every command answers with one envelope and a documented exit code
 
 - Test: tests/cli.test.js::every answer is one envelope with the same keys
+- Test: tests/sftp.test.js::a dropped connection prints nothing of its own
 - Test: tests/cli.test.js::bad input exits with 2
 - Test: tests/cli.test.js::a missing program exits with 3
 

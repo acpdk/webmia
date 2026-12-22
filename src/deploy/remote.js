@@ -2,12 +2,19 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { posix } from "node:path";
 import Client from "ssh2-sftp-client";
+import { within } from "../deadline.js";
 import { sha256 } from "../dist.js";
 import { badInput, WebmiaError } from "../envelope.js";
 
 const READY_TIMEOUT = 20_000;
+const CONNECT_TIMEOUT = 2 * READY_TIMEOUT;
 const OPERATION_TIMEOUT = 120_000;
 const CLOSE_TIMEOUT = 5_000;
+// Slower than this, a transfer counts as stopped.
+const MIN_BYTES_PER_MS = 10;
+const SILENT = "the server stopped answering";
+// The library prints dropped connections on standard output, where only the answer may go.
+const QUIET = { error: () => undefined, end: () => undefined, close: () => undefined };
 const NO_SUCH_FILE = 2;
 const NEW = ".webmia-new";
 const OLD = ".webmia-old";
@@ -46,18 +53,6 @@ function hostKeyError(expected, seen) {
     : badInput("deploy.sftp.host_key is missing; nothing was sent", { data: { seen }, next });
 }
 
-async function within(milliseconds, promise) {
-  let timer;
-  const expired = new Promise((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error("the server stopped answering")), milliseconds);
-  });
-  try {
-    return await Promise.race([promise, expired]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /** The files of a server. Every operation has a deadline, so a silent server cannot hang the command. */
 class Remote {
   #client;
@@ -69,7 +64,7 @@ class Remote {
   }
 
   #do(operation, ...args) {
-    return within(this.#timeout, this.#client[operation](...args));
+    return within(this.#timeout, this.#client[operation](...args), SILENT);
   }
 
   /**
@@ -83,15 +78,22 @@ class Remote {
         else resolve(cause ? undefined : attributes);
       });
     });
-    return within(this.#timeout, answer);
+    return within(this.#timeout, answer, SILENT);
   }
 
   async isFolder(path) {
     return (await this.#do("stat", path).catch(() => undefined))?.isDirectory === true;
   }
 
-  read(path) {
-    return this.#do("get", path);
+  #transfer(size, promise) {
+    return within(this.#timeout + size / MIN_BYTES_PER_MS, promise, SILENT);
+  }
+
+  async read(path) {
+    const size = (await this.lstat(path))?.size ?? 0;
+    const content = await this.#transfer(size, this.#client.get(path));
+    // The library answers an empty file with an empty array.
+    return Buffer.isBuffer(content) ? content : Buffer.alloc(0);
   }
 
   async hash(path) {
@@ -110,7 +112,10 @@ class Remote {
   /** Writes a file under a temporary name and swaps it in, so visitors never get half of it. */
   async write(path, content) {
     await this.#do("mkdir", posix.dirname(path), true);
-    await this.#do("put", content, path + NEW);
+    // Removed first and created anew, so a link left there is never followed.
+    await this.#do("delete", path + NEW, true);
+    const options = { writeStreamOptions: { flags: "wx" } };
+    await this.#transfer(content.length, this.#client.put(content, path + NEW, options));
     try {
       await this.#do("posixRename", path + NEW, path);
     } catch {
@@ -145,13 +150,18 @@ class Remote {
   }
 
   async close() {
-    await within(CLOSE_TIMEOUT, this.#client.end()).catch(() => this.#client.client?.destroy());
+    await within(CLOSE_TIMEOUT, this.#client.end(), SILENT).catch(() => undefined);
+    this.#client.client?.destroy();
   }
 }
 
 /** Opens a connection, hands it to `use` and always closes it. */
-export async function withRemote(settings, use, { timeout = OPERATION_TIMEOUT } = {}) {
-  const client = new Client();
+export async function withRemote(
+  settings,
+  use,
+  { timeout = OPERATION_TIMEOUT, connectTimeout = CONNECT_TIMEOUT } = {},
+) {
+  const client = new Client("webmia", QUIET);
   const remote = new Remote(client, timeout);
   const login = await credentials();
   let seen;
@@ -169,7 +179,7 @@ export async function withRemote(settings, use, { timeout = OPERATION_TIMEOUT } 
     });
     // Each request waits for its answer: without this, TCP holds small packets back about 40 ms.
     client.client.setNoDelay(true);
-    await connected;
+    await within(connectTimeout, connected, SILENT);
   } catch (cause) {
     await remote.close();
     if (seen && seen !== settings.host_key) {

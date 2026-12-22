@@ -66,10 +66,29 @@ test("finds every way to load from another server", async () => {
     '<script src="//cdn.example.net/x.js"></script>',
     '<link rel="stylesheet" href="https://cdn.example.net/x.css">',
     '<img src="/404.html" srcset="/404.html 1x, https://cdn.example.net/2.png 2x" alt="" width="1" height="1">',
+    '<img src="/404.html" srcset="/404.html 1x,https://cdn.example.net/2.png 2x" alt="" width="1" height="1">',
     '<video poster="https://cdn.example.net/x.jpg"></video>',
   ]) {
     assert.ok(rulesOf(await check({ body })).includes("third-party"), body);
   }
+});
+
+test("finds styles that load from another server, and accepts the site's own", async () => {
+  const withStyles = (css) => check({ change: (built) => Object.assign(built, { "a.css": css }) });
+  for (const css of [
+    "a:hover{background:url(https://cdn.example.net/t.gif)}",
+    '@import "//cdn.example.net/x.css";',
+  ]) {
+    assert.deepEqual(rulesOf(await withStyles(css)), ["third-party"], css);
+  }
+  const own = `/* https://example.net */ a{background:url("/a.png")}
+    b{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>")}`;
+  assert.deepEqual(await withStyles(own), []);
+});
+
+test("a page or script with a capital extension is refused, because it would go unchecked", async () => {
+  const change = (built) => Object.assign(built, { "Promo.HTML": "x", "tracker.JS": "x" });
+  assert.deepEqual(rulesOf(await check({ change })), ["file-type"]);
 });
 
 test("finds inline scripts, handlers and javascript: addresses, but allows structured data", async () => {

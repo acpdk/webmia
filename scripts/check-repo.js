@@ -96,6 +96,13 @@ async function checkGuarantees() {
   return problems;
 }
 
+/** npm would install from this file instead of the lock file that the other checks read. */
+async function checkShrinkwrap() {
+  const paths = ["npm-shrinkwrap.json", "template/npm-shrinkwrap.json"];
+  const found = await Promise.all(paths.map(exists));
+  return paths.filter((_path, index) => found[index]).map((path) => `${path} must not exist`);
+}
+
 async function checkSizes() {
   const files = (
     await Promise.all(["bin", "src", "scripts", "tests"].map((folder) => listFiles(folder, /\.js$/)))
@@ -111,7 +118,7 @@ async function checkSizes() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const checks = [checkSkills, checkLinks, checkGuarantees, checkSizes];
+  const checks = [checkSkills, checkLinks, checkGuarantees, checkShrinkwrap, checkSizes];
   const problems = (await Promise.all(checks.map((check) => check()))).flat();
   process.stdout.write(
     problems.map((problem) => `${problem}\n`).join("") || "The repository is consistent.\n",

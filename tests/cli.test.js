@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { run } from "../src/process.js";
 import { FIXTURE } from "./support/site.js";
@@ -53,6 +56,22 @@ test("a program that takes too long is stopped with everything it started", asyn
   const start = Date.now();
   await assert.rejects(run(process.execPath, ["-e", child], { timeout: 500 }), /was stopped/);
   assert.ok(Date.now() - start < 5_000);
+});
+
+test("cancelling WebmIA also stops the program it started", async () => {
+  const beats = join(folder, "beats");
+  const size = async () => (await readFile(beats, "utf8").catch(() => "")).length;
+  const program = `setInterval(() => require("fs").appendFileSync(${JSON.stringify(beats)}, "x"), 20)`;
+  const code = `import { run } from ${JSON.stringify(new URL("../src/process.js", import.meta.url))};
+    await run(process.execPath, ["-e", ${JSON.stringify(program)}]);`;
+  const parent = spawn(process.execPath, ["--input-type=module", "-e", code]);
+  while ((await size()) === 0) await setTimeout(20);
+  parent.kill("SIGINT");
+  assert.deepEqual(await once(parent, "exit"), [null, "SIGINT"]);
+  await setTimeout(100);
+  const last = await size();
+  await setTimeout(200);
+  assert.equal(await size(), last);
 });
 
 test("init creates every page, and never writes into a folder with content", async () => {

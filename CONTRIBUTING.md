@@ -53,8 +53,9 @@ that says why, when:
 - it changes more than 500 lines or 50 files, or has more than 250 commits;
 - a commit is not signed off by its author, merges included;
 - it changes what decides how the code is checked, built or which packages it trusts: `.github/`,
-  `.claude-plugin/`, `scripts/`, any `package.json`, `package-lock.json`, `.npmrc`, `.nvmrc` or
-  `.gitattributes`, `biome.json`, `docs/FOUNDATIONS.md` and `docs/guarantees.md`. Open an issue instead.
+  `.claude/`, `.claude-plugin/`, `CLAUDE.md`, `scripts/`, any `package.json`, lock file, `.npmrc`,
+  `.nvmrc` or `.gitattributes`, the settings of biome, gitleaks and zizmor, `docs/FOUNDATIONS.md` and
+  `docs/guarantees.md`. Open an issue instead.
 
 Drafts are checked once they are marked ready. The rest go to the maintainer, who decides. Changes
 without tests, outside the roadmap or that add nothing are closed with a short note.

@@ -23,7 +23,7 @@
   "scripts": {
     "lint": "biome ci",
     "format": "biome check --write",
-    "check": "node scripts/check-repo.js && node scripts/check-dependencies.js licenses",
+    "check": "node scripts/check-repo.js && node scripts/check-dependencies.js locked",
     "test": "node --test \"tests/*.test.js\" \".github/scripts/*.test.mjs\"",
     "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=85 --test-coverage-branches=85 --test-coverage-functions=85 \"tests/*.test.js\"",
     "e2e": "node --test \"tests/e2e/*.test.js\"",

@@ -22,6 +22,8 @@ test("sign-offs are read from the message's trailer lines", () => {
 test("bots and coding assistants are not people", () => {
   for (const email of [
     "noreply@anthropic.com",
+    "noreply@mail.anthropic.com",
+    "noreply@aider.chat",
     "dependabot[bot]@users.noreply.github.com",
     "198982749+Copilot@users.noreply.github.com",
     "noreply@github.com",
@@ -35,7 +37,7 @@ test("bots and coding assistants are not people", () => {
 test("an outside commit is signed off by its own author", () => {
   const commit = { sha: "a".repeat(40), authorEmail: "Ada@example.org", message: `Fix\n\n${PERSON}` };
   assert.equal(externalProblem(commit), null);
-  assert.match(externalProblem({ ...commit, authorEmail: "eve@example.org" }), /eve@example\.org/);
+  assert.match(externalProblem({ ...commit, authorEmail: "eve@example.org" }), /its author's address/);
   assert.match(externalProblem({ ...commit, message: "Fix" }), /no `Signed-off-by`/);
   const machine = {
     ...commit,

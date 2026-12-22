@@ -81,11 +81,9 @@ function controlProblems(document) {
   ];
 }
 
+// As browsers read it: an address may hold commas, but not start or end with one.
 const srcsetUrls = (srcset = "") =>
-  srcset
-    .split(/,\s+/)
-    .map((candidate) => candidate.trim().split(/\s+/)[0])
-    .filter(Boolean);
+  [...srcset.matchAll(/([^\s,](?:\S*[^\s,])?)(?:\s[^,]*)?(?:,|$)/g)].map(([, url]) => url);
 
 /** Every address the browser loads by itself, without a click. */
 export function resourceUrls(document) {

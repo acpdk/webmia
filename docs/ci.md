@@ -13,11 +13,11 @@ also work on a computer.
 | Command | What fails |
 |---|---|
 | `npm run lint` | Format and lint |
-| `npm run check` | A skill without its sections, a broken link, a guarantee without a test, a file over 500 lines, a package whose license is not accepted |
+| `npm run check` | A skill without its sections, a broken link, a guarantee without a test, a file over 500 lines, a package that is not from the npm registry or whose license, as the lock file declares it, is not accepted |
 | `npm test` | Unit tests, those of the repository's own scripts included |
 | `npm run coverage` | Under 85 % of lines, branches or functions of `src/`, without counting the browser tests |
 | `npm run advisories` | A package with a known vulnerability, in the command or in the template |
-| `npm run age -- <commit>` | A locked package, direct or not, that is not in `<commit>` and is less than 7 days old |
+| `npm run age -- <commit>` | A locked package, direct or not, that is not in `<commit>` and is less than 7 days old, and Wrangler |
 | `npm run outdated` | A package used directly that is more than 30 days behind its latest stable version |
 
 ## Rules
@@ -30,4 +30,5 @@ also work on a computer.
   while it is open; closing it and running `ci-fast` again lifts the freeze. A pull request that was
   already green is not stopped, because there is no merge queue (D15 in [debt.md](debt.md)).
 - Actions are pinned by commit, permissions are the minimum, and packages are installed without running
-  their scripts. Downloads go through `.github/scripts/retry.sh`, and what they bring is checked by hash.
+  their scripts. Downloads go through `.github/scripts/retry.sh`, and what they bring is
+  checked by hash, except Chromium and its system packages, which Playwright and apt install.

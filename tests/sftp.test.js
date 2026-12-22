@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { writeFileSync } from "node:fs";
+import { lstat, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
@@ -170,7 +171,95 @@ test("a rollback keeps a copy of what was edited by hand on the server", async (
   await writeFile(join(root, "public", "index.html"), "by hand");
   assert.deepEqual((await sftp.rollbackPlan(local, site, {})).edited_by_hand, ["index.html"]);
   const { edited_files_kept_in: folder } = await sftp.rollback(local, site, {});
-  assert.equal(await readFile(join(root, folder, "index.html"), "utf8"), "by hand");
+  const [copy] = await readdir(join(root, folder));
+  assert.equal(await readFile(join(root, folder, copy, "index.html"), "utf8"), "by hand");
+  assert.equal(await online("index.html"), "one");
+});
+
+test("a repeated rollback keeps the copies of every edit", async () => {
+  await publish(FIRST);
+  const { release } = await publish(SECOND);
+  const page = join(root, "public", "index.html");
+  await writeFile(page, "first edit");
+  server.control.failOn = (operation, path) =>
+    operation === "OPEN" && path.endsWith("production/manifest.json.webmia-new");
+  await assert.rejects(sftp.rollback(local, site, {}));
+  server.control.failOn = () => false;
+  await writeFile(page, "second edit");
+  await sftp.rollback(local, site, {});
+  const folder = join(root, "webmia-state", "production", "backups", release, "edited");
+  const copies = (await readdir(folder)).map((copy) => readFile(join(folder, copy, "index.html"), "utf8"));
+  assert.deepEqual((await Promise.all(copies)).sort(), ["first edit", "second edit"]);
+});
+
+test("empty files, own or foreign, are published, replaced and given back", async () => {
+  await writeFile(join(root, "public", "robots.txt"), "");
+  await publish({ "index.html": "", "robots.txt": "x" }, { adopt: true });
+  assert.equal((await publish({ "index.html": "", "robots.txt": "x" })).unchanged, 2);
+  await sftp.rollback(local, site, {});
+  assert.deepEqual(await listing(), ["robots.txt"]);
+  assert.equal(await online("robots.txt"), "");
+});
+
+test("a link left at a temporary name is never followed", async () => {
+  await writeFile(join(root, "secret.txt"), "secret");
+  await symlink("../secret.txt", join(root, "public", "index.html.webmia-new"));
+  await publish(FIRST);
+  assert.equal(await readFile(join(root, "secret.txt"), "utf8"), "secret");
+  assert.ok((await lstat(join(root, "public", "index.html"))).isFile());
+});
+
+test("a rollback refuses a backup that was changed or replaced by a link", async () => {
+  await writeFile(join(root, "secret.txt"), "one");
+  await publish(FIRST);
+  const { release } = await publish(SECOND);
+  const saved = join(root, "webmia-state", "production", "backups", release, "files", "index.html");
+  await writeFile(saved, "cut");
+  await assert.rejects(sftp.rollback(local, site, {}), /backup on the server is damaged/);
+  await rm(saved);
+  await symlink(join(root, "secret.txt"), saved);
+  await assert.rejects(sftp.rollback(local, site, {}), /backup on the server is damaged/);
+  assert.equal(await online("index.html"), "two");
+});
+
+/** Runs `change` just before the first operation on `path`. */
+function beforeOperation(operation, path, change) {
+  let done = false;
+  server.control.failOn = (current, target) => {
+    if (!done && current === operation && target === path) {
+      done = true;
+      change();
+    }
+    return false;
+  };
+}
+
+test("a foreign file that appears during the upload is not replaced", async () => {
+  const theirs = join(root, "public", "index.html");
+  beforeOperation("OPEN", "public/_astro/a.css.webmia-new", () => writeFileSync(theirs, "theirs"));
+  await assert.rejects(publish(FIRST), /appeared on the server/);
+  assert.equal(await online("index.html"), "theirs");
+  await sftp.rollback(local, site, {});
+  const copies = (await readdir(root, { recursive: true })).filter((path) =>
+    /edited.*index\.html$/.test(path),
+  );
+  assert.equal(await readFile(join(root, copies[0]), "utf8"), "theirs");
+});
+
+test("a file that changes in dist/ after its check is not uploaded", async () => {
+  const page = join(local, "dist", "index.html");
+  beforeOperation("OPEN", "public/_astro/a.css.webmia-new", () => writeFileSync(page, "not checked"));
+  await assert.rejects(publish(FIRST), /changed during the upload/);
+  await assert.rejects(online("index.html"));
+});
+
+test("a damaged old backup does not turn a finished publication into a failure", async () => {
+  const { release } = await publish({ "index.html": "version 0" });
+  for (let version = 1; version < 5; version++) {
+    await publish({ "index.html": `version ${version}` });
+  }
+  await writeFile(join(root, "webmia-state", "production", "backups", release, "backup.json"), "{");
+  assert.deepEqual((await publish(FIRST)).old_backups_not_deleted, [release]);
   assert.equal(await online("index.html"), "one");
 });
 
@@ -203,6 +292,22 @@ test("a server that stops answering ends in an error", async () => {
   server.control.ignore = (operation) => operation === "LSTAT";
   const wait = withRemote(site.deploy.sftp, (remote) => remote.lstat("public"), { timeout: 200 });
   await assert.rejects(wait, /stopped answering/);
+});
+
+test("a server that accepts the login and then goes silent ends in an error", async () => {
+  server.control.ignore = (operation) => operation === "SFTP";
+  const wait = withRemote(site.deploy.sftp, () => undefined, { connectTimeout: 300 });
+  await assert.rejects(wait, /stopped answering/);
+});
+
+test("a dropped connection prints nothing of its own", async (t) => {
+  const print = t.mock.method(console, "log", () => undefined);
+  const wait = withRemote(site.deploy.sftp, async (remote) => {
+    server.control.drop();
+    await remote.lstat("public");
+  });
+  await assert.rejects(wait);
+  assert.equal(print.mock.callCount(), 0);
 });
 
 test("a name the server's records could not hold is refused before uploading", async () => {

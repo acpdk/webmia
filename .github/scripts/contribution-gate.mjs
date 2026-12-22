@@ -31,11 +31,13 @@ const MAINTAINER_PERMISSIONS = new Set(["admin", "maintain", "write"]);
  */
 export const MAINTAINER_ONLY = [
   /^\.github\//,
-  /^\.claude-plugin\//,
+  /^\.claude(-plugin)?\//,
+  /(^|\/)(CLAUDE|AGENTS)\.md$/,
   /^scripts\//,
-  /(^|\/)package(-lock)?\.json$/,
-  /(^|\/)\.(npmrc|nvmrc|gitattributes)$/,
-  /(^|\/)biome\.jsonc?$/,
+  /(^|\/)(package(-lock)?|npm-shrinkwrap)\.json$/,
+  /(^|\/)\.(npmrc|nvmrc|gitattributes|gitleaks\.toml|gitleaksignore)$/,
+  /(^|\/)\.?biome\.jsonc?$/,
+  /(^|\/)zizmor\.ya?ml$/,
   /^docs\/(FOUNDATIONS|guarantees)\.md$/,
 ];
 
@@ -51,7 +53,7 @@ export function isMaintainerOnly(path) {
  */
 export function isExternal(pr, permission) {
   return (
-    pr.user.type !== "Bot" &&
+    pr.user?.type !== "Bot" &&
     !MAINTAINER_ROLES.has(pr.author_association) &&
     !MAINTAINER_PERMISSIONS.has(permission)
   );

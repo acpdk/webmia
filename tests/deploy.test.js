@@ -53,7 +53,7 @@ async function markVerified({ mode = "production", browser = true, passed = true
   const hash = distHash(await listDist(join(site, "dist")));
   const site_file = sha256(await readFile(join(site, "site.yaml")));
   await writeState(site, "build.json", { mode, hash, site_file });
-  await writeState(site, "verify.json", { mode, browser, passed, hash });
+  await writeState(site, "verify.json", { mode, browser, passed, hash, site_file });
 }
 
 test("nothing is published unless this exact build passed in a browser", async () => {
@@ -73,6 +73,16 @@ test("nothing is published unless this exact build passed in a browser", async (
   await appendFile(join(site, "site.yaml"), "# changed\n");
   await assert.rejects(publish(), /changed after/);
   assert.deepEqual(await calls(), []);
+});
+
+test("a report made for another site.yaml does not count", async () => {
+  await fakeWrangler("");
+  await markVerified();
+  await writeFile(join(site, "site.yaml"), `${await siteSource()}\n# changed\n`);
+  const site_file = sha256(await readFile(join(site, "site.yaml")));
+  const hash = distHash(await listDist(join(site, "dist")));
+  await writeState(site, "build.json", { mode: "production", hash, site_file });
+  await assert.rejects(deployUpload(site, { yes: true }), /not been verified/);
 });
 
 test("without --yes, publishing and rolling back only show the plan", async () => {

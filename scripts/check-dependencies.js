@@ -38,10 +38,12 @@ const HELD = new Set(["typescript", "@types/node"]);
 export function lockedPackages(lock) {
   return Object.entries(lock.packages)
     .filter(([path, entry]) => path !== "" && !entry.link)
-    .map(([path, { name, version, license }]) => ({
+    .map(([path, { name, version, license, resolved, integrity }]) => ({
       name: name ?? path.split("node_modules/").at(-1),
       version,
       license: license ?? "missing",
+      resolved,
+      integrity,
     }));
 }
 
@@ -60,10 +62,17 @@ export function hasAcceptedLicense({ name, license }) {
     .every((part) => part.split(" OR ").some((option) => isAccepted(name, option)));
 }
 
-/** The packages of `current` whose exact version is not in `base`. */
+/** Why a package would not come from the npm registry with a known hash, or null. */
+export const sourceProblem = ({ name, resolved, integrity }) =>
+  resolved?.startsWith(`${REGISTRY}/`) && integrity?.startsWith("sha512-")
+    ? null
+    : `${name} does not come from the npm registry with its hash: ${resolved}`;
+
+/** The packages of `current` whose exact version and content are not in `base`. */
 export function addedPackages(current, base) {
-  const known = new Set(base.map(({ name, version }) => `${name}@${version}`));
-  return [...new Map(current.map((entry) => [`${entry.name}@${entry.version}`, entry]))]
+  const identity = ({ name, version, integrity }) => `${name}@${version} ${integrity}`;
+  const known = new Set(base.map(identity));
+  return [...new Map(current.map((entry) => [identity(entry), entry]))]
     .filter(([id]) => !known.has(id))
     .map(([, entry]) => entry);
 }
@@ -126,15 +135,16 @@ function packagesAt(commit) {
     .flatMap((path) => lockedPackages(JSON.parse(git("show", `${commit}:${path}`))));
 }
 
+const [WRANGLER_NAME, WRANGLER_VERSION] = WRANGLER.split("@");
+
 async function directPackages() {
   const manifests = await Promise.all(FOLDERS.map((folder) => readJson(`${folder}package.json`)));
-  const [wrangler, version] = WRANGLER.split("@");
   return Object.entries(
     Object.assign(
       {},
       ...manifests.flatMap(({ dependencies, devDependencies }) => [dependencies, devDependencies]),
       {
-        [wrangler]: version,
+        [WRANGLER_NAME]: WRANGLER_VERSION,
       },
     ),
   )
@@ -143,13 +153,20 @@ async function directPackages() {
 }
 
 const CHECKS = {
-  licenses: async () =>
-    (await currentPackages())
-      .filter((entry) => !hasAcceptedLicense(entry))
-      .map(({ name, license }) => `${name} has a license that is not accepted: ${license}`),
+  locked: async () => {
+    const packages = await currentPackages();
+    return [
+      ...packages.map(sourceProblem).filter(Boolean),
+      ...packages
+        .filter((entry) => !hasAcceptedLicense(entry))
+        .map(({ name, license }) => `${name} has a license that is not accepted: ${license}`),
+    ];
+  },
   age: async (base) => {
     if (!base) throw new Error("Usage: npm run age -- <commit to compare with>");
     const added = addedPackages(await currentPackages(), packagesAt(base));
+    // Not in a lock file: npx downloads it when someone publishes.
+    added.push({ name: WRANGLER_NAME, version: WRANGLER_VERSION });
     return problemsOf(added, (entry, { published }, now) => ageProblem(entry, published, now));
   },
   outdated: async () => problemsOf(await directPackages(), behindProblem),

@@ -1,8 +1,8 @@
 # Dependencies
 
 All are pinned to an exact version. `npm run age` fails when a package, direct or not, was published less
-than 7 days before it is added, and `npm run check` when its license is not on the list of
-`scripts/check-dependencies.js`.
+than 7 days before it is added, and `npm run check` when it does not come from the npm registry
+or its license is not on the list of `scripts/check-dependencies.js`.
 
 | Package | License | Why |
 |---|---|---|

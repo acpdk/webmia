@@ -19,9 +19,10 @@ import { execFileSync } from "node:child_process";
 const MACHINE_ADDRESSES = [
   /\[bot\]@users\.noreply\.github\.com$/i,
   /^(\d+\+)?copilot@users\.noreply\.github\.com$/i,
-  /@anthropic\.com$/i,
-  /@openai\.com$/i,
-  /@cursor\.(com|sh)$/i,
+  /[@.]anthropic\.com$/i,
+  /[@.]openai\.com$/i,
+  /[@.]cursor\.(com|sh)$/i,
+  /[@.]aider\.chat$/i,
   /^noreply@github\.com$/i,
 ];
 
@@ -48,7 +49,7 @@ export function externalProblem(commit) {
   const author = (commit.authorEmail ?? "").toLowerCase();
   const own = signOffs(commit.message).filter((signOff) => isPerson(signOff) && signOff.email === author);
   if (own.length > 0) return null;
-  return `Commit ${commit.sha.slice(0, 12)} has no \`Signed-off-by\` line from a person with its author's address (${author || "none"}).`;
+  return `Commit ${commit.sha.slice(0, 12)} has no \`Signed-off-by\` line from a person with its author's address.`;
 }
 
 /**

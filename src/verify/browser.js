@@ -3,7 +3,8 @@ import { createRequire } from "node:module";
 import { extname, join } from "node:path";
 import axe from "axe-core";
 import { chromium } from "playwright-core";
-import { missingTool } from "../envelope.js";
+import { within } from "../deadline.js";
+import { missingTool, WebmiaError } from "../envelope.js";
 import { SECURITY_HEADERS } from "../headers.js";
 import { addressOf } from "./site-rules.js";
 
@@ -28,6 +29,7 @@ const TYPES = {
 const OFFLINE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"];
 const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
+const PAGE_TIMEOUT = 90_000;
 
 const VIEWPORTS = [
   { name: "mobile", viewport: { width: 360, height: 740 } },
@@ -80,6 +82,7 @@ async function privacyProblems(address, page, context, foreign) {
     ...Object.keys(sessionStorage),
     ...(await indexedDB.databases()).map((database) => database.name),
     ...(await caches.keys()),
+    ...(await Array.fromAsync((await navigator.storage.getDirectory()).keys())),
   ]);
   const cookies = await context.cookies();
   return [
@@ -161,7 +164,14 @@ async function checkPage(browser, { address, viewport, name, screenshots, ...sou
 }
 
 /** Opens every page on a phone and a desktop screen. Returns problems and screenshot paths. */
-export async function browserProblems({ origin, dist, files, addresses, screenshots }) {
+export async function browserProblems({
+  origin,
+  dist,
+  files,
+  addresses,
+  screenshots,
+  pageTimeout = PAGE_TIMEOUT,
+}) {
   const browser = await launch();
   const results = [];
   try {
@@ -171,7 +181,12 @@ export async function browserProblems({ origin, dist, files, addresses, screensh
       const sizes = VIEWPORTS.map((size) =>
         checkPage(browser, { ...size, address, screenshots, origin, dist, files }),
       );
-      results.push(...(await Promise.all(sizes)));
+      const checked = within(pageTimeout, Promise.all(sizes), "it keeps the browser busy without end");
+      results.push(
+        ...(await checked.catch((cause) => {
+          throw new WebmiaError(`${address} could not be checked: ${cause.message}`, { cause });
+        })),
+      );
     }
   } finally {
     await browser.close();

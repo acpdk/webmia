@@ -107,6 +107,9 @@ export async function startSftpServer(root, { password = "test-password" } = {})
   const key = utils.generateKeyPairSync("ed25519");
   const control = { failOn: () => false, ignore: () => false, logins: 0 };
   const clients = new Set();
+  control.drop = () => {
+    for (const client of clients) client.end();
+  };
   const server = new Server({ hostKeys: [key.private] }, (client) => {
     clients.add(client);
     client.setNoDelay(true);
@@ -118,7 +121,9 @@ export async function startSftpServer(root, { password = "test-password" } = {})
       else context.reject(["password"]);
     });
     client.on("session", (accept) =>
-      accept().on("sftp", (acceptSftp) => serveFiles(acceptSftp(), root, control)),
+      accept().on("sftp", (acceptSftp) => {
+        if (!control.ignore("SFTP")) serveFiles(acceptSftp(), root, control);
+      }),
     );
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

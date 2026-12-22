@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
+import { sha256 } from "../dist.js";
 import { badInput, WebmiaError } from "../envelope.js";
 import { withRemote } from "./remote.js";
 import {
@@ -14,6 +15,7 @@ import {
 
 const MAX_RECORD_BYTES = 5_000_000;
 const KEPT_BACKUPS = 5;
+const UNDO = ["webmia deploy rollback (add --preview for the preview), then publish again"];
 
 function locate(site, preview) {
   const { sftp: settings } = site.deploy;
@@ -27,6 +29,7 @@ function locate(site, preview) {
     settings,
     root: preview ? settings.preview_path : settings.remote_path,
     url: preview ? settings.preview_url : site.site.url,
+    state,
     manifest: `${state}/manifest.json`,
     backups: `${state}/backups`,
   };
@@ -101,7 +104,7 @@ async function prepareUpload(remote, place, build, { adopt }) {
   const manifest = await readRecord(remote, place.manifest, manifestSchema);
   if (manifest && !manifest.complete) {
     throw new WebmiaError("The last change was interrupted and the site may be mixed", {
-      next: ["webmia deploy rollback (add --preview for the preview), then publish again"],
+      next: UNDO,
     });
   }
   const paths = new Set([...build.files.map((file) => file.path), ...Object.keys(manifest?.files ?? {})]);
@@ -132,16 +135,37 @@ async function backUp(remote, place, { id, manifest, plan }) {
   await writeRecord(remote, `${folder}/backup.json`, record);
 }
 
+/** Deletes the oldest backups. Returns those it could not: the site is already published by then. */
 async function pruneBackups(remote, place, current) {
   const names = (await remote.folders(place.backups)).filter(
     (name) => RELEASE_ID.test(name) && name !== current,
   );
+  const failed = [];
   for (const id of names.sort().slice(0, -(KEPT_BACKUPS - 1))) {
-    const backup = await readRecord(remote, `${place.backups}/${id}/backup.json`, backupSchema);
-    if (!backup?.keep) {
-      await remote.removeFolder(`${place.backups}/${id}`);
+    try {
+      const backup = await readRecord(remote, `${place.backups}/${id}/backup.json`, backupSchema);
+      if (!backup?.keep) {
+        await remote.removeFolder(`${place.backups}/${id}`);
+      }
+    } catch {
+      failed.push(id);
     }
   }
+  return failed;
+}
+
+async function uploadFile(remote, place, { directory, path, expected, isNew }) {
+  const content = await readFile(join(directory, "dist", path));
+  if (sha256(content) !== expected) {
+    throw new WebmiaError(`dist/${path} changed during the upload`, { next: UNDO });
+  }
+  const target = `${place.root}/${path}`;
+  if (isNew && (await remote.lstat(target))) {
+    throw new WebmiaError(`${path} appeared on the server during the upload; it was not replaced`, {
+      next: UNDO,
+    });
+  }
+  await remote.write(target, content);
 }
 
 const countChanges = (plan) => ({
@@ -164,16 +188,36 @@ async function upload(directory, site, build, { preview, adopt }) {
     await backUp(remote, place, { id, manifest, plan });
     // Marked as incomplete first: a cut from here on is found, and undone with rollback.
     await writeRecord(remote, place.manifest, { ...record, complete: false });
+    const created = new Set(plan.create);
     for (const path of uploadOrder([...plan.create, ...plan.replace])) {
-      await remote.write(`${place.root}/${path}`, await readFile(join(directory, "dist", path)));
+      await uploadFile(remote, place, { directory, path, expected: files[path], isNew: created.has(path) });
     }
     for (const path of plan.remove) {
       await remote.remove(`${place.root}/${path}`);
     }
     await writeRecord(remote, place.manifest, { ...record, complete: true });
-    await pruneBackups(remote, place, id);
-    return { url: place.url, release: id, ...countChanges(plan) };
+    const failed = await pruneBackups(remote, place, id).catch(() => ["the list of backups"]);
+    const old = failed.length > 0 ? failed : undefined;
+    return { url: place.url, release: id, ...countChanges(plan), old_backups_not_deleted: old };
   });
+}
+
+/** Refuses a backup that is not, byte for byte, what was saved, before anything changes. */
+async function assertBackupIntact(remote, place, backup) {
+  const prefix = `backups/${backup.release}/files/`;
+  const paths = Object.keys(backup.saved);
+  const found = await inspect(
+    remote,
+    place.state,
+    paths.map((path) => prefix + path),
+  );
+  const damaged = paths.filter((path) => found.get(prefix + path)?.sha256 !== backup.saved[path]);
+  if (damaged.length > 0) {
+    throw new WebmiaError("The backup on the server is damaged; nothing was changed", {
+      data: { damaged },
+      next: ["Build an earlier version of the site and publish it."],
+    });
+  }
 }
 
 async function prepareRollback(remote, place) {
@@ -185,6 +229,7 @@ async function prepareRollback(remote, place) {
       next: ["Build an earlier version of the site and publish it."],
     });
   }
+  await assertBackupIntact(remote, place, backup);
   const current = await inspect(remote, place.root, [...backup.created, ...Object.keys(backup.saved)]);
   const blocked = [...current].filter(([, entry]) => entry.blocked).map(([name]) => name);
   if (blocked.length > 0) {
@@ -203,7 +248,9 @@ async function saveEdited(remote, place, { backup, edited }) {
   const folder = `${place.backups}/${backup.release}`;
   await writeRecord(remote, `${folder}/backup.json`, { ...backup, keep: true });
   for (const path of edited) {
-    await remote.write(`${folder}/edited/${path}`, await remote.read(`${place.root}/${path}`));
+    const content = await remote.read(`${place.root}/${path}`);
+    // Named by its content, so a repeated rollback never replaces an earlier copy.
+    await remote.write(`${folder}/edited/${sha256(content).slice(0, 16)}/${path}`, content);
   }
 }
 

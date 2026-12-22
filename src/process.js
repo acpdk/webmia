@@ -14,6 +14,25 @@ function stopGroup(pid) {
   }
 }
 
+const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
+
+/**
+ * Makes cancelling WebmIA also stop the program, which is in another process group.
+ * Returns how to stop listening.
+ */
+function stopWithUs(child) {
+  const stop = (signal) => {
+    release();
+    stopGroup(child.pid);
+    process.kill(process.pid, signal);
+  };
+  const release = () => {
+    for (const signal of SIGNALS) process.off(signal, stop);
+  };
+  for (const signal of SIGNALS) process.on(signal, stop);
+  return release;
+}
+
 /** Runs a program without a shell. Rejects when it is missing, times out or exits with an error. */
 export function run(command, args, { cwd, env = {}, timeout = 10 * 60_000 } = {}) {
   return new Promise((resolve, reject) => {
@@ -26,6 +45,7 @@ export function run(command, args, { cwd, env = {}, timeout = 10 * 60_000 } = {}
     });
     // spawn's own timeout keeps Node.js alive until it ends when the program does not exist.
     const timer = setTimeout(() => stopGroup(child.pid), timeout);
+    const release = stopWithUs(child);
     let stdout = "";
     let stderr = "";
     child.stdout.setEncoding("utf8").on("data", (chunk) => {
@@ -36,6 +56,7 @@ export function run(command, args, { cwd, env = {}, timeout = 10 * 60_000 } = {}
     });
     child.on("error", (cause) => {
       clearTimeout(timer);
+      release();
       reject(
         cause.code === "ENOENT"
           ? missingTool(`${command} is not installed`, [`Install ${command} and run the command again.`])
@@ -44,6 +65,7 @@ export function run(command, args, { cwd, env = {}, timeout = 10 * 60_000 } = {}
     });
     child.on("close", (code, signal) => {
       clearTimeout(timer);
+      release();
       if (code === 0) {
         resolve({ stdout, stderr });
         return;
