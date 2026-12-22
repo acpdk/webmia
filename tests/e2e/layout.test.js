@@ -65,6 +65,14 @@ test("finds text that is covered only between a phone and a desktop", async () =
   assert.deepEqual(problems, ["covered-text: 1 word(s) cannot be read at 960 px: Hidden"]);
 });
 
+test("finds covered text in plain black", async () => {
+  const problems = await layoutOf({
+    body: `<div class="box"><p>Hidden</p>${DRAWING}</div>`,
+    css: `body { color: #000; } .box { position: relative; } svg { ${OVER} }`,
+  });
+  assert.equal(problems.length, 5);
+});
+
 test("finds covered text far down a long page", async () => {
   const problems = await layoutOf({
     body: `<div class="tall"></div><div class="box"><p>Hidden</p>${DRAWING}</div>`,
@@ -132,6 +140,19 @@ test("finds a button under a transparent layer, and accepts those that answer", 
   assert.equal(problems.length, 5, problems.join());
   assert.ok(
     problems.every((problem) => problem.startsWith('covered-control: "Under"')),
+    problems.join(),
+  );
+});
+
+test("finds a button that is off the page, and accepts a link that comes in with the focus", async () => {
+  const problems = await layoutOf({
+    body: '<a class="skip" href="#x">Skip</a><div id="x" class="photo"><button>Sun</button></div>',
+    css: `.skip { position: absolute; left: -999px; } .skip:focus { left: 0; }
+      .photo { position: relative; overflow: clip; height: 200px; } .photo button { position: absolute; left: 105%; }`,
+  });
+  assert.equal(problems.length, 5, problems.join());
+  assert.ok(
+    problems.every((problem) => problem.startsWith('covered-control: "Sun"')),
     problems.join(),
   );
 });
@@ -207,4 +228,5 @@ test("measures drawings by their box, and ignores textures and hidden pictures",
   assert.equal(await firstScreen("cover", box, ".fill { background: url(/x.png) no-repeat; }"), 0);
   assert.equal(await firstScreen("faint", image, ".fill { opacity: 0; }"), 2);
   assert.equal(await firstScreen("under", image + box, "div { background: #fff; }"), 2);
+  assert.equal(await firstScreen("under-black", image + box, "div { background: #000; }"), 2);
 });
