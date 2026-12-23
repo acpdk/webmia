@@ -1,7 +1,8 @@
-// Every source here was read between 2026-12-22 and 2026-12-23.
+/** Attack: none, it holds constants */
+/** Every source here was read between 2026-12-22 and 2026-12-23. */
 const guide = (code) => `https://dlapiperdataprotection.com/guide.pdf?c=${code}`;
 
-// The members of the European Data Protection Board.
+/** The members of the European Data Protection Board. */
 const EEA_SOURCE = "https://www.edpb.europa.eu/about-edpb/our-members_en";
 
 const GERMAN_SITES = [

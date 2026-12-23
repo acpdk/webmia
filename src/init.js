@@ -1,3 +1,4 @@
+/** Attack: tests/fuzz/cli.test.js */
 import { cp, mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,7 +37,10 @@ async function writePage(directory, page, legal) {
   await writeFile(file, source.replaceAll("__PAGE_PATH__", page.path));
 }
 
-/** Creates a site from the template and a filled-in site file. Never writes into a folder with content. */
+/**
+ * Creates a site from the template and a filled-in site file. Never writes into a folder with content.
+ * npm leaves .gitignore out of packages, so the template keeps it under another name.
+ */
 export async function initSite(directory, answersFile) {
   const answers = await readFile(answersFile, "utf8").catch((cause) => {
     throw badInput(`${answersFile} cannot be read`, { cause });
@@ -47,7 +51,6 @@ export async function initSite(directory, answersFile) {
     recursive: true,
     filter: (source) => !NOT_COPIED.has(source.slice(TEMPLATE.length + 1)),
   });
-  // npm leaves .gitignore out of packages, so the template keeps it under another name.
   await rename(join(directory, "gitignore"), join(directory, ".gitignore"));
   await writeFile(join(directory, SITE_FILE), answers);
   for (const page of site.pages) {

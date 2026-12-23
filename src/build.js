@@ -1,3 +1,4 @@
+/** Attack: none, it reads only what this command wrote on the same computer */
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { distHash, listDist, sha256 } from "./dist.js";
@@ -53,6 +54,7 @@ export async function readState(directory, name) {
   try {
     return JSON.parse(await readFile(join(directory, STATE_DIRECTORY, name), "utf8"));
   } catch {
+    // Discarded: without a readable record, the callers ask to build or verify again.
     return undefined;
   }
 }

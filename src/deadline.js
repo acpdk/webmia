@@ -1,3 +1,4 @@
+/** Attack: tests/sftp.test.js */
 /** Waits for `promise`, but fails with `message` once the time is over. */
 export async function within(milliseconds, promise, message) {
   let timer;

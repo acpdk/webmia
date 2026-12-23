@@ -1,9 +1,12 @@
+/** Attack: tests/fuzz/zip.test.js */
 import { crc32, deflateRawSync } from "node:zlib";
+import { WebmiaError } from "../envelope.js";
 
 const UTF8_NAMES = 0x0800;
 const DEFLATE = 8;
 const MAX_BYTES = 0xffffffff;
-const MAX_FILES = 0xffff;
+/** The next number says that the count is in another part of the file. */
+const MAX_FILES = 0xfffe;
 
 function record(signature, fields) {
   const parts = [Buffer.from(signature)];
@@ -22,8 +25,11 @@ function dosDate(date) {
   return { time, day };
 }
 
+const tooLarge = () => new WebmiaError("The site is too large for a .zip file");
+
 /** Makes a .zip from `files`, a list of `{ path, content }` with paths separated by "/". */
 export function zip(files, date) {
+  if (files.length > MAX_FILES) throw tooLarge();
   const { time, day } = dosDate(date);
   const bodies = [];
   const index = [];
@@ -49,9 +55,8 @@ export function zip(files, date) {
     offset += body.length;
   }
   const directory = Buffer.concat(index);
-  if (offset + directory.length > MAX_BYTES || files.length > MAX_FILES) {
-    throw new Error("The site is too large for a .zip file");
-  }
+  // Stryker disable next-line all: a test would need 4 GB, see D30 in docs/debt.md
+  if (offset + directory.length > MAX_BYTES) throw tooLarge();
   const end = record("PK\x05\x06", [
     [2, 0],
     [2, 0],

@@ -1,3 +1,4 @@
+/** Attack: tests/verify.test.js */
 import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { currentBuild, readState, STATE_DIRECTORY, writeState } from "../build.js";

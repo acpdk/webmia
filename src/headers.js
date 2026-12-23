@@ -1,3 +1,4 @@
+/** Attack: none, it holds constants */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
   "script-src 'self'",
@@ -22,7 +23,7 @@ export const SECURITY_HEADERS = Object.freeze({
   "Cross-Origin-Opener-Policy": "same-origin",
 });
 
-// Without it, a browser guesses for how long a page is good from the date of its file.
+/** Without it, a browser guesses for how long a page is good from the date of its file. */
 export const REVALIDATE = "no-cache";
 export const IMMUTABLE = "public, max-age=31536000, immutable";
 
@@ -31,7 +32,7 @@ function cloudflareHeaders() {
   return `/*\n${lines.join("\n")}\n\n/_astro/*\n  Cache-Control: ${IMMUTABLE}\n`;
 }
 
-// X-Forwarded-Proto avoids a redirect loop when the host ends TLS in a proxy.
+/** X-Forwarded-Proto avoids a redirect loop when the host ends TLS in a proxy. */
 function apacheHeaders() {
   const lines = Object.entries(SECURITY_HEADERS).map(
     ([name, value]) => `  Header always set ${name} "${value}"`,

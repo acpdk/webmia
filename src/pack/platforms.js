@@ -1,3 +1,4 @@
+/** Attack: none, site-file.js has already checked the only value it gets */
 import { WebmiaError } from "../envelope.js";
 import { CONTENT_SECURITY_POLICY, headersFile, IMMUTABLE, REVALIDATE, SECURITY_HEADERS } from "../headers.js";
 
@@ -39,7 +40,7 @@ const azure = json({
 
 const escapeXml = (text) => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
-// Types that some versions of IIS do not know, and then refuse to serve.
+/** Types that some versions of IIS do not know, and then refuse to serve. */
 const IIS_TYPES = {
   ".avif": "image/avif",
   ".webp": "image/webp",
@@ -84,7 +85,7 @@ ${Object.entries(IIS_TYPES)
 const nginxHeaders = (indent) =>
   headers.map(([name, value]) => `${indent}add_header ${name} "${value}" always;`).join("\n");
 
-// A location with a header of its own forgets those of the server, so they are repeated.
+/** A location with a header of its own forgets those of the server, so they are repeated. */
 const nginx = (host) => `server {
     listen 80;
     listen [::]:80;

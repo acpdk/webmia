@@ -1,7 +1,9 @@
+/** Attack: tests/fuzz/cloudflare.test.js */
 import dns from "node:dns/promises";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { z } from "zod";
 import { STATE_DIRECTORY, writeState } from "../build.js";
 import { badInput, EXIT, WebmiaError } from "../envelope.js";
 import { run } from "../process.js";
@@ -36,6 +38,7 @@ async function wrangler(directory, args) {
       cwd: directory,
       env: { WRANGLER_OUTPUT_FILE_PATH: output, WRANGLER_SEND_METRICS: "false", CI: "1" },
     });
+    // Discarded: not every command writes a report, and `upload` refuses to go on without one.
     const lines = await readFile(output, "utf8").catch(() => "");
     return { stdout, events: lines.split("\n").filter(Boolean).map(JSON.parse) };
   } finally {
@@ -43,7 +46,7 @@ async function wrangler(directory, args) {
   }
 }
 
-// Without a session, Wrangler answers and also exits with an error.
+/** Without a session, Wrangler answers and also exits with an error. */
 async function whoAmI(directory) {
   const stdout = await wrangler(directory, ["whoami", "--json"]).then(
     (result) => result.stdout,
@@ -82,8 +85,21 @@ async function deployments(directory, site) {
     if (NO_WORKER.test(`${cause.data?.stdout}${cause.data?.stderr}`)) return { stdout: "[]" };
     throw cause;
   });
+  return publishedVersions(stdout);
+}
+
+/** What this code uses of Wrangler's answer: a version goes back to Wrangler as an argument. */
+const deploymentList = z.array(
+  z.object({
+    created_on: z.string(),
+    versions: z.array(z.object({ version_id: z.string().regex(VERSION_ID), percentage: z.number() })).min(1),
+  }),
+);
+
+/** Reads Wrangler's list of deployments, keeping the version that most visitors got from each. */
+export function publishedVersions(stdout) {
   try {
-    return JSON.parse(stdout).map(({ created_on: date, versions }) => ({
+    return deploymentList.parse(JSON.parse(stdout)).map(({ created_on: date, versions }) => ({
       date,
       version: versions.toSorted((one, other) => other.percentage - one.percentage)[0].version_id,
     }));

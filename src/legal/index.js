@@ -1,7 +1,8 @@
+/** Attack: tests/fuzz/pages.test.js */
 import { oneLine } from "../verify/document.js";
 import { countryRules, isInEea, otherAuthorities } from "./countries.js";
 
-// It takes no complaints, but it lists the authorities that do.
+/** It takes no complaints, but it lists the authorities that do. */
 const EDPB = "edpb.europa.eu";
 
 const countriesOf = ({ operator_country: operator, audience }) => [

@@ -1,3 +1,4 @@
+/** Attack: tests/fuzz/cli.test.js */
 export const EXIT = Object.freeze({ ok: 0, failed: 1, badInput: 2, missingTool: 3 });
 
 /** An expected failure: the CLI prints it as an envelope and exits with `exit`. */

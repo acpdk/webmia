@@ -1,3 +1,4 @@
+/** Attack: tests/fuzz/site-file.test.js */
 import { posix } from "node:path";
 
 /** True for a plain relative path that cannot leave the folder it is joined to. */

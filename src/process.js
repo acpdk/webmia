@@ -1,3 +1,4 @@
+/** Attack: tests/limits.test.js */
 import { spawn } from "node:child_process";
 import { missingTool, WebmiaError } from "./envelope.js";
 
@@ -10,7 +11,7 @@ function stopGroup(pid) {
   try {
     process.kill(-pid, "SIGKILL");
   } catch {
-    // It ended by itself just before.
+    // Discarded: it ended by itself just before.
   }
 }
 
@@ -49,10 +50,10 @@ export function run(command, args, { cwd, env = {}, without = [], timeout = 10 *
       cwd,
       env: environment(env, without),
       stdio: ["ignore", "pipe", "pipe"],
-      // Its own process group, so that a timeout also stops what the program started.
+      /** Its own process group, so that a timeout also stops what the program started. */
       detached: true,
     });
-    // spawn's own timeout keeps Node.js alive until it ends when the program does not exist.
+    /** spawn's own timeout keeps Node.js alive until it ends when the program does not exist. */
     const timer = setTimeout(() => stopGroup(child.pid), timeout);
     const release = stopWithUs(child);
     let stdout = "";

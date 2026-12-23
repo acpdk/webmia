@@ -1,13 +1,14 @@
+/** Attack: tests/fuzz/pages.test.js */
 import { oneLine } from "./document.js";
 
-// Thousands may be apart, as in 40 003. Digits joined to a letter, as in B2B or CO2, are part of a name.
+/** Thousands may be apart, as in 40 003. Digits joined to a letter, as in B2B or CO2, are part of a name. */
 const NUMBER =
   /(?<![\p{L}\p{Nd}.,:٫٬]|\p{Nd}[.,:٫٬])(?:\p{Nd}{1,3}(?: \p{Nd}{3})+|\p{Nd}+)(?:[.,:٫٬]\p{Nd}+)*(?!\p{Nd})/gu;
 const SPOKEN_ATTRIBUTES = ["alt", "aria-label", "title", "placeholder", "label"];
 const BUTTON_TYPES = ["submit", "button", "reset"];
 const SHARED_METAS = ["description", "og:title", "og:description", "twitter:title", "twitter:description"];
 const EXCERPT = 80;
-// The number of a step or a section, such as "2. Turn it", states nothing.
+/** The number of a step or a section, such as "2. Turn it", states nothing. */
 const ORDINAL = /^(?:1?\p{Nd}|20)[.)]\s/u;
 const NUMBERED = ["h1", "h2", "h3", "h4", "h5", "h6", "li", "dt", "summary"];
 

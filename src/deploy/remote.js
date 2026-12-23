@@ -1,3 +1,4 @@
+/** Attack: tests/sftp.test.js */
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { posix } from "node:path";
@@ -10,10 +11,10 @@ const READY_TIMEOUT = 20_000;
 const CONNECT_TIMEOUT = 2 * READY_TIMEOUT;
 const OPERATION_TIMEOUT = 120_000;
 const CLOSE_TIMEOUT = 5_000;
-// Slower than this, a transfer counts as stopped.
+/** Slower than this, a transfer counts as stopped. */
 const MIN_BYTES_PER_MS = 10;
 const SILENT = "the server stopped answering";
-// The library prints dropped connections on standard output, where only the answer may go.
+/** The library prints dropped connections on standard output, where only the answer may go. */
 const QUIET = { error: () => undefined, end: () => undefined, close: () => undefined };
 const NO_SUCH_FILE = 2;
 const NEW = ".webmia-new";
@@ -82,6 +83,7 @@ class Remote {
   }
 
   async isFolder(path) {
+    // Discarded: whatever cannot be looked up is not a folder to publish in.
     return (await this.#do("stat", path).catch(() => undefined))?.isDirectory === true;
   }
 
@@ -89,10 +91,10 @@ class Remote {
     return within(this.#timeout + size / MIN_BYTES_PER_MS, promise, SILENT);
   }
 
+  /** The content of a file. The library answers an empty one with an empty array instead of a buffer. */
   async read(path) {
     const size = (await this.lstat(path))?.size ?? 0;
     const content = await this.#transfer(size, this.#client.get(path));
-    // The library answers an empty file with an empty array.
     return Buffer.isBuffer(content) ? content : Buffer.alloc(0);
   }
 
@@ -109,29 +111,34 @@ class Remote {
     return this.#do("rmdir", path, true);
   }
 
-  /** Writes a file under a temporary name and swaps it in, so visitors never get half of it. */
+  /**
+   * Writes a file under a temporary name and swaps it in, so visitors never get half of it. That name is
+   * removed first and created anew, so a link left there is never followed.
+   */
   async write(path, content) {
     await this.#do("mkdir", posix.dirname(path), true);
-    // Removed first and created anew, so a link left there is never followed.
     await this.#do("delete", path + NEW, true);
     const options = { writeStreamOptions: { flags: "wx" } };
     await this.#transfer(content.length, this.#client.put(content, path + NEW, options));
     try {
       await this.#do("posixRename", path + NEW, path);
     } catch {
+      // Discarded: the server may lack the extension, and a real failure stops the swap too.
       await this.#swap(path);
     }
   }
 
-  // Servers without the OpenSSH extension cannot rename over a file. The old one stays until the
-  // new one is in place, so a cut never loses both.
+  /**
+   * Servers without the OpenSSH extension cannot rename over a file. The old one stays until the
+   * new one is in place, so a cut never loses both.
+   */
   async #swap(path) {
     if (await this.lstat(path)) {
       await this.#do("delete", path + OLD, true);
       await this.#do("rename", path, path + OLD);
     }
     await this.#do("rename", path + NEW, path);
-    // The change is done: a leftover copy is no reason to call it a failure.
+    // Discarded: the change is done, and a leftover copy is no reason to call it a failure.
     await this.#do("delete", path + OLD, true).catch(() => undefined);
   }
 
@@ -150,12 +157,16 @@ class Remote {
   }
 
   async close() {
+    // Discarded: the work has ended, and the connection is destroyed next.
     await within(CLOSE_TIMEOUT, this.#client.end(), SILENT).catch(() => undefined);
     this.#client.client?.destroy();
   }
 }
 
-/** Opens a connection, hands it to `use` and always closes it. */
+/**
+ * Opens a connection, hands it to `use` and always closes it. Each request waits for its answer, so
+ * packets are sent without delay: TCP would hold the small ones back about 40 ms.
+ */
 export async function withRemote(
   settings,
   use,
@@ -177,7 +188,6 @@ export async function withRemote(
         return seen === settings.host_key;
       },
     });
-    // Each request waits for its answer: without this, TCP holds small packets back about 40 ms.
     client.client.setNoDelay(true);
     await within(connectTimeout, connected, SILENT);
   } catch (cause) {

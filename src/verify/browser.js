@@ -1,3 +1,4 @@
+/** Attack: tests/e2e/site.test.js */
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
@@ -12,7 +13,7 @@ import { firstScreenProblems } from "./look.js";
 import { pieceProblems, readingProblems } from "./reading.js";
 import { addressOf } from "./site-rules.js";
 
-// Each version of Playwright looks for its own build of Chromium.
+/** Each version of Playwright looks for its own build of Chromium. */
 const PLAYWRIGHT = createRequire(import.meta.url)("playwright-core/package.json").version;
 
 const TYPES = {
@@ -33,7 +34,7 @@ const TYPES = {
   ".gltf": "model/gltf+json",
   ".glb": "model/gltf-binary",
 };
-// Chromium warms up connections by itself, before any request can be intercepted.
+/** Chromium warms up connections by itself, before any request can be intercepted. */
 const OFFLINE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"];
 const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
@@ -43,16 +44,16 @@ const PICTURES_TIMEOUT = 2000;
 const MAX_SCREENS = 20;
 const PAGES_AT_ONCE = 2;
 const MEGABYTE = 1024 * 1024;
-// This project's own limit.
+/** This project's own limit. */
 const PAGE_LIMIT = 2 * MEGABYTE;
 
-// Each screen is also narrowed to a width where layouts tend to break.
+/** Each screen is also narrowed to a width where layouts tend to break. */
 const VIEWPORTS = [
   { name: "mobile", viewport: { width: 360, height: 740 }, others: [{ width: 320, height: 640 }] },
   {
     name: "desktop",
     viewport: { width: 1440, height: 900 },
-    // The first is also this desktop with everything at twice its size.
+    /** The first is also this desktop with everything at twice its size. */
     others: [
       { width: 720, height: 450 },
       { width: 960, height: 900 },
@@ -128,8 +129,8 @@ function weightProblems(address, received, viewport) {
   return total > PAGE_LIMIT ? [error("page-weight", address, detail)] : [];
 }
 
+/** Runs axe, which is added after the page has loaded, so the page cannot replace it. */
 async function accessibilityProblems(address, page) {
-  // Added after the page has loaded, so the page cannot replace it.
   await page.evaluate(axe.source);
   const { violations } = await page.evaluate((tags) => globalThis.axe.run({ runOnly: tags }), AXE_TAGS);
   return violations.map((violation) =>
@@ -137,6 +138,7 @@ async function accessibilityProblems(address, page) {
   );
 }
 
+/** Notes what fails while the page is open. A file that does not load is reported once, with its address. */
 function listen(page, address, problems) {
   page.on("response", (response) => {
     if (response.status() >= 400 && URL.parse(response.url())?.pathname !== address) {
@@ -146,7 +148,6 @@ function listen(page, address, problems) {
   });
   page.on("pageerror", (cause) => problems.push(error("script-error", address, cause.message)));
   page.on("console", (message) => {
-    // The response listener reports these with their address.
     if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
       problems.push(error("console", address, message.text()));
     }
@@ -198,7 +199,7 @@ async function picturesReady(page) {
   }, PICTURES_TIMEOUT);
 }
 
-// "_" cannot be part of a page's path, so two pages never share a file.
+/** "_" cannot be part of a page's path, so two pages never share a file. */
 const screenshotName = (address) =>
   address === "/" ? "_home" : address.replace(/^\/|\/$|\.html$/g, "").replaceAll("/", "_");
 

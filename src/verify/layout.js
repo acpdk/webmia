@@ -1,10 +1,11 @@
-// Chromium cannot capture very tall images in one piece.
+/** Attack: tests/e2e/layout.test.js */
+/** Chromium cannot capture very tall images in one piece. */
 const STRIP_HEIGHT = 4000;
-const MAX_REPORTED = 5;
-// A film or a canvas that never rests must not hold the check.
+const SHOWN_AT_ONCE = 5;
+/** A film or a canvas that never rests must not hold the check. */
 const CAPTURE_ATTEMPTS = 5;
 
-// Only the letters disappear: lines and drawings that share their colour stay.
+/** Only the letters disappear: lines and drawings that share their colour stay. */
 const WITHOUT_LETTERS = `
   *, *::before, *::after {
     -webkit-text-fill-color: transparent !important;
@@ -26,9 +27,9 @@ function readWords() {
     return { x: left + scrollX, y: top + scrollY, width, height };
   };
   const isTransparent = (colour) => /^rgba\(.*, 0\)$|\/ 0\)$/.test(colour);
+  /** Letters used as a picture do not count: their words must also be somewhere else, for those who listen. */
   const isMeantToShow = (element) =>
     element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
-    // Letters used as a picture: their words must also be somewhere else, for those who listen.
     !element.closest('[aria-hidden="true"]') &&
     !isTransparent(getComputedStyle(element).webkitTextFillColor);
 
@@ -90,9 +91,9 @@ function readWords() {
  */
 async function compareLetters({ captures, top, letters }) {
   const VISIBLE_CHANGE = 24;
-  // A plain background is left to axe, which knows more exceptions.
+  /** A plain background is left to axe, which knows more exceptions. */
   const PLAIN = 0.02;
-  // The box of a letter is taller than its ink, and what touches it above or below is not behind the letter.
+  /** The box of a letter is taller than its ink, and what touches it above or below is not behind the letter. */
   const EMPTY_EDGE = 0.2;
   const [shown, hidden] = await Promise.all(
     captures.map(async (capture) => {
@@ -285,16 +286,20 @@ function scrollsInside() {
   );
 }
 
-/** Runs in the page. Finds what can be pressed and is off the page or has something else on top. */
+/**
+ * Runs in the page. Finds what can be pressed and is off the page or has something else on top. A link to
+ * skip the menu may wait outside until it has the focus, or be cut out of the page, and then it is in no
+ * stack of elements.
+ */
 function coveredControls() {
   const controls = document.querySelectorAll("a[href], button, input, select, textarea, summary");
   const names = [];
-  // The smallest target that WCAG 2.2 accepts.
+  /** The smallest target that WCAG 2.2 accepts. */
   const SMALLEST = 24;
   /** The centre of the part on the screen, or nothing when that part is too small to press. */
   const centreOf = (control) => {
     control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
-    // A link in a sentence can take two lines, and the centre of both is outside of it.
+    /** A link in a sentence can take two lines, and the centre of both is outside of it. */
     const [box = new DOMRect()] = control.getClientRects();
     const [left, top] = [Math.max(0, box.left), Math.max(0, box.top)];
     const [right, bottom] = [Math.min(innerWidth, box.right), Math.min(innerHeight, box.bottom)];
@@ -309,7 +314,6 @@ function coveredControls() {
     }
     let centre = centreOf(control);
     if (!centre) {
-      // A link to skip the menu waits outside until it has the focus.
       control.focus();
       centre = centreOf(control);
       control.blur();
@@ -319,7 +323,6 @@ function coveredControls() {
     const label = first?.closest("label");
     const answers =
       control.contains(first) || first?.contains(control) || (label && label === control.closest("label"));
-    // One that is cut out of the page, such as a link to skip the menu, is not in the stack.
     if (!centre || (stack.includes(control) && !answers)) {
       names.push(
         (control.textContent.trim() || control.getAttribute("aria-label") || control.tagName).slice(0, 40),
@@ -360,7 +363,7 @@ export async function layoutProblems(address, page) {
   const { excess, culprit } = await page.evaluate(overflowInPage);
   const { words, reversed } = await page.evaluate(readWords);
   const { covered, lost, busy } = await unreadableWords(page, words);
-  const listed = (found) => found.slice(0, MAX_REPORTED).join(", ");
+  const listed = (found) => found.slice(0, SHOWN_AT_ONCE).join(", ");
   const blocked = await page.evaluate(coveredControls);
   return [
     ...(excess > 0
@@ -411,7 +414,7 @@ export async function layoutProblems(address, page) {
         ]
       : []),
     ...blocked
-      .slice(0, MAX_REPORTED)
+      .slice(0, SHOWN_AT_ONCE)
       .map((name) =>
         error(
           "covered-control",

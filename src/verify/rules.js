@@ -1,3 +1,4 @@
+/** Attack: tests/fuzz/pages.test.js */
 import { accessibleName } from "./document.js";
 
 const RESOURCE_RELS =
@@ -81,7 +82,7 @@ function controlProblems(document) {
   ];
 }
 
-// As browsers read it: an address may hold commas, but not start or end with one.
+/** As browsers read it: an address may hold commas, but not start or end with one. */
 const srcsetUrls = (srcset = "") =>
   [...srcset.matchAll(/([^\s,](?:\S*[^\s,])?)(?:\s[^,]*)?(?:,|$)/g)].map(([, url]) => url);
 
@@ -100,7 +101,7 @@ export function resourceUrls(document) {
   });
 }
 
-// Data, which never runs.
+/** Data, which never runs. */
 const DATA_SCRIPTS = ["application/ld+json", "application/json"];
 
 function safetyProblems(document) {

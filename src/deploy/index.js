@@ -1,3 +1,4 @@
+/** Attack: tests/deploy.test.js */
 import { badInput, WebmiaError } from "../envelope.js";
 import { legalWarnings } from "../legal/index.js";
 import { loadSite } from "../site-file.js";
