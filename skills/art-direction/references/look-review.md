@@ -3,12 +3,17 @@
 The question is not "is it different?" but "would a good studio publish it this year?".
 
 **Who:** someone who did not make it. With subagents, open a new one and give it only the captures, the
-address of the preview to use it, the references, the user's request in their words and this page: not your reasons. Without them, finish
-something else first and score each line by pointing at a place in a capture.
+address of the preview to use it, the references, the user's request in their words and this page: not your reasons. Without them,
+finish something else first and score each line by pointing at a place in a capture. Nobody else has
+looked, so the most it can reach is 15: that passes, and you tell the user that it was not reviewed.
 
 **With what:** captures of each screen of the page on a phone and a desktop, at real size, and the first
-screen at 320, 960 and 1920 px. `webmia verify --browser` leaves them in `.webmia/screenshots/screens/`. A
+screen at 320, 720, 960, 1920 and 2560 px. `webmia verify --browser` leaves them in `.webmia/screenshots/screens/`. A
 long page shrunk to one picture hides everything this review looks for.
+
+Before scoring, read each caption and label while looking at its picture, in every position of every control:
+both say the same thing. Then write the five worst things of each page. All of them are fixed, whatever the
+total.
 
 Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 
@@ -25,16 +30,15 @@ Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 | **Response** | Links change colour and little more | One interaction that belongs to the subject, tried with mouse, keyboard and touch, and states in every control |
 | **Content** | Three thin blocks | It answers the visitor's questions with confirmed facts |
 
-- No command finds these, so look for them on purpose: a heading over a busy part of a picture, a
-  paragraph over someone's legs or face, a label against its neighbour, a heading out of the margin, an
-  email or a price broken in two lines.
-- Less than 16, or any 0: not finished. Fix the lowest line first and score again with new captures.
+- No command finds these, so look for them on purpose: a paragraph over someone's legs or face, a label against its neighbour, a heading out of the margin, an
+  email broken in two lines, a header over words that scroll.
+- Less than 16 (15 when nobody else could look), or any 0: not finished. Fix the lowest line first and score again with new captures.
 - When the user asked for only letters, "Pictures" is scored on the letters themselves, and "Depth" on
   the hierarchy of the page.
 - "Response" is scored on the page in use, not on still captures: use it, and capture it before, during
   and after.
 - Then answer in one line each: which year does it look from? Which site of the references would it sit
   beside? What would you cut? What would
-  a visitor tell someone else about it? Which of the last sites made here does it resemble?
+  a visitor tell someone else about it? Which of the last sites made here, if any, does it resemble?
 
 Write the scores, the places and the answers in `design.md`. A score without its place counts as 0.

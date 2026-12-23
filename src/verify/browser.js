@@ -9,6 +9,7 @@ import { missingTool, WebmiaError } from "../envelope.js";
 import { SECURITY_HEADERS } from "../headers.js";
 import { layoutProblems } from "./layout.js";
 import { firstScreenProblems } from "./look.js";
+import { pieceProblems, readingProblems } from "./reading.js";
 import { addressOf } from "./site-rules.js";
 
 // Each version of Playwright looks for its own build of Chromium.
@@ -38,6 +39,7 @@ const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
 const QUIET_TIME = 500;
 const PAGE_TIMEOUT = 90_000;
+const PICTURES_TIMEOUT = 2000;
 const MAX_SCREENS = 20;
 const PAGES_AT_ONCE = 2;
 const MEGABYTE = 1024 * 1024;
@@ -46,8 +48,18 @@ const PAGE_LIMIT = 2 * MEGABYTE;
 
 // Each screen is also narrowed to a width where layouts tend to break.
 const VIEWPORTS = [
-  { name: "mobile", viewport: { width: 360, height: 740 }, otherWidths: [320] },
-  { name: "desktop", viewport: { width: 1440, height: 900 }, otherWidths: [960, 1920] },
+  { name: "mobile", viewport: { width: 360, height: 740 }, others: [{ width: 320, height: 640 }] },
+  {
+    name: "desktop",
+    viewport: { width: 1440, height: 900 },
+    // The first is also this desktop with everything at twice its size.
+    others: [
+      { width: 720, height: 450 },
+      { width: 960, height: 900 },
+      { width: 1920, height: 1080 },
+      { width: 2560, height: 1300 },
+    ],
+  },
 ];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -175,6 +187,17 @@ async function visit(page, url) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
+/** After a change of size, a picture can switch to another file: waits until that one can be drawn. */
+async function picturesReady(page) {
+  await page.evaluate(async (longest) => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    await Promise.race([
+      Promise.allSettled([...document.images].map((image) => image.decode())),
+      new Promise((done) => setTimeout(done, longest)),
+    ]);
+  }, PICTURES_TIMEOUT);
+}
+
 // "_" cannot be part of a page's path, so two pages never share a file.
 const screenshotName = (address) =>
   address === "/" ? "_home" : address.replace(/^\/|\/$|\.html$/g, "").replaceAll("/", "_");
@@ -190,10 +213,7 @@ async function captureScreens(page, height, path) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
-async function checkPage(
-  browser,
-  { address, viewport, otherWidths, name, screenshots, pictureLevel, ...source },
-) {
+async function checkPage(browser, { address, viewport, others, name, screenshots, pictureLevel, ...source }) {
   const context = await browser.newContext({ viewport, reducedMotion: "reduce", serviceWorkers: "block" });
   const foreign = new Set();
   const received = new Map();
@@ -206,6 +226,8 @@ async function checkPage(
     problems.push(
       ...(await accessibilityProblems(address, page)),
       ...(await layoutProblems(address, page)),
+      ...(await pieceProblems(address, page)),
+      ...(await readingProblems(address, page, { isPhone: name === "mobile" })),
       ...(pictureLevel && address === "/" ? await firstScreenProblems(address, page, pictureLevel) : []),
       ...(await privacyProblems(address, page, context, foreign)),
       ...weightProblems(address, received, viewport),
@@ -214,10 +236,11 @@ async function checkPage(
     await page.screenshot({ path: screenshot, fullPage: true });
     const screens = join(screenshots, "screens", `${screenshotName(address)}-${name}`);
     await captureScreens(page, viewport.height, screens);
-    for (const width of otherWidths) {
-      await page.setViewportSize({ ...viewport, width });
-      await page.screenshot({ path: `${screens}-${width}.png` });
-      problems.push(...(await layoutProblems(address, page)));
+    for (const size of others) {
+      await page.setViewportSize(size);
+      await picturesReady(page);
+      await page.screenshot({ path: `${screens}-${size.width}.png` });
+      problems.push(...(await layoutProblems(address, page)), ...(await pieceProblems(address, page)));
     }
     return { problems, screenshot };
   } catch (cause) {

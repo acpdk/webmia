@@ -3,10 +3,12 @@
 Everything sits on the twelve columns of `.grid` and `.section`, in `src/styles/base.css`. Lines are
 named `full`, `page` and `column`: `grid-column: column 1 / column 8` covers the first seven columns,
 and `full-start / column 7` leaves the page by the edge. What is not on the grid, such as a header, lines
-up with it through `padding-inline: var(--page-edge)`. If every scene goes to the edges of the screen, set
+up with it through `padding-inline: var(--page-edge)`, only on something as wide as the page: inside a grid
+its percentages measure the column. If every scene goes to the edges of the screen, set
 `--page-edge: var(--page-margin)` for the header and the footer too, or they stay behind on a wide screen.
 
-Choose by content. Never use the same one twice in a row, and change at least one of these from scene
+Choose by content. Never use the same one twice in a row, nor more than twice in the site: count them in
+`design.md`. Change at least one of these from scene
 to scene: side of the weight, scale of the main thing, background, density.
 
 | Composition | Good for | Turns bad when |
@@ -20,7 +22,7 @@ to scene: side of the weight, scale of the main thing, background, density.
 | **Reel**: pictures that leave the screen, with `scroll-snap-type: x proximity` | Work done, varieties | It hides what people must see |
 | **Rich table**: real rows with large figures, generous height and a state on hover | Prices, dates, sizes | It is squeezed into cards |
 | **Quote alone**: one real sentence, large, with its author | Proof | Nobody said it |
-| **Closing scene**: picture or colour, the action again, the contact, the map as a link | Footer | It is a row of underlined links |
+| **Closing scene**: picture or colour, the action again, the contact, the map as a link | The end of the home page | It is repeated on every page |
 
 ## Bases
 
@@ -50,16 +52,23 @@ padding would leave a band around the picture. The picture has no height of its 
 stretch the row:
 
 ```css
-.opening { min-height: min(88svh, 60rem); align-items: end; }
-.opening > img { grid-area: 1 / full; width: 100%; height: 0; min-height: 100%; object-fit: cover; }
+.opening { min-height: clamp(34rem, 88svh, 56vw); align-items: end; }
+.opening > img { grid-area: 1 / full; width: 100%; height: 0; min-height: 100%; object-fit: cover; object-position: 30% 50%; }
 .opening > .words { grid-area: 1 / column 1 / auto / column 8; padding-block: var(--space-5); }
 ```
+
+`object-position` keeps the subject and the quiet area in the crop: set it for this picture, and look at
+1440 by 450 and 2560 by 1300 px, where the crop changes most. A header that lies over the picture reserves
+its height in the padding of the words.
 
 On a phone, more than two lines over the picture end on its subject: give the picture 60 % of the height
 and let its lowest colour go on below, under the words.
 
 A picture with `mask` or `transform` is a layer of its own, and covers what follows it in the grid: give the
 words `position: relative`. A child with `position: absolute` is placed from the padding, not from its row.
+
+When the words are more than half a screen taller than the picture beside them, a hole opens under it: make
+the picture `sticky`, choose a taller crop, or split the scene.
 
 Steps beside a fixed picture:
 

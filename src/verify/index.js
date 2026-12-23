@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { currentBuild, readState, STATE_DIRECTORY, writeState } from "../build.js";
 import { badInput, WebmiaError } from "../envelope.js";
 import { legalWarnings } from "../legal/index.js";
@@ -39,13 +39,26 @@ function pictureLevel(site, mode) {
   return mode === "preview" ? "warning" : "error";
 }
 
-/** Checks the current build and saves the report that publishing requires. */
-export async function verifySite(directory, { browser = false } = {}) {
+/** The pages to open: all of them, or only one while it is being designed. */
+function chosen(addresses, page) {
+  if (page && !addresses.includes(page)) {
+    throw badInput(`${page} is not a page of this build`, { next: addresses });
+  }
+  return page ? [page] : addresses;
+}
+
+/**
+ * Checks the current build and saves the report that publishing requires. With `page`, the browser opens
+ * only that one, and the report does not allow publishing.
+ */
+export async function verifySite(directory, { browser = false, page } = {}) {
   const site = await loadSite(directory);
   const { files, hash, mode, site_file } = await currentBuild(directory);
   const dist = join(directory, "dist");
   const contents = await readContents(dist, files);
-  const { problems, addresses } = staticProblems({ site, files, contents, preview: mode === "preview" });
+  const found = staticProblems({ site, files, contents, preview: mode === "preview" });
+  const { addresses } = found;
+  const problems = found.problems.filter((problem) => !page || problem.page === page);
   let screenshots = [];
   if (browser) {
     const folder = join(directory, STATE_DIRECTORY, "screenshots");
@@ -53,15 +66,24 @@ export async function verifySite(directory, { browser = false } = {}) {
       origin: site.site.url,
       dist,
       files,
-      addresses,
+      addresses: chosen(addresses, page),
       screenshots: folder,
       pictureLevel: pictureLevel(site, mode),
     });
     problems.push(...seen.problems);
-    screenshots = seen.screenshots;
+    screenshots = seen.screenshots.map((path) => relative(directory, path));
   }
   const passed = !problems.some((problem) => problem.level === "error");
-  const report = { mode, browser, passed, hash, site_file, pages: addresses.length, problems, screenshots };
+  const report = {
+    mode,
+    browser: browser && !page,
+    passed,
+    hash,
+    site_file,
+    pages: addresses.length,
+    problems,
+    screenshots,
+  };
   await writeState(directory, REPORT, report);
   return { report, warnings: legalWarnings(site), isByHand: site.deploy.target === "files" };
 }

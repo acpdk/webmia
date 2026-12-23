@@ -30,7 +30,7 @@ code (`astro-build`).
 
 ## Decision points
 
-Ask in the user's language, recommended option first. In a run without questions, take the
+Only when this skill is used alone; inside `web-start` the brief has settled them. Ask in the user's language, recommended option first. In a run without questions, take the
 recommended option and record it in your final summary.
 
 | Question | Options (recommended first) | Ask when |
@@ -43,12 +43,13 @@ recommended option and record it in your final summary.
 
 1. **Visitor.** One sentence: who, in which situation, with which doubt. "Everyone" is not an
    audience.
-2. **Goal and action.** One measurable goal and one action. Its label is a verb plus what happens:
-   "Book a class", not "Submit" or "Learn more".
+2. **Goal and action.** One measurable goal and one action. Its label is a verb plus what happens,
+   never "Submit" or "Learn more".
 3. **Pages.** Start from the row of [references/site-types.md](references/site-types.md) for this kind of
    site. List the visitor's questions in the order they arise: what is this, is it for me, why
    trust you, how much, what do I do now. Group them into pages. Drop any page whose purpose
-   repeats another's. For each page write a unique `title`, a `description` that says what the
+   repeats another's. For each page write a unique `title`, a `menu` label of one
+   to three words if it goes in the menu, a `description` that says what the
    visitor finds, and its `purpose`: the question it answers and its scenes in order.
 4. **Visual idea.** Find something true of this business and no other: a gesture, a material, a
    tool, a place. Write it in `design.idea`. In `avoid`, list the looks this trade always uses and

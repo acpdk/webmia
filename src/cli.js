@@ -23,7 +23,11 @@ const COMMANDS = {
   validate: { usage: "validate", options: {}, run: validate },
   legal: { usage: "legal", options: {}, run: async (directory) => legalReport(await loadSite(directory)) },
   build: { usage: "build [--preview]", options: { preview: flag }, run: build },
-  verify: { usage: "verify [--browser]", options: { browser: flag }, run: verify },
+  verify: {
+    usage: "verify [--browser [--page <path>]]",
+    options: { browser: flag, page: text },
+    run: verify,
+  },
   pack: { usage: "pack <platform|all>", options: {}, positionals: 1, run: packSite },
   "deploy check": { usage: "deploy check", options: {}, run: deployCheck },
   "deploy preview": {
@@ -80,6 +84,9 @@ async function build(directory, options) {
 }
 
 async function verify(directory, options) {
+  if (options.page && !options.browser) {
+    throw badInput("--page goes with --browser");
+  }
   const { report, warnings, isByHand } = await verifySite(directory, options);
   const errors = report.problems.filter((problem) => problem.level === "error");
   if (errors.length > 0) {
@@ -92,7 +99,7 @@ async function verify(directory, options) {
     summary: `${report.pages} page(s) passed the ${options.browser ? "file and browser" : "file"} checks`,
     data: report,
     warnings,
-    next: [options.browser ? publish : "webmia verify --browser"],
+    next: [options.browser && !options.page ? publish : "webmia verify --browser"],
   };
 }
 

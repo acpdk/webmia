@@ -40,12 +40,13 @@ There is no option to skip a check. If a check is wrong, report it as a bug in W
 ## Workflow
 
 1. **Build.** `webmia build --preview` while texts are pending, `webmia build` for the real one.
-2. **Check.** `webmia verify` for a fast answer, `webmia verify --browser` for the full one.
+2. **Check.** `webmia verify` for a fast answer, `webmia verify --browser` for the full one. While designing,
+   `--page /<page>/` opens only that page; that report does not allow publishing.
 3. **Fix causes, not symptoms.** Group `data.problems` by `rule`: the same one on every page is a
    fault in the layout. Then build and check again.
 4. **Look.** Open every screenshot in `.webmia/screenshots/screens/`, one per screen of each page. Look for text over images, cut words,
-   lonely elements, empty areas and anything `design.avoid` lists. The command also narrows the page to
-   320, 960 and 1920 px, without a capture. If the look review in `design.md` is older than this build,
+   lonely elements, empty areas and anything `design.avoid` lists. The first screens at
+   320, 720, 960, 1920 and 2560 px are there too. If the look review in `design.md` is older than this build,
    repeat it.
 5. **By hand**, because no tool sees it:
    - Tab through each page: the focus is visible, in reading order, and never trapped.

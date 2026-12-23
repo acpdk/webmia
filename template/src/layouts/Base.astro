@@ -4,7 +4,7 @@ import "../styles/base.css";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { labels } from "../lib/labels.ts";
-import { absolute, direction, isExample, isPreview, type Page, shareImage, site } from "../lib/site.ts";
+import { absolute, acceptsTightLetters, direction, isExample, isPreview, type Page, shareImage, site } from "../lib/site.ts";
 
 interface Props {
   page: Page;
@@ -25,7 +25,7 @@ const jsonLd = JSON.stringify({
 ---
 
 <!doctype html>
-<html lang={site.site.language} dir={direction}>
+<html lang={site.site.language} dir={direction} data-tight={acceptsTightLetters ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

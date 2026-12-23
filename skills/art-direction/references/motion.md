@@ -23,8 +23,7 @@ rest: rows, pictures, cards, menu, `summary`, fields.
 
 ## One main moment
 
-Choose one, tied to the idea: a valve that closes as people scroll, a dough that rises, a cover that
-opens. Build it well and leave the rest still. Every section fading up is the opposite.
+Choose one, tied to the idea: the gesture or the change that this business is about. Build it well and leave the rest still. Every section fading up is the opposite.
 
 **Tied to the scroll**, without JavaScript. Every current browser has it: Chrome and Edge 115, Safari 26
 and Firefox 159 [1]. Older ones show the
@@ -33,14 +32,14 @@ still page. Look at two captures at different heights to see that it moves:
 ```css
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .valve {
-      animation: close 1ms linear both; /* Firefox needs a duration */
+    .lead {
+      animation: arrive 1ms linear both; /* Firefox needs a duration */
       animation-timeline: view();       /* after the shorthand, or it is lost */
       animation-range: entry 60% exit 20%;
     }
   }
 }
-@keyframes close { to { rotate: 270deg; } }
+@keyframes arrive { from { scale: 1.2; } }
 ```
 
 **On arrival:** one sequence under about a second, only with `translate`, `scale`, `opacity` or

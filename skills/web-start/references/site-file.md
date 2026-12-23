@@ -16,7 +16,7 @@ site:
     email: hello@example.com      # public: it appears in the footer
     phone: "<+00 000 000 000>"    # optional
 facts:                            # what the user confirmed; every number on the site must be here
-  - "<One fact, with its figure>"   # as the pages write it: 2,500 is not 2500
+  - "<One fact, with its figure>"   # as the pages write it: 2,500 is not 2500. Up to 300 characters
 strategy:
   audience: <Who comes, in what situation and with which doubt.>
   goal: <One measurable goal.>
@@ -28,6 +28,11 @@ pages:                            # the home page and both legal pages are requi
     title: <What it is and where>   # up to 70 characters, unique
     description: <What the visitor finds.>   # up to 170, unique
     purpose: <The question it answers, and its scenes.>     # for you, never shown
+  - path: /<page>/                # one for every other page
+    title: <Title in the browser and in search engines>
+    menu: <One to three words>    # its label in the menu; without it the page is not there, as when the main action already goes to it
+    description: <What the visitor finds.>
+    purpose: <The question it answers, and its scenes.>
   - path: /privacy/
     title: Privacy
     description: What happens to personal data on this site.

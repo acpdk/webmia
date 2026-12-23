@@ -15,7 +15,7 @@ trades and one country, so read it as a direction, not as a figure to quote.
    allows free commercial use without credit [2]; public-domain and CC0 collections of museums suit
    materials and history. Search for the concrete thing and the light (the
    gesture, the tool, where the light comes from), not the name of the trade.
-3. **Renders** of a real object, when the subject is a thing: a tool, a package, a fruit. See
+3. **Renders** of a real object or a place. Never people as portraits or as a team: they look like dolls. See
    [below](#renders). Tell the user that they show an object like theirs, not theirs.
 4. **Generated images**, for mood and material only, if the user agrees. Never people, places, work or
    products that visitors would take for real. Look at hands, letters and repeated patterns at 100 %.
@@ -38,11 +38,14 @@ no filters, both orientations.
 
 ## Treatment
 
+- **A lead picture for each page.** The home page and every content page open with their own. If there are
+  not enough, join pages: the same picture twice says that there was nothing to show.
 - **Crop hard.** Closer than feels comfortable; let the subject leave the frame. Different crops for
   phone and desktop, with `<picture>` or `object-position`.
 - **One family.** Same warmth, contrast and grain in all. Correct the files with `sharp`, which comes
   with Astro; a CSS filter costs work on every visit.
 - **Mix distances:** one wide, one medium, one very close. Three alike read as a catalogue.
+- **Look at skies and plain walls at 100 %** after compressing: bands and blocks appear there first.
 - **Cut-outs** on a coloured surface give depth, if they cast a shadow that agrees with the light.
 - **Text over a picture** needs a quiet area in it. Prefer choosing the crop; if not, a gradient in
   the picture's own dark colour, never a grey veil over it all.
@@ -50,8 +53,9 @@ no filters, both orientations.
 ## Renders
 
 Blender runs without a screen or a graphics card, from Python: `uv venv --python 3.13` and
-`uv pip install bpy` in a folder outside the site (about 430 MB). Use Cycles with its noise reduction, at 40 to 100 samples: up to a minute for one object and up to five for a scene of
-2400 px on four cores. Plan few scenes, and render the next while you write.
+`uv pip install bpy` in a folder outside the site (about 430 MB). Use Cycles with its noise reduction, at about 30 samples with an adaptive threshold near 0.045: from half a
+minute to two for most pictures and up to four for one of 2400 px, on four cores. Build one set of objects
+and materials, and take every page's picture from it. Render while you write.
 
 1. **Compose around the words.** Leave the quiet area where the heading goes, and put the camera again
    for the phone: a second scene, not a crop.
@@ -61,11 +65,15 @@ Blender runs without a screen or a graphics card, from Python: `uv venv --python
    where hands touch.
 4. **One light with intention:** a large soft one at one side, a warmer narrow one that draws the edge,
    and a surface that receives the shadow. Metal and glazed tile need something to reflect.
+   Inside a room, put a wide light at each window and raise the exposure, or it comes out as a cave.
 5. **Lens** of 50 to 85 mm with little depth of field.
-6. Try at a third of the size and 32 samples, look, correct, and only then render the final one.
+6. Try at a third of the size and half the samples, look, correct, and only then render the final one.
 7. Render moving parts apart, with `film_transparent`, so that CSS can move them. A surface that only
    receives the shadow leaves a faint veil in the transparency: set to zero what is under 2 or 3 %.
-8. Water and glass must let light through for shadow rays, or what is behind them turns black.
+8. Two boxes that share a face show black patches: separate them by a fraction of a millimetre. The grain of
+   wood follows each piece, not the scene.
+9. A sequence of about 30 frames, 1100 px wide in WebP, weighs some 600 KB.
+10. Water and glass must let light through for shadow rays, or what is behind them turns black.
 
 A render without texture and soft shadows looks older than no picture.
 

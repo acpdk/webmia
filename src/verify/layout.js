@@ -41,6 +41,22 @@ function readWords() {
     );
   };
 
+  const canvas = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
+  /** The colour of the letters as red, green, blue and how solid they are, and the contrast they need. */
+  const inkOf = (element) => {
+    const { webkitTextFillColor, fontSize, fontWeight } = getComputedStyle(element);
+    canvas.clearRect(0, 0, 1, 1);
+    canvas.fillStyle = webkitTextFillColor;
+    canvas.fillRect(0, 0, 1, 1);
+    const [red, green, blue, alpha] = canvas.getImageData(0, 0, 1, 1).data;
+    let solid = alpha / 255;
+    for (let box = element; box; box = box.parentElement) solid *= Number(getComputedStyle(box).opacity);
+    const size = Number.parseFloat(fontSize);
+    const isLarge = size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700);
+    const isExempt = element.closest(":disabled, svg") !== null;
+    return { ink: [red, green, blue, solid], needs: isExempt ? 0 : isLarge ? 3 : 4.5 };
+  };
+
   const words = [];
   const reversed = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -61,16 +77,23 @@ function readWords() {
         .map((letter) => placeOf(node, index + letter.index, index + letter.index + letter[0].length))
         .filter(({ width, height }) => width >= 2 && height >= 2);
       if (letters.length > 0) {
-        words.push({ text, order, letters });
+        words.push({ text, order, letters, ...inkOf(node.parentElement) });
       }
     }
   }
   return { words, reversed: [...new Set(reversed)] };
 }
 
-/** Runs in the page. Tells which letters look the same in two captures of a strip of the page. */
-async function unchangedLetters({ captures, top, letters }) {
+/**
+ * Runs in the page, with two captures of a strip of it. Tells which letters look the same in both, and
+ * measures the contrast of the others with what is behind them, which may be a picture.
+ */
+async function compareLetters({ captures, top, letters }) {
   const VISIBLE_CHANGE = 24;
+  // A plain background is left to axe, which knows more exceptions.
+  const PLAIN = 0.02;
+  // The box of a letter is taller than its ink, and what touches it above or below is not behind the letter.
+  const EMPTY_EDGE = 0.2;
   const [shown, hidden] = await Promise.all(
     captures.map(async (capture) => {
       const bytes = Uint8Array.from(atob(capture), (character) => character.charCodeAt(0));
@@ -95,9 +118,43 @@ async function unchangedLetters({ captures, top, letters }) {
     }
     return true;
   };
-  return letters
-    .filter((letter) => letter.x >= 0 && letter.x + letter.width <= shown.width)
-    .filter(isUnchanged);
+  const linear = (value) => (value <= 10.31475 ? value / 3294.6 : ((value / 255 + 0.055) / 1.055) ** 2.4);
+  const luminance = ([red, green, blue]) =>
+    0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+  const ratio = (one, other) => (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
+  /** The contrast with the middle pixel behind a letter and with one of the worst. */
+  const contrastOf = ({ x, y, width, height, ink: [red, green, blue, alpha] }) => {
+    const ratios = [];
+    const lights = [];
+    const start = Math.max(0, Math.round(y - top + height * EMPTY_EDGE));
+    const end = Math.min(hidden.height, y - top + height * (1 - EMPTY_EDGE));
+    for (let row = start; row < end; row += 2) {
+      for (let column = Math.round(x); column < x + width; column += 2) {
+        const at = (row * hidden.width + column) * 4;
+        const behind = hidden.data.subarray(at, at + 3);
+        const mixed = [red, green, blue].map((part, index) => part * alpha + behind[index] * (1 - alpha));
+        const light = luminance(behind);
+        lights.push(light);
+        ratios.push(ratio(luminance(mixed), light));
+      }
+    }
+    const sorted = (values) => values.sort((one, other) => one - other);
+    const at = (values, share) => values[Math.floor((values.length - 1) * share)];
+    sorted(lights);
+    sorted(ratios);
+    return {
+      isPlain: at(lights, 0.95) - at(lights, 0.05) < PLAIN,
+      middle: at(ratios, 0.5),
+      worst: at(ratios, 0.1),
+    };
+  };
+  const inside = letters.filter((letter) => letter.x >= 0 && letter.x + letter.width <= shown.width);
+  const unchanged = inside.filter(isUnchanged);
+  const faint = inside
+    .filter((letter) => !unchanged.includes(letter))
+    .map((letter) => ({ ...letter, ...contrastOf(letter) }))
+    .filter(({ isPlain, worst, needs }) => !isPlain && worst < needs);
+  return { unchanged, faint };
 }
 
 /**
@@ -143,23 +200,25 @@ async function steadyCapture(page, options) {
   return last;
 }
 
-/** Captures the page with and without its letters, and returns those that look the same in both. */
-async function lettersWithoutInk(page, { top, letters, ...capture }) {
+/** Captures the page with and without its letters, to compare them. */
+async function compareInk(page, { top, letters, ...capture }) {
   const options = { ...capture, animations: "disabled", scale: "css" };
   const shown = await steadyCapture(page, options);
   await page.evaluate(hideLetters, WITHOUT_LETTERS);
   const hidden = await steadyCapture(page, options);
   await page.evaluate(() => document.adoptedStyleSheets.pop());
   const captures = [shown, hidden].map((image) => image.toString("base64"));
-  return page.evaluate(unchangedLetters, { captures, top, letters });
+  return page.evaluate(compareLetters, { captures, top, letters });
 }
 
+/** The letters that may be covered, and those that a picture behind makes hard to read. */
 async function suspectsInPage(page, letters) {
   const { width, height } = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
     height: document.documentElement.scrollHeight,
   }));
   const suspects = [];
+  const faint = [];
   for (let top = 0; top < height; top += STRIP_HEIGHT) {
     const inStrip = letters.filter(({ y, height: tall }) => {
       const middle = y + tall / 2;
@@ -167,10 +226,13 @@ async function suspectsInPage(page, letters) {
     });
     if (inStrip.length > 0) {
       const clip = { x: 0, y: top, width, height: Math.min(STRIP_HEIGHT, height - top) };
-      suspects.push(...(await lettersWithoutInk(page, { top, letters: inStrip, clip, fullPage: true })));
+      const found = await compareInk(page, { top, letters: inStrip, clip, fullPage: true });
+      suspects.push(...found.unchanged);
+      faint.push(...found.faint);
     }
   }
-  return page.evaluate(lettersUnderSomething, suspects);
+  const reallyThere = (found) => page.evaluate(lettersUnderSomething, found);
+  return { suspects: await reallyThere(suspects), faint: await reallyThere(faint) };
 }
 
 /** A bar fixed to the screen covers a letter only at one point of the scroll: looks again in the middle. */
@@ -186,7 +248,8 @@ async function lettersCoveredAnywhere(page, suspects) {
     const isInMiddle = (letter) =>
       letter === first ||
       (letter.y >= top + height / 3 && letter.y + letter.height <= top + (height * 2) / 3);
-    covered.push(...(await lettersWithoutInk(page, { top, letters: rest.filter(isInMiddle) })));
+    const { unchanged } = await compareInk(page, { top, letters: rest.filter(isInMiddle) });
+    covered.push(...unchanged);
     rest = rest.filter((letter) => !isInMiddle(letter));
   }
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -194,12 +257,21 @@ async function lettersCoveredAnywhere(page, suspects) {
 }
 
 /** Compares the page with and without its letters: where nothing changes, nobody can read them. */
-async function coveredWords(page, words) {
+async function unreadableWords(page, words) {
   const letters = words.flatMap((word, index) =>
-    word.letters.map((letter) => ({ ...letter, word: index, order: word.order })),
+    word.letters.map((letter) => ({
+      ...letter,
+      word: index,
+      order: word.order,
+      ink: word.ink,
+      needs: word.needs,
+    })),
   );
-  const covered = await lettersCoveredAnywhere(page, await suspectsInPage(page, letters));
-  return [...new Set(covered.map((letter) => words[letter.word].text))];
+  const { suspects, faint } = await suspectsInPage(page, letters);
+  const covered = await lettersCoveredAnywhere(page, suspects);
+  const textOf = (found) => [...new Set(found.map((letter) => words[letter.word].text))];
+  const lost = textOf(faint.filter(({ middle, needs }) => middle < needs));
+  return { covered: textOf(covered), lost, busy: textOf(faint).filter((text) => !lost.includes(text)) };
 }
 
 /** Runs in the page. Tells if a box as large as the screen scrolls instead of the page. */
@@ -287,8 +359,8 @@ export async function layoutProblems(address, page) {
   const { width } = page.viewportSize();
   const { excess, culprit } = await page.evaluate(overflowInPage);
   const { words, reversed } = await page.evaluate(readWords);
-  const covered = await coveredWords(page, words);
-  const listed = covered.slice(0, MAX_REPORTED).join(", ");
+  const { covered, lost, busy } = await unreadableWords(page, words);
+  const listed = (found) => found.slice(0, MAX_REPORTED).join(", ");
   const blocked = await page.evaluate(coveredControls);
   return [
     ...(excess > 0
@@ -301,7 +373,32 @@ export async function layoutProblems(address, page) {
         ]
       : []),
     ...(covered.length > 0
-      ? [error("covered-text", address, `${covered.length} word(s) cannot be read at ${width} px: ${listed}`)]
+      ? [
+          error(
+            "covered-text",
+            address,
+            `${covered.length} word(s) cannot be read at ${width} px: ${listed(covered)}`,
+          ),
+        ]
+      : []),
+    ...(lost.length > 0
+      ? [
+          error(
+            "weak-contrast",
+            address,
+            `${lost.length} word(s) hardly differ from the picture behind them at ${width} px: ${listed(lost)}`,
+          ),
+        ]
+      : []),
+    ...(busy.length > 0
+      ? [
+          {
+            rule: "busy-background",
+            level: "warning",
+            page: address,
+            detail: `${busy.length} word(s) cross a part of the picture where they are lost at ${width} px: ${listed(busy)}`,
+          },
+        ]
       : []),
     ...((await page.evaluate(scrollsInside))
       ? [

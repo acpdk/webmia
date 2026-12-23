@@ -42,8 +42,9 @@ Seen in award winners and in templates for services on 2026-12-22, by a browser 
 - **Scenes are joined on purpose:** notches cut in the edge, a picture that enters the next one, a band
   of clouds. Not a change of colour in a straight line.
 - **One accent colour,** kept for what can be pressed.
-- **The header lies over the picture,** with the action always in sight. **The footer is a scene:** a
-  photograph, a large phone or a closing sentence, and then the links.
+- **The header lies over the first picture,** with the action always in sight. Once it passes over other
+  things, it has a background of its own. **The home page closes with a scene:** a photograph, a large
+  phone or a closing sentence. The other pages end with their own next step and a short footer.
 - **Something useful answers the visitor:** a calculator, a comparison by day and by night, an order
   that writes itself.
 

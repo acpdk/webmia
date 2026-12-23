@@ -56,6 +56,7 @@ const strategy = z.strictObject({
 const page = z.strictObject({
   path: pagePath,
   title: text(70),
+  menu: text(30).optional(),
   description: text(170),
   purpose: text(500),
   index: z.boolean().default(true),

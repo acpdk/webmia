@@ -76,7 +76,7 @@ test("a new site passes as a preview with its texts pending, but not for product
   assert.equal(preview.report.passed, true, JSON.stringify(preview.report.problems));
   assert.deepEqual(rules(preview.report).sort(), WARNED);
   assert.equal(preview.report.screenshots.length, 10);
-  assert.ok((await stat(preview.report.screenshots[0])).size > 0);
+  assert.ok((await stat(join(site, preview.report.screenshots[0]))).size > 0);
 
   await buildSite(site);
   assert.equal((await verifySite(site)).report.passed, false);
@@ -95,6 +95,29 @@ test("a finished site can be published", async () => {
   );
   const verified = await requireVerified(site, "production");
   assert.equal(verified.hash, build.hash);
+});
+
+test("one page can be checked while it is designed, but that does not allow publishing", async () => {
+  const { report } = await verifySite(site, { browser: true, page: "/details/" });
+  assert.deepEqual([report.passed, report.screenshots.length], [true, 2]);
+  await assert.rejects(requireVerified(site, "production"));
+  await assert.rejects(verifySite(site, { browser: true, page: "/other/" }), /not a page/);
+});
+
+test("the menu has only the pages with a label, and the script decides the direction and spacing", async () => {
+  const siteFile = join(site, "site.yaml");
+  const real = await readFile(siteFile, "utf8");
+  const latin = await readFile(join(site, "dist/index.html"), "utf8");
+  assert.match(latin, /<html[^>]* data-tight/);
+  assert.match(latin, /<header.*<a href="\/details\/"[^>]*>\s*More\s*<\/a>.*<\/header>/s);
+  assert.doesNotMatch(latin, /<header.*href="\/privacy\/".*<\/header>/s);
+  await writeFile(siteFile, real.replace("language: en", "language: ur-PK"));
+  await buildSite(site, { preview: true });
+  assert.match(
+    await readFile(join(site, "dist/index.html"), "utf8"),
+    /<html lang="ur-PK" dir="rtl"(?! data-tight)/,
+  );
+  await writeFile(siteFile, real);
 });
 
 test("a verified site is packed for every platform, without the settings of another", async () => {

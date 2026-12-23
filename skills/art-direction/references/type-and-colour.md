@@ -10,13 +10,14 @@ What has no source here is common practice.
 - One family with real range (width, weight, optical size) or two that clearly differ. Check that it
   has every letter of the site's language.
 - **Files:** Fontsource packages hold open fonts as WOFF2: `npm pack @fontsource-variable/<name>`, take
-  the needed subset and `LICENSE` from the archive and leave the package out of the project. Two files
+  the needed subset and `LICENSE` from the archive and leave the package out of the project. The name of each file says
+  which axes it holds: take only those used, as each one adds weight. Two files
   at most. Set `size-adjust` on the fallback if the lines move when the font arrives.
 - **Six sizes**, in `tokens.css`. The step between them is about 1.2 on a phone and 1.33 to 1.5 on a
   desktop. If the page only shows two sizes, the middle ones are missing: a lead paragraph, a figure,
   a caption.
-- **The larger, the tighter:** line height near 1 and spacing of -0.02 to -0.04 em for display, 1.5 and
-  0 for text. Weight changes too: heavy at small sizes, often lighter at large ones. Arabic, Hebrew and
+- **The larger, the tighter:** line height near 1 and spacing between 0 and -0.03 em for display, 1.5 and
+  0 for text. Wide or black faces, and large figures, start at 0: their letters touch first. Weight changes too: heavy at small sizes, often lighter at large ones. Arabic, Hebrew and
   the scripts of India keep spacing at 0 and need more line height.
 - Details that show care: `font-variant-numeric: tabular-nums` in tables, real quotation marks and
   dashes of the language, `text-wrap: balance` in headings, no heading that ends in one lone word.

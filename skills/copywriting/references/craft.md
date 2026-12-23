@@ -13,7 +13,7 @@ Common practice. There are no sample texts on purpose: they would end up in ever
 | What it is not | The habits of the trade that this business dropped | It says innovative |
 
 Every promise and figure comes from `facts`. A heading that needs its subtitle to be understood is
-half a heading, unless the picture completes it.
+half a heading. Read each one without its picture: it still says something true.
 
 ## Pieces
 
@@ -22,6 +22,7 @@ half a heading, unless the picture completes it.
 - **Story**: one moment, with its date and its problem, not a biography. The moment is a fact too.
 - **Steps**: verb, time, and who does what. The last step is what the customer has at the end.
 - **Price**: the figure first, then what it includes, then the exceptions. Never "consult us" alone.
+- **Figure and unit** stay together: join them with a no-break space.
 - **Question**: as the customer would say it, with "my" and doubts. The answer begins with yes, no or the
   figure.
 - **Proof**: what was done, for whom and what changed.
