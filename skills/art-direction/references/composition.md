@@ -27,10 +27,10 @@ to scene: side of the weight, scale of the main thing, background, density.
 Uneven halves, with the picture leaving by the edge:
 
 ```css
-.workshop { row-gap: var(--space-4); align-items: end; }
+.halves { row-gap: var(--space-4); align-items: end; }
 @media (width >= 60rem) {
-  .workshop > figure { grid-column: full-start / column 8; }
-  .workshop > .words { grid-column: column 9 / page-end; }
+  .halves > figure { grid-column: full-start / column 8; }
+  .halves > .words { grid-column: column 9 / page-end; }
 }
 ```
 
@@ -54,6 +54,12 @@ stretch the row:
 .opening > img { grid-area: 1 / full; width: 100%; height: 0; min-height: 100%; object-fit: cover; }
 .opening > .words { grid-area: 1 / column 1 / auto / column 8; padding-block: var(--space-5); }
 ```
+
+On a phone, more than two lines over the picture end on its subject: give the picture 60 % of the height
+and let its lowest colour go on below, under the words.
+
+A picture with `mask` or `transform` is a layer of its own, and covers what follows it in the grid: give the
+words `position: relative`. A child with `position: absolute` is placed from the padding, not from its row.
 
 Steps beside a fixed picture:
 

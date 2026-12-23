@@ -30,7 +30,7 @@ test("broken YAML and unknown fields are bad input", async () => {
 
 const cases = {
   "a path without a final slash": (data) => {
-    data.pages[1].path = "/classes";
+    data.pages[1].path = "/details";
   },
   "a path that climbs": (data) => {
     data.pages[1].path = "/../x/";

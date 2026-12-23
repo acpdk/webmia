@@ -11,7 +11,7 @@ const CODES = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].flatMap((first, _index, letters)
 test("every country says its law, its authority and where that was read", () => {
   const known = CODES.map((code) => [code, countryRules(code)]).filter(([, rules]) => rules);
   assert.equal(known.length, 68);
-  for (const [code, { law, names, notes, sources, site }] of known) {
+  for (const [code, { law, names, notes, sources, sites }] of known) {
     assert.ok(law, code);
     // The United States have one authority in each state.
     assert.ok(names.length > 0 || code === "US", code);
@@ -20,7 +20,10 @@ test("every country says its law, its authority and where that was read", () => 
       code,
     );
     assert.ok(Array.isArray(notes), code);
-    assert.ok(site === undefined || URL.canParse(`https://${site}`), code);
+    assert.ok(
+      sites.every((site) => URL.parse(`https://${site}`)?.hostname === site),
+      code,
+    );
   }
 });
 

@@ -1,4 +1,5 @@
-import { CONTENT_SECURITY_POLICY, headersFile, IMMUTABLE, SECURITY_HEADERS } from "../headers.js";
+import { WebmiaError } from "../envelope.js";
+import { CONTENT_SECURITY_POLICY, headersFile, IMMUTABLE, REVALIDATE, SECURITY_HEADERS } from "../headers.js";
 
 const headers = Object.entries(SECURITY_HEADERS);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -61,6 +62,7 @@ ${headers.map(([name, value]) => `        <add name="${name}" value="${escapeXml
       </customHeaders>
     </httpProtocol>
     <staticContent>
+      <clientCache cacheControlMode="DisableCache" />
 ${Object.entries(IIS_TYPES)
   .map(
     ([extension, type]) =>
@@ -104,6 +106,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/${host}/privkey.pem;
 
 ${nginxHeaders("    ")}
+    add_header Cache-Control "${REVALIDATE}";
 
     location / { try_files $uri $uri/ =404; }
 
@@ -118,7 +121,11 @@ ${nginxHeaders("        ")}
 function withPolicy(html) {
   const policy = CONTENT_SECURITY_POLICY.replace(/; frame-ancestors [^;]+/, "");
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
-  return html.replace(/<meta charset="utf-8"\s*\/?>/i, (charset) => charset + meta);
+  const changed = html.replace(/<meta charset=(["']?)utf-8\1\s*\/?>/i, (charset) => charset + meta);
+  if (changed === html) {
+    throw new WebmiaError('A page without <meta charset="utf-8"> cannot carry its security policy');
+  }
+  return changed;
 }
 
 function githubPages(host) {

@@ -1,30 +1,30 @@
 version: 1
 site:
-  name: example-studio
-  title: Example Studio
-  description: A pottery studio that exists only in tests.
+  name: test-site
+  title: Test Site
+  description: It exists only in tests.
   url: https://www.example.com
   language: en
   owner:
-    name: Example Studio
+    name: Test Site
     email: hello@example.com
 facts:
-  - A class lasts 3 hours and costs 40 USD.
+  - It lasts 3 hours and costs 40 USD.
 strategy:
-  audience: People who have never thrown a pot.
-  goal: Book a class.
+  audience: Whoever reads the tests.
+  goal: One action.
   primary_action:
-    label: Book a class
+    label: Write to us
     href: mailto:hello@example.com
 pages:
   - path: /
-    title: Pottery classes for beginners
-    description: Learn to throw a pot in one afternoon.
-    purpose: Explain the class and lead to a booking.
-  - path: /classes/
-    title: Classes
-    description: What a class includes and what to bring.
-    purpose: Answer questions before booking.
+    title: Home page of the tests
+    description: What the home page says.
+    purpose: Lead to the action.
+  - path: /details/
+    title: Details
+    description: What the second page says.
+    purpose: Answer questions.
   - path: /legal-notice/
     title: Legal notice
     description: Who runs this site.
@@ -36,7 +36,7 @@ pages:
     purpose: Inform about personal data.
     index: false
 design:
-  idea: The ring the wheel leaves in the clay.
+  idea: A line for the tests.
   avoid: [Identical cards in a row]
 legal:
   operator_country: MX

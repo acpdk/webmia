@@ -6,29 +6,28 @@
 version: 1
 content: real                     # or example: an invented business; every page then says so
 site:
-  name: example-studio            # lowercase and hyphens; also the Cloudflare Worker's name
-  title: Example Studio           # the brand, shown in the header
-  description: A pottery studio in Nairobi.
+  name: <short-name>              # lowercase and hyphens; also the Cloudflare Worker's name
+  title: <Brand>                  # the brand, shown in the header
+  description: <What it is, and where.>
   url: https://www.example.com    # only https:// and the domain
-  language: en-KE                 # BCP 47 tag of the texts
+  language: <en>                  # BCP 47 tag of the texts
   owner:
-    name: Example Studio Ltd      # who answers for the site
+    name: <Person or company>     # who answers for the site
     email: hello@example.com      # public: it appears in the footer
-    phone: "+254 700 000 000"     # optional
+    phone: "<+00 000 000 000>"    # optional
 facts:                            # what the user confirmed; every number on the site must be here
-  - "A class costs 2,500 KES and lasts 3 hours."   # as the pages write it: 2,500 is not 2500
-  - The clay comes from the studio's own pit.
+  - "<One fact, with its figure>"   # as the pages write it: 2,500 is not 2500
 strategy:
-  audience: Visitors and locals who have never thrown a pot.
-  goal: Book a class.
+  audience: <Who comes, in what situation and with which doubt.>
+  goal: <One measurable goal.>
   primary_action:
-    label: Book a class
+    label: <Verb and what happens>
     href: mailto:hello@example.com   # a page, mailto:, tel: or https://
 pages:                            # the home page and both legal pages are required
   - path: /                       # lowercase words and hyphens, ending in /
-    title: Pottery classes in Nairobi   # up to 70 characters, unique
-    description: Learn to throw a pot in one afternoon.   # up to 170, unique
-    purpose: Explain the class and lead to a booking.     # for you, never shown
+    title: <What it is and where>   # up to 70 characters, unique
+    description: <What the visitor finds.>   # up to 170, unique
+    purpose: <The question it answers, and its scenes.>     # for you, never shown
   - path: /privacy/
     title: Privacy
     description: What happens to personal data on this site.
@@ -40,13 +39,13 @@ pages:                            # the home page and both legal pages are requi
     purpose: Identify the operator.
     index: false
 design:
-  idea: The ring the wheel leaves in the clay.   # one sentence every visual choice follows
+  idea: <Something true of this business and no other.>   # one sentence every visual choice follows
   imagery: photos                 # photos, renders, illustration, or type for only letters
   avoid:
     - Identical cards in a row
 legal:
-  operator_country: KE            # where the business is, ISO 3166-1 alpha-2
-  audience: [KE, TZ]              # countries it addresses, or the word worldwide
+  operator_country: <XX>          # where the business is, ISO 3166-1 alpha-2
+  audience: [<XX>, <YY>]          # countries it addresses, or the word worldwide
   privacy_page: /privacy/
   notice_page: /legal-notice/
   reviewed_by_professional: false
@@ -59,7 +58,7 @@ With `custom_domain: false`, `site.url` must be `https://<name>.<subdomain>.work
 `site.name` and `<subdomain>` is the account's, which the user finds in Cloudflare's dashboard under
 Workers & Pages.
 
-To upload it by hand anywhere else, with `webmia pack`:
+To upload it by hand anywhere else with `webmia pack`, or when nobody has decided where it will live:
 
 ```yaml
 deploy:

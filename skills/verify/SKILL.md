@@ -43,7 +43,7 @@ There is no option to skip a check. If a check is wrong, report it as a bug in W
 2. **Check.** `webmia verify` for a fast answer, `webmia verify --browser` for the full one.
 3. **Fix causes, not symptoms.** Group `data.problems` by `rule`: the same one on every page is a
    fault in the layout. Then build and check again.
-4. **Look.** Open every screenshot in `.webmia/screenshots/`. Look for text over images, cut words,
+4. **Look.** Open every screenshot in `.webmia/screenshots/screens/`, one per screen of each page. Look for text over images, cut words,
    lonely elements, empty areas and anything `design.avoid` lists. The command also narrows the page to
    320, 960 and 1920 px, without a capture. If the look review in `design.md` is older than this build,
    repeat it.

@@ -27,6 +27,7 @@ const remoteFolder = z
 const httpsUrl = z.url({ protocol: /^https$/ });
 const origin = httpsUrl
   .refine((url) => new URL(url).origin === url.replace(/\/$/, ""), "use only https:// and the domain")
+  .refine((url) => /^[a-z0-9.-]+$/.test(new URL(url).hostname), "use letters, digits, dots and hyphens")
   .transform((url) => url.replace(/\/$/, ""));
 
 const site = z.strictObject({

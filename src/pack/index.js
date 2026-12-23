@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { badInput } from "../envelope.js";
 import { headersFile } from "../headers.js";
@@ -26,18 +26,31 @@ async function contentsFor({ folder = "", config, page }, { site, build, dist })
     }),
   );
   const { host } = new URL(site.site.url);
+  if (host.includes(":")) {
+    throw badInput("site.url has a port, and a package is for a public site");
+  }
   const added = Object.entries(config(host)).map(([path, text]) => ({ path, content: Buffer.from(text) }));
   return [...files, ...added];
 }
 
+/** Leaves what the tool of a platform keeps between uploads, such as .git or .vercel. */
+async function emptyFolder(folder) {
+  await mkdir(folder, { recursive: true });
+  for (const name of await readdir(folder)) {
+    if (!name.startsWith(".") || name === ".well-known") {
+      await rm(join(folder, name), { recursive: true });
+    }
+  }
+}
+
 async function writePackage(directory, name, files) {
   const folder = join(directory, RELEASE, name);
-  await rm(folder, { recursive: true, force: true });
+  await emptyFolder(folder);
   for (const { path, content } of files) {
     await mkdir(dirname(join(folder, path)), { recursive: true });
     await writeFile(join(folder, path), content);
   }
-  await writeFile(`${folder}.zip`, zip(files));
+  await writeFile(`${folder}.zip`, zip(files, new Date()));
 }
 
 /** Leaves the verified site ready to be uploaded by hand, as a folder and a .zip for each platform. */

@@ -6,7 +6,7 @@ import { exampleSite } from "./support/site.js";
 
 const LEGAL = '<a href="/privacy/">Privacy</a> <a href="/legal-notice/">Legal notice</a>';
 
-const OPERATOR = "Example Studio, hello@example.com. Secretaría Anticorrupción y Buen Gobierno.";
+const OPERATOR = "Test Site, hello@example.com. Secretaría Anticorrupción y Buen Gobierno.";
 
 const WORDS = "word ".repeat(80);
 
@@ -41,7 +41,7 @@ async function check({
   );
   const missing = { path: "/404.html", title: "Not found", description: "Nothing here", index: false };
   built["404.html"] = html(missing, { url });
-  built["sitemap.xml"] = `<loc>${url}/</loc><loc>${url}/classes/</loc>`;
+  built["sitemap.xml"] = `<loc>${url}/</loc><loc>${url}/details/</loc>`;
   change(built, site);
   const contents = new Map(Object.entries(built).map(([path, text]) => [path, Buffer.from(text)]));
   const files = [...contents].map(([path, content]) => ({ path, size: content.length }));
@@ -120,7 +120,7 @@ test("accepts labelled fields and named controls", async () => {
 });
 
 test("finds a link to an anchor that does not exist", async () => {
-  assert.deepEqual(rulesOf(await check({ body: '<a href="/classes/#none">x</a>' })), ["link"]);
+  assert.deepEqual(rulesOf(await check({ body: '<a href="/details/#none">x</a>' })), ["link"]);
   assert.deepEqual(await check({ body: '<p id="here">x</p><a href="#here">x</a>' }), []);
 });
 
@@ -166,7 +166,7 @@ test("numbers inside a name are not facts", async () => {
 });
 
 test("accepts confirmed numbers, the owner's phone and the number of a step", async () => {
-  const facts = ["A class costs 1,250.50 and starts at 17:30.", "منذ ١٩٨٧"];
+  const facts = ["It costs 1,250.50 and starts at 17:30.", "منذ ١٩٨٧"];
   const body = `<h2>2. Bring boots</h2><p>From 17:30, for 1,250.50.</p><p>١٩٨٧</p>
     <script type="application/ld+json">{"x":999}</script>`;
   assert.deepEqual(await check({ body, facts }), []);
@@ -254,7 +254,7 @@ test("finds code that could follow a visitor", async () => {
 
 const changes = {
   "site-map": (built) => {
-    built["extra/index.html"] = built["classes/index.html"];
+    built["extra/index.html"] = built["details/index.html"];
   },
   robots: (built) => {
     built["index.html"] = built["index.html"].replace('content="index"', 'content="noindex"');
@@ -275,10 +275,10 @@ const changes = {
     built["index.html"] = built["index.html"].replace('<a href="/privacy/">Privacy</a>', "");
   },
   "site-title": (built) => {
-    built["index.html"] = built["index.html"].replace("</title>", " | Example Studio</title>");
+    built["index.html"] = built["index.html"].replace("</title>", " | Test Site</title>");
   },
   "unique-title": (built) => {
-    built["index.html"] = built["index.html"].replace(/<title>.*<\/title>/, "<title>Classes</title>");
+    built["index.html"] = built["index.html"].replace(/<title>.*<\/title>/, "<title>Details</title>");
   },
   "html-lang": (built) => {
     built["index.html"] = built["index.html"].replace(' lang="en"', "");
@@ -315,7 +315,7 @@ test("an example site says that it is one on every page", async () => {
 
 test("warns about a page with hardly any text and a site without a picture to share", async () => {
   const change = (built) => {
-    built["classes/index.html"] = built["classes/index.html"].replace(WORDS, "");
+    built["details/index.html"] = built["details/index.html"].replace(WORDS, "");
     built["index.html"] = built["index.html"].replace('property="og:image"', 'property="x"');
   };
   const problems = await check({ change });
@@ -336,7 +336,7 @@ test("the legal pages name the operator and, for each country, where to complain
   const edit = (path, from, to) => (built) => {
     built[path] = built[path].replace(from, to);
   };
-  const anonymous = edit("legal-notice/index.html", "Example Studio, hello@example.com.", "");
+  const anonymous = edit("legal-notice/index.html", "Test Site, hello@example.com.", "");
   assert.deepEqual(rulesOf(await check({ change: anonymous })), ["legal-operator"]);
   const silent = edit("privacy/index.html", "Secretaría Anticorrupción y Buen Gobierno", "un médico");
   const legal = { operator_country: "MX", audience: ["GB"] };
@@ -359,4 +359,35 @@ test("one authority is enough for the European Economic Area, by its name or by 
   assert.deepEqual(await check({ legal: from("ES"), change: naming(spanish) }), []);
   assert.deepEqual(rulesOf(await check({ legal: from("ES"), change: naming(french) })), ["legal-authority"]);
   assert.deepEqual(await check({ legal: from("MX"), change: naming(french) }), []);
+});
+
+test("a name that several countries share needs its country, and typography does not matter", async () => {
+  const naming = (words) => (built) => {
+    built["privacy/index.html"] = built["privacy/index.html"].replace("</main>", `<p>${words}</p></main>`);
+  };
+  const found = async (audience, words) =>
+    rulesOf(await check({ legal: { operator_country: "MX", audience }, change: naming(words) })).length === 0;
+  const refused = [
+    [["JP", "KR"], "個人情報保護委員会"],
+    [["GB"], "Office of the Australian Information Commissioner"],
+    [["NZ"], "Office of the Privacy Commissioner of Canada"],
+    [["IE"], "Nigeria Data Protection Commission"],
+    [["VN"], "Ministry of Public Security of China"],
+    [["TR"], "6698 sayılı KVKK"],
+    [["FR"], "European Data Protection Board"],
+  ];
+  for (const [audience, words] of refused) {
+    assert.equal(await found(audience, words), false, words);
+  }
+  const accepted = [
+    [["JP", "KR"], "Personal Information Protection Commission of Japan and that of South Korea"],
+    [["GB"], "Information Commission (United Kingdom)"],
+    [["FR"], "Commission nationale de l’informatique et des libertés"],
+    [["FR"], '<a href="https://www.edpb.europa.eu/about-edpb/our-members_en">List of authorities</a>'],
+    [["DE"], "Berliner Be\u00adauftragte für Datenschutz"],
+    [["LU"], '<a href="https://cnpd.public.lu/fr.html">CNPD</a>'],
+  ];
+  for (const [audience, words] of accepted) {
+    assert.equal(await found(audience, words), true, words);
+  }
 });

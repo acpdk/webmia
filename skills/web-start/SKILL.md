@@ -3,8 +3,8 @@ name: web-start
 description: >
   Turns one sentence into a complete website: understands what the user means, completes what they did
   not say, writes site.yaml, creates the project and leads it to a finished site, real or an example.
-  Use when the user says "make me a website", "a landing page for a surf school", "a template for
-  restaurants", "a site for my business" or arrives with only an idea, or when a WebmIA site exists and the next step is unclear. Not for
+  Use when the user says "make me a website", "a landing page for my business", "a template for
+  this trade" or arrives with only an idea, or when a WebmIA site exists and the next step is unclear. Not for
   changing an existing page (use astro-build) or uploading a finished site (use deploy).
 ---
 

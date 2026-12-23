@@ -12,7 +12,7 @@ Not legal advice. Leave out what a business does not do; never leave out a doubt
 | Cookies | None, nothing kept in the browser, nothing from others; what happens with "do not track" | Europe, California |
 | Who receives it | Web host and email provider by name, their countries and what protects the data there; nothing sold or shared for advertising | GDPR, Switzerland, Quebec, Mexico, United States |
 | Rights | Know, copy, correct, delete, object, restrict, move, withdraw consent, no worse treatment for asking; how, free, and the shortest deadline that applies | The union of the laws read |
-| Where to complain | The authority of each country in `webmia legal`, by name and with its link | Checked by `verify` |
+| Where to complain | The authority of each country in `webmia legal`, by name and with its link; in the European Economic Area, that of the operator | `verify` looks for the name or the link |
 | Children, machines, changes | Whether it is meant for children; no automatic decisions; how changes are told | GDPR, United States, China |
 
 For `audience: worldwide`, write every section, use the shortest deadline as the promise only if the

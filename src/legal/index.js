@@ -1,5 +1,6 @@
-import { countryRules, isInEea } from "./countries.js";
+import { countryRules, isInEea, otherAuthorities } from "./countries.js";
 
+// It takes no complaints, but it lists the authorities that do.
 const EDPB = "edpb.europa.eu";
 
 const countriesOf = ({ operator_country: operator, audience }) => [
@@ -39,31 +40,38 @@ export function legalWarnings(site) {
   ];
 }
 
+/** The same letters whatever the typography: curly apostrophes, soft hyphens and fixed spaces. */
+const plain = (text) =>
+  text.normalize("NFC").replaceAll("’", "'").replaceAll("\u00ad", "").replace(/\s+/g, " ");
+
 /** Initials count only as a whole word, or "ICO" would be found in "médico". */
 function mentions(text, name) {
   return /^[A-Z]+$/.test(name)
     ? new RegExp(`(?<![\\p{L}\\p{N}])${name}(?![\\p{L}\\p{N}])`, "u").test(text)
-    : text.toLowerCase().includes(name.toLowerCase());
+    : text.toLowerCase().includes(plain(name).toLowerCase());
 }
 
-/** The authorities that the privacy page must name. One is enough for the whole European Economic Area. */
+const countryNames = (country, language) =>
+  [language, "en"].map((locale) => new Intl.DisplayNames([locale], { type: "region" }).of(country));
+
+/** Several countries share a name for their authority: then the page must also name the country. */
+function namesAuthority(text, { country, names }, language) {
+  const found = names.filter((name) => mentions(text, name));
+  const isShared = (name) => otherAuthorities(country).some((other) => mentions(other, name));
+  return (
+    found.some((name) => !isShared(name)) ||
+    (found.length > 0 && countryNames(country, language).some((name) => mentions(text, name)))
+  );
+}
+
+/** Where to complain: one authority for the whole European Economic Area, and one for each other country. */
 function authoritiesToName(site) {
   const { countries } = legalPlan(site);
   const { operator_country: operator } = site.legal;
   const european = countries.filter(({ country }) => isInEea(country));
+  const choices = isInEea(operator) ? european.filter(({ country }) => country === operator) : european;
   const others = countries.filter(({ country, names }) => !isInEea(country) && names.length > 0);
-  const area = isInEea(operator)
-    ? european.filter(({ country }) => country === operator)
-    : european.length > 0
-      ? [
-          {
-            country: "EEA",
-            names: ["European Data Protection Board", ...european.flatMap(({ names }) => names)],
-            sites: [EDPB, ...european.map((entry) => entry.site)],
-          },
-        ]
-      : [];
-  return [...area, ...others].map((entry) => ({ sites: [entry.site].filter(Boolean), ...entry }));
+  return [...(choices.length > 0 ? [choices] : []), ...others.map((country) => [country])];
 }
 
 /** Both legal pages say what a machine can recognise: who answers for the site and where to complain. */
@@ -80,21 +88,26 @@ export function legalPageProblems({ site, pages, preview }) {
   if (!pages.has(privacy)) {
     return anonymous;
   }
-  const text = mainOf(privacy);
+  const text = plain(mainOf(privacy));
   const links = pages
     .get(privacy)
     .byName("a")
     .map(({ attrs }) => URL.parse(attrs.href ?? "")?.hostname ?? "");
-  const isNamed = ({ names, sites }) =>
-    names.some((name) => mentions(text, name)) ||
-    sites.some((host) => links.some((link) => link === host || link.endsWith(`.${host}`)));
+  const isLinked = ({ country, sites }) =>
+    [...sites, ...(isInEea(country) && !isInEea(site.legal.operator_country) ? [EDPB] : [])].some((host) =>
+      links.some((link) => link === host || link.endsWith(`.${host}`)),
+    );
   return [
     ...anonymous,
     ...authoritiesToName(site)
-      .filter((authority) => !isNamed(authority))
-      .map(({ country, names }) =>
-        problem("legal-authority", privacy, `does not name where to complain in ${country}: ${names[0]}`),
-      ),
+      .filter(
+        (choices) =>
+          !choices.some((choice) => isLinked(choice) || namesAuthority(text, choice, site.site.language)),
+      )
+      .map((choices) => {
+        const wanted = choices.map(({ country, names }) => `${names[0]} (${country})`).join(" or ");
+        return problem("legal-authority", privacy, `does not say where to complain: name ${wanted}`);
+      }),
   ];
 }
 

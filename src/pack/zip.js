@@ -2,8 +2,6 @@ import { crc32, deflateRawSync } from "node:zlib";
 
 const UTF8_NAMES = 0x0800;
 const DEFLATE = 8;
-// The first date the format can hold, so that the same site always gives the same file.
-const DATE = 0x21;
 const MAX_BYTES = 0xffffffff;
 const MAX_FILES = 0xffff;
 
@@ -17,8 +15,16 @@ function record(signature, fields) {
   return Buffer.concat(parts);
 }
 
+/** The date as the format keeps it: two numbers, with seconds in pairs. */
+function dosDate(date) {
+  const time = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
+  const day = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+  return { time, day };
+}
+
 /** Makes a .zip from `files`, a list of `{ path, content }` with paths separated by "/". */
-export function zip(files) {
+export function zip(files, date) {
+  const { time, day } = dosDate(date);
   const bodies = [];
   const index = [];
   let offset = 0;
@@ -29,8 +35,8 @@ export function zip(files) {
       [2, 20],
       [2, UTF8_NAMES],
       [2, DEFLATE],
-      [2, 0],
-      [2, DATE],
+      [2, time],
+      [2, day],
       [4, crc32(content)],
       [4, data.length],
       [4, content.length],

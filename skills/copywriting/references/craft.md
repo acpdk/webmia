@@ -1,16 +1,16 @@
 # The craft
 
-Common practice, with examples. The examples are for structure: do not copy their words.
+Common practice. There are no sample texts on purpose: they would end up in every site.
 
 ## Headings
 
-| Route | Weak | Better |
+| Route | Says | Is weak when |
 |---|---|---|
-| The result | Quality plumbing solutions | The leak stops today, or you do not pay the visit |
-| The doubt | About our surf classes | You will fall. We have a soft bottom for that |
-| The object | Our bread | Thirty hours to rise, forty minutes in the oven |
-| The place | Welcome to our hotel | Six cabins and no light for 14 kilometres |
-| What it is not | Innovative accounting | Accounts without a jacket, a waiting room or jargon |
+| The result | What the visitor has at the end, with its deadline or condition | It praises the quality of the service |
+| The doubt | The fear they do not say aloud, and its answer | It begins with "About our" |
+| The object | One measurable detail of how it is made | It names the category alone |
+| The place | What there is, and what there is not, on arrival | It says welcome |
+| What it is not | The habits of the trade that this business dropped | It says innovative |
 
 Every promise and figure comes from `facts`. A heading that needs its subtitle to be understood is
 half a heading, unless the picture completes it.
@@ -19,15 +19,13 @@ half a heading, unless the picture completes it.
 
 - **Service**: situation of the customer, what you do, what they end up with, price or how it is worked
   out. Also what it does not include: that is what gives trust.
-- **Story**: one moment, not a biography. "In 2009 the oven broke on a Saturday" and not "founded with
-  passion". The moment is a fact too.
+- **Story**: one moment, with its date and its problem, not a biography. The moment is a fact too.
 - **Steps**: verb, time, and who does what. The last step is what the customer has at the end.
 - **Price**: the figure first, then what it includes, then the exceptions. Never "consult us" alone.
 - **Question**: as the customer would say it, with "my" and doubts. The answer begins with yes, no or the
   figure.
 - **Proof**: what was done, for whom and what changed.
-- **Close**: what happens after pressing. "We answer before noon the next day" is worth more than "do not
-  hesitate to contact us".
+- **Close**: what happens after pressing, and when.
 - **`alt`**: what the picture adds in this place. Not "image of".
 - **404**: what happened and where to go, in the site's voice.
 

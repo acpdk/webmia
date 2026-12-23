@@ -51,7 +51,8 @@ publishing on purpose. For `content: example`, invent the data and use reserved 
 5. **Set the pages** in the design of the site: a readable column, headings, and an index if the page is
    longer than three screens.
 6. **Check.** `webmia build` and `webmia verify --browser`: both pages must give the operator's name and
-   email, and the privacy page the authority of each country.
+   email, and the privacy page the authority of each country, by name or by link. In the European Economic
+   Area one is enough: the operator's, or that of any country addressed if the operator is outside.
 7. **Tell the user** which countries were checked, what they still have to do outside the site
    (register, pay a fee, name a representative) and that a local professional must review it.
 

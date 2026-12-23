@@ -9,6 +9,8 @@ import { packSite } from "../src/pack/index.js";
 import { PLATFORMS } from "../src/pack/platforms.js";
 import { zip } from "../src/pack/zip.js";
 
+const NOW = new Date(2026, 11, 23, 9, 30, 10);
+
 const HOST = "www.example.com";
 
 test("every platform but GitHub Pages is told to send every security header and to cache assets", () => {
@@ -19,6 +21,12 @@ test("every platform but GitHub Pages is told to send every security header and 
     }
     assert.match(text, /max-age=31536000, immutable|365\.00:00:00/, name);
   }
+});
+
+test("a server that would guess how long a page is good is told to ask again", () => {
+  assert.match(PLATFORMS.apache.config(HOST)[".htaccess"], /set Cache-Control "no-cache"/);
+  assert.match(PLATFORMS.nginx.config(HOST)["nginx.conf"], /Cache-Control "no-cache"/);
+  assert.match(PLATFORMS.iis.config(HOST)["web.config"], /DisableCache/);
 });
 
 test("the settings in JSON can be read", () => {
@@ -37,6 +45,7 @@ test("on GitHub Pages each page carries the policy, and the domain is only named
     /<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="[^"]+"><script/,
   );
   assert.ok(html.includes("script-src 'self'") && !html.includes("frame-ancestors"));
+  assert.throws(() => page("<head><title>x</title></head>"), /security policy/);
   assert.deepEqual(config(HOST), { ".nojekyll": "", CNAME: "www.example.com\n" });
   assert.deepEqual(config("someone.github.io"), { ".nojekyll": "" });
 });
@@ -49,16 +58,17 @@ test("a .zip opens elsewhere with the same files", async () => {
     { path: ".nojekyll", content: Buffer.alloc(0) },
   ];
   const file = join(folder, "a.zip");
-  await writeFile(file, zip(files));
+  await writeFile(file, zip(files, NOW));
   const code = `import json, sys, zipfile
 z = zipfile.ZipFile(sys.argv[1])
 assert z.testzip() is None
+assert all(i.date_time == (2026, 12, 23, 9, 30, 10) for i in z.infolist())
 print(json.dumps({n: z.read(n).hex() for n in z.namelist()}))`;
   const { stdout, stderr } = spawnSync("python3", ["-I", "-c", code, file], { encoding: "utf8" });
   assert.equal(stderr, "");
   const expected = Object.fromEntries(files.map(({ path, content }) => [path, content.toString("hex")]));
   assert.deepEqual(JSON.parse(stdout), expected);
-  assert.deepEqual(await readFile(file), zip(files));
+  assert.deepEqual(await readFile(file), zip(files, NOW));
   await rm(folder, { recursive: true });
 });
 

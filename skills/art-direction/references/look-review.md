@@ -6,9 +6,9 @@ The question is not "is it different?" but "would a good studio publish it this 
 address of the preview to use it, the references, the user's request in their words and this page: not your reasons. Without them, finish
 something else first and score each line by pointing at a place in a capture.
 
-**With what:** captures of each screen of the page at 1440 × 900 and 390 × 844, at real size,
-and the first screen at 820, 1024 and 1920. A long
-page shrunk to one picture hides everything this review looks for.
+**With what:** captures of each screen of the page on a phone and a desktop, at real size, and the first
+screen at 320, 960 and 1920 px. `webmia verify --browser` leaves them in `.webmia/screenshots/screens/`. A
+long page shrunk to one picture hides everything this review looks for.
 
 Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 
@@ -25,6 +25,9 @@ Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 | **Response** | Links change colour and little more | One interaction that belongs to the subject, tried with mouse, keyboard and touch, and states in every control |
 | **Content** | Three thin blocks | It answers the visitor's questions with confirmed facts |
 
+- No command finds these, so look for them on purpose: a heading over a busy part of a picture, a
+  paragraph over someone's legs or face, a label against its neighbour, a heading out of the margin, an
+  email or a price broken in two lines.
 - Less than 16, or any 0: not finished. Fix the lowest line first and score again with new captures.
 - When the user asked for only letters, "Pictures" is scored on the letters themselves, and "Depth" on
   the hierarchy of the page.

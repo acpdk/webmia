@@ -49,6 +49,7 @@ Out of scope: a compromised computer, and the code of the site itself, which run
 The laws that apply depend on where the operator is and whom the site addresses, so `site.yaml` asks
 both and assumes neither. The command enforces what a machine can check in any country: no cookies, no
 storage, nothing from other companies, and both legal pages linked everywhere, with the operator's name
-and email and the authority of each country. `webmia legal` lists the law, the deadline and the duties of
+and email and where to complain: the authority of each country, or a single one for the whole European
+Economic Area. `webmia legal` lists the law, the deadline and the duties of
 68 countries with their sources (`src/legal/countries.js`), and says which ones nobody has looked up. It
 warns until a professional has reviewed the texts.

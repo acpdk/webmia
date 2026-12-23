@@ -4,6 +4,8 @@ The same standard as [ForjIA](https://github.com/acpdk/forjia/blob/main/docs/AUT
 [Agent Skills specification](https://agentskills.io/specification). `scripts/check-repo.js` enforces
 the parts marked ✔.
 
+- No examples: no sample site, business or text, in the skills or anywhere else. A model copies them, and
+  every site ends up alike. Trials live outside the repository.
 - One folder per skill: `skills/<name>/SKILL.md`, listed in `.claude-plugin/marketplace.json` ✔.
 - Frontmatter with only `name` (the folder's name) and `description` ✔. The description has 300 to 700
   characters ✔: what it does, the words people use, and "Not for …" with the neighbouring skill ✔.

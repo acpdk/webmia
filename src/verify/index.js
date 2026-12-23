@@ -63,7 +63,7 @@ export async function verifySite(directory, { browser = false } = {}) {
   const passed = !problems.some((problem) => problem.level === "error");
   const report = { mode, browser, passed, hash, site_file, pages: addresses.length, problems, screenshots };
   await writeState(directory, REPORT, report);
-  return { report, warnings: legalWarnings(site) };
+  return { report, warnings: legalWarnings(site), isByHand: site.deploy.target === "files" };
 }
 
 /** Refuses to continue unless this exact build passed every check for the given mode. */

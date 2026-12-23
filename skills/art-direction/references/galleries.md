@@ -30,17 +30,9 @@ is like the user's. Then, if something is missing:
 In `design.md`, for each site: its address and gallery, what it teaches in one sentence, where it goes
 in this site, and what is different here. If the difference is hard to write, it is a copy: change it.
 
-Two examples, seen by a browser agent on 2026-12-22 and not measured:
+## What the best share
 
-| Site | What it teaches | What not to take |
-|---|---|---|
-| [Casa Momo](https://www.casamomo.at/), apartments. Awwwards, 7.61 of 10 | The two words of the name, very large, in opposite corners of a filled photograph. A dark green that runs through nearly every scene, so photographs do the changing. A large number as the heading of the list. A footer that is the name again, enormous, in the only warm colour | Its drawn letters, its green with cream |
-| [Conwest](https://conwest.com/), industrial builder. siteInspire, "Big Type" | Three short sentences stacked over film of its own work: people before buildings. Tall portraits side by side right after. The header goes from clear to solid once the picture has passed | It takes over the scroll, and the agent could not get past the second scene |
-
-## What was seen in six others
-
-Three winners (MindMarket, ERA Residence, Terminal Industries) and three templates for home services
-(Clenybuz, Verdantora, Draven), described by a browser agent and not measured:
+Seen in award winners and in templates for services on 2026-12-22, by a browser agent, and not measured:
 
 - **The first screen is filled**, edge to edge: a photograph, a film, or a drawing with people in it.
   In the templates too. None opens with letters on an empty background.

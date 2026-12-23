@@ -47,8 +47,8 @@ having any.
    [references/galleries.md](references/galleries.md) says: the best of this trade and two of other
    trades with the right mood. Name each one: "a modern look" is not a reference. Capture them at 1440 and 390 px. For each, write one line on how
    it composes, what it shows, how its type behaves and what moves. Take principles, never a layout or
-   an asset. Without a network, ask the user for captures; if there are none, say in the report that
-   no reference was seen.
+   an asset. If pages can be read but not opened in a browser, use the gallery's
+   own pictures, and say in `design.md` which references were read and not seen.
 2. **Get the pictures.** Follow [references/imagery.md](references/imagery.md) before any layout.
    Pictures decide the composition, so a layout made without them ends as text with holes. Aim for one
    lead picture strong enough to fill a screen, and three to eight more. Record each in

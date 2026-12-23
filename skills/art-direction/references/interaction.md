@@ -2,8 +2,8 @@
 
 Last verified: 2026-12-22. "Common practice" marks advice without a source.
 
-A page people remember lets them do something that belongs to its subject: turn the shoe, compare the
-floor before and after, drag along a day at the hotel. Decide this together with the composition, not
+A page people remember lets them do something that belongs to its subject: turn the
+thing, compare before and after, go through a day or a place. Decide this together with the composition, not
 after it.
 
 ## Choose the signature

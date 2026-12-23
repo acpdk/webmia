@@ -107,7 +107,7 @@ from them could still pass.
 
 - Test: tests/verify.test.js::an example site says that it is one on every page
 
-## G18. The package of every platform asks for the same security headers
+## G18. Every package asks for the same security headers, but GitHub Pages, which cannot, carries part of the policy in each page
 
 - Test: tests/pack.test.js::every platform but GitHub Pages is told to send every security header and to cache assets
 - Test: tests/pack.test.js::on GitHub Pages each page carries the policy, and the domain is only named when it is their own
@@ -116,4 +116,5 @@ from them could still pass.
 
 - Test: tests/verify.test.js::the legal pages name the operator and, for each country, where to complain
 - Test: tests/verify.test.js::one authority is enough for the European Economic Area, by its name or by its address
+- Test: tests/verify.test.js::a name that several countries share needs its country, and typography does not matter
 - Test: tests/legal.test.js::webmia legal lists each country once and says which ones nobody has looked up

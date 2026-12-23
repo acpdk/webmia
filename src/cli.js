@@ -80,17 +80,19 @@ async function build(directory, options) {
 }
 
 async function verify(directory, options) {
-  const { report, warnings } = await verifySite(directory, options);
+  const { report, warnings, isByHand } = await verifySite(directory, options);
   const errors = report.problems.filter((problem) => problem.level === "error");
   if (errors.length > 0) {
     throw new WebmiaError(`${errors.length} problem(s) must be fixed`, { data: report });
   }
-  const command = report.mode === "preview" ? "preview" : "publish";
+  const publish = isByHand
+    ? "webmia pack all"
+    : `webmia deploy ${report.mode === "preview" ? "preview" : "publish"}`;
   return {
     summary: `${report.pages} page(s) passed the ${options.browser ? "file and browser" : "file"} checks`,
     data: report,
     warnings,
-    next: [options.browser ? `webmia deploy ${command}` : "webmia verify --browser"],
+    next: [options.browser ? publish : "webmia verify --browser"],
   };
 }
 

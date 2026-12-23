@@ -32,6 +32,7 @@
   --space-5: clamp(3rem, 2rem + 4vw, 6rem);
   --space-6: clamp(5rem, 3rem + 8vw, 11rem);
 
+  /* Headings that grow with the window need a page that grows too: raise both, or neither. */
   --page-width: 80rem;
   --page-margin: clamp(1rem, 0.4rem + 2.6vw, 3.5rem);
   --measure: 62ch;
