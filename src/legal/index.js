@@ -1,3 +1,4 @@
+import { oneLine } from "../verify/document.js";
 import { countryRules, isInEea, otherAuthorities } from "./countries.js";
 
 // It takes no complaints, but it lists the authorities that do.
@@ -41,8 +42,7 @@ export function legalWarnings(site) {
 }
 
 /** The same letters whatever the typography: curly apostrophes, soft hyphens and fixed spaces. */
-const plain = (text) =>
-  text.normalize("NFC").replaceAll("’", "'").replaceAll("\u00ad", "").replace(/\s+/g, " ");
+const plain = (text) => oneLine(text.normalize("NFC").replaceAll("’", "'").replaceAll("\u00ad", ""));
 
 /** Initials count only as a whole word, or "ICO" would be found in "médico". */
 function mentions(text, name) {
@@ -82,7 +82,8 @@ export function legalPageProblems({ site, pages, preview }) {
   const mainOf = (path) => pages.get(path)?.byName("main")[0]?.text ?? "";
   const anonymous = [privacy, notice]
     .filter(
-      (path) => pages.has(path) && ![owner.name, owner.email].every((data) => mainOf(path).includes(data)),
+      (path) =>
+        pages.has(path) && ![owner.name, owner.email].every((data) => mainOf(path).includes(oneLine(data))),
     )
     .map((path) => problem("legal-operator", path, "does not give the name and email of site.owner"));
   if (!pages.has(privacy)) {

@@ -39,6 +39,7 @@ const QUIET_TIMEOUT = 3_000;
 const QUIET_TIME = 500;
 const PAGE_TIMEOUT = 90_000;
 const MAX_SCREENS = 20;
+const PAGES_AT_ONCE = 2;
 const MEGABYTE = 1024 * 1024;
 // This project's own limit.
 const PAGE_LIMIT = 2 * MEGABYTE;
@@ -265,30 +266,37 @@ export async function browserProblems({
   try {
     await rm(screenshots, { recursive: true, force: true });
     await mkdir(screenshots, { recursive: true });
-    for (const address of addresses) {
-      const sizes = VIEWPORTS.map((size) =>
-        checkPage(browser, { ...size, address, screenshots, pictureLevel, origin, dist, files }),
-      );
-      const moving = VIEWPORTS.map(({ viewport }) =>
-        movingProblems(browser, { viewport, address, origin, dist, files }),
-      );
-      const checked = within(
-        pageTimeout,
-        Promise.all([...sizes, ...moving]),
-        `it did not finish in ${pageTimeout / 1000} s: something in it never stops, or this computer is busy; try once more with nothing else running`,
-      );
-      results.push(
-        ...(await checked.catch((cause) => {
+    const waiting = [...addresses.entries()];
+    const check = async () => {
+      for (let next = waiting.shift(); next; next = waiting.shift()) {
+        const [order, address] = next;
+        const sizes = VIEWPORTS.map((size) =>
+          checkPage(browser, { ...size, address, screenshots, pictureLevel, origin, dist, files }),
+        );
+        const moving = VIEWPORTS.map(({ viewport }) =>
+          movingProblems(browser, { viewport, address, origin, dist, files }),
+        );
+        const checked = within(
+          pageTimeout,
+          Promise.all([...sizes, ...moving]),
+          `it did not finish in ${pageTimeout / 1000} s: something in it never stops, or this computer is busy; try once more with nothing else running`,
+        );
+        results[order] = await checked.catch((cause) => {
+          waiting.length = 0;
           throw new WebmiaError(`${address} could not be checked: ${cause.message}`, { cause });
-        })),
-      );
-    }
+        });
+      }
+    };
+    await Promise.all(Array.from({ length: PAGES_AT_ONCE }, check));
   } finally {
     await browser.close();
   }
   return {
-    problems: withoutRepeats(results.flatMap((result) => result.problems)),
-    screenshots: results.map((result) => result.screenshot).filter(Boolean),
+    problems: withoutRepeats(results.flat().flatMap((result) => result.problems)),
+    screenshots: results
+      .flat()
+      .map((result) => result.screenshot)
+      .filter(Boolean),
   };
 }
 

@@ -28,7 +28,7 @@ export function staticProblems({ site, files, contents, preview }) {
   );
   const sitemap = contents.get("sitemap.xml")?.toString("utf8") ?? "";
   const problems = [...pages].flatMap(([page, document]) =>
-    pageProblems(document, { preview }).map((problem) => ({ ...problem, page })),
+    pageProblems(document, { preview, origin: site.site.url }).map((problem) => ({ ...problem, page })),
   );
   problems.push(...siteProblems({ site, pages, files, contents, preview, sitemap }));
   return { problems, addresses: [...pages.keys()] };

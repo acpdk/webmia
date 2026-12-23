@@ -44,9 +44,10 @@ async function checkSkills() {
   const names = await readdir(join(ROOT, "skills"));
   const plugin = JSON.parse(await read(".claude-plugin/marketplace.json")).plugins[0];
   const listed = plugin.skills.map((path) => path.split("/").at(-1));
-  const problems = names
-    .filter((name) => !listed.includes(name))
-    .map((name) => `${name}: not in marketplace.json`);
+  const problems = [
+    ...names.filter((name) => !listed.includes(name)).map((name) => `${name}: not in marketplace.json`),
+    ...listed.filter((name) => !names.includes(name)).map((name) => `${name}: listed, but has no folder`),
+  ];
   for (const name of names) {
     const source = await read(`skills/${name}/SKILL.md`).catch(() => "");
     problems.push(...skillProblems(name, source).map((problem) => `skills/${name}: ${problem}`));

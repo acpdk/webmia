@@ -33,12 +33,21 @@ function stopWithUs(child) {
   return release;
 }
 
+const PASSWORDS = ["WEBMIA_SFTP_PASSWORD", "WEBMIA_SFTP_KEY", "WEBMIA_SFTP_KEY_PASSPHRASE"];
+export const CLOUDFLARE_ACCESS = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "CF_API_TOKEN", "CF_API_KEY"];
+
+/** No program needs WebmIA's own passwords, and any package of a site could read them. */
+const environment = (env, without) =>
+  Object.fromEntries(
+    Object.entries({ ...process.env, ...env }).filter(([name]) => ![...PASSWORDS, ...without].includes(name)),
+  );
+
 /** Runs a program without a shell. Rejects when it is missing, times out or exits with an error. */
-export function run(command, args, { cwd, env = {}, timeout = 10 * 60_000 } = {}) {
+export function run(command, args, { cwd, env = {}, without = [], timeout = 10 * 60_000 } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd,
-      env: { ...process.env, ...env },
+      env: environment(env, without),
       stdio: ["ignore", "pipe", "pipe"],
       // Its own process group, so that a timeout also stops what the program started.
       detached: true,

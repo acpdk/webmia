@@ -27,8 +27,7 @@ uses, or to mail and telephone.
 
 ## How many pages
 
-- One question, one page. A subject with its own search ("wedding menu", "boiler repair") earns a page;
-  three lines do not.
+- One question, one page. A subject that people search for by its name earns a page; three lines do not.
 - Most sites end with five to nine, plus the legal ones. A single long page suits one event, one object or
   one person.
 - **Each page is finished**: its own opening, picture, order and ending. An inner page that is a title and

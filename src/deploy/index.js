@@ -56,7 +56,7 @@ export async function deployRollback(directory, { preview, yes, to }) {
     const command = `rollback${preview ? " --preview" : ""}${to ? ` --to ${to}` : ""}`;
     return { summary: "Plan only: nothing was changed", data: { plan }, next: again(command) };
   }
-  const data = await adapter.rollback(directory, site, { preview, to });
+  const data = await adapter.rollback(directory, site, { preview, to: plan.to });
   return {
     summary: `Rolled back: ${data.url}`,
     data,

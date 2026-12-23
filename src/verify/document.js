@@ -1,5 +1,8 @@
 import { parse } from "parse5";
 
+/** As a browser shows it: one space where the source has several, or one that does not break. */
+export const oneLine = (text) => text.replace(/\s+/g, " ").trim();
+
 /** A read-only view of one built page, with the lookups the rules need. */
 export function readDocument(html) {
   const elements = [];
@@ -24,7 +27,7 @@ function collect(node, elements, ancestors = []) {
     const element = {
       name: node.tagName,
       attrs: Object.fromEntries(node.attrs.map((attribute) => [attribute.name, attribute.value])),
-      text: textOf(node).replace(/\s+/g, " ").trim(),
+      text: oneLine(textOf(node)),
       ancestors,
       node,
     };

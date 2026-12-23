@@ -76,7 +76,7 @@ deploy:
     user: example
     host_key: SHA256:...          # leave it out at first: webmia deploy check shows it
     remote_path: public_html      # the public folder of the site
-    state_path: webmia-state      # records and backups; must be outside every public folder
+    state_path: webmia-state/<short-name>   # records and backups: one for each site, outside public folders
     preview_path: preview_html    # optional: the folder of a separate subdomain
     preview_url: https://preview.example.com
 ```

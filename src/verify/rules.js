@@ -100,10 +100,13 @@ export function resourceUrls(document) {
   });
 }
 
+// Data, which never runs.
+const DATA_SCRIPTS = ["application/ld+json", "application/json"];
+
 function safetyProblems(document) {
   const problems = [];
   for (const { name, attrs } of document.elements) {
-    if (name === "script" && !attrs.src && attrs.type !== "application/ld+json") {
+    if (name === "script" && !attrs.src && !DATA_SCRIPTS.includes(attrs.type)) {
       problems.push(error("inline-code", "inline <script> is blocked by the security policy"));
     }
     if (name === "style" || attrs.style !== undefined) {
@@ -127,11 +130,9 @@ function safetyProblems(document) {
   return problems;
 }
 
-function thirdPartyProblems(document) {
+function thirdPartyProblems(document, { origin }) {
   return resourceUrls(document)
-    .filter(
-      (url) => !url.startsWith("data:") && URL.parse(url, "https://site.invalid")?.host !== "site.invalid",
-    )
+    .filter((url) => !url.startsWith("data:") && URL.parse(url, origin)?.origin !== origin)
     .map((url) => error("third-party", `loads ${url} from another server`));
 }
 

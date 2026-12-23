@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import dns from "node:dns/promises";
 import { appendFile, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, afterEach, before, beforeEach, test } from "node:test";
+import { after, afterEach, before, beforeEach, mock, test } from "node:test";
 import { writeState } from "../src/build.js";
-import { cloudflare, wranglerConfig } from "../src/deploy/cloudflare.js";
+import { cloudflare, versionBefore, wranglerConfig } from "../src/deploy/cloudflare.js";
 import { deployRollback, deployUpload } from "../src/deploy/index.js";
 import { distHash, listDist, sha256 } from "../src/dist.js";
 import { headersFile, SECURITY_HEADERS } from "../src/headers.js";
@@ -13,31 +14,43 @@ import { liveProblems } from "../src/verify/live.js";
 import { exampleSite, siteSource } from "./support/site.js";
 
 const PATH = process.env.PATH;
+const OLDER = "0b1c2d3e-1111-2222-3333-444455550000";
 const VERSION = "0b1c2d3e-1111-2222-3333-444455556666";
 let base;
 let site;
 
+const deployment = (version_id, day) => ({
+  created_on: `2026-01-0${day}T00:00:00Z`,
+  versions: [{ version_id, percentage: 100 }],
+});
+const HISTORY = [deployment(OLDER, 1), deployment(VERSION, 2)];
+
 /** Puts a stand-in for npx first in PATH: it records its arguments and answers like Wrangler. */
-async function fakeWrangler(script) {
+async function fakeWrangler(script, history = HISTORY) {
   const bin = join(base, "bin");
   await mkdir(bin, { recursive: true });
   const code = `#!${process.execPath}
 const fs = require("node:fs");
 fs.appendFileSync(${JSON.stringify(join(base, "calls"))}, JSON.stringify(process.argv.slice(2)) + "\\n");
 const report = (event) => fs.appendFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, JSON.stringify(event) + "\\n");
+if (process.argv.includes("list")) { console.log(${JSON.stringify(JSON.stringify(history))}); process.exit(); }
 ${script}`;
   await writeFile(join(bin, "npx"), code);
   await chmod(join(bin, "npx"), 0o755);
   process.env.PATH = `${bin}:${PATH}`;
 }
 
-const calls = async () =>
+/** What was asked of Wrangler, without the questions that change nothing. */
+const calls = async () => (await everyCall()).filter(([command]) => command !== "deployments");
+
+const everyCall = async () =>
   (await readFile(join(base, "calls"), "utf8").catch(() => ""))
     .split("\n")
     .filter(Boolean)
     .map((line) => JSON.parse(line).slice(2));
 
 beforeEach(async () => {
+  mock.method(dns, "resolve", async () => []);
   base = await mkdtemp(join(tmpdir(), "webmia-deploy-"));
   site = join(base, "site");
   await mkdir(join(site, "dist"), { recursive: true });
@@ -45,6 +58,7 @@ beforeEach(async () => {
   await writeFile(join(site, "dist", "index.html"), "<h1>Hi</h1>");
 });
 afterEach(async () => {
+  mock.restoreAll();
   process.env.PATH = PATH;
   await rm(base, { recursive: true });
 });
@@ -127,6 +141,41 @@ test("a rollback target must be a version id, never an option", async () => {
   await assert.rejects(deployRollback(site, { yes: true, to: "--name=other" }), { exit: 2 });
   await deployRollback(site, { yes: true, to: VERSION });
   assert.deepEqual((await calls())[0].slice(0, 2), ["rollback", VERSION]);
+});
+
+test("a domain in use is not taken over unless it is adopted", async () => {
+  await fakeWrangler(`report({ type: "deploy", version_id: "${VERSION}", targets: [] });`, []);
+  await markVerified();
+  dns.resolve.mock.mockImplementation(async (_host, type) => (type === "A" ? ["192.0.2.1"] : []));
+  for (const yes of [false, true]) {
+    await assert.rejects(deployUpload(site, { yes }), (cause) => {
+      assert.match(cause.message, /already in use/);
+      assert.deepEqual(cause.data.records, ["A 192.0.2.1"]);
+      return true;
+    });
+  }
+  assert.deepEqual(await calls(), []);
+  await deployUpload(site, { yes: true, adopt: true });
+  assert.equal((await calls()).length, 1);
+});
+
+test("a rollback names its version, and a second one goes further back", async () => {
+  await fakeWrangler("");
+  assert.equal((await deployRollback(site, { yes: false })).data.plan.to, OLDER);
+  await deployRollback(site, { yes: true });
+  assert.deepEqual((await calls())[0].slice(0, 2), ["rollback", OLDER]);
+  const history = (...versions) => versions.map((version) => ({ version }));
+  assert.equal(versionBefore(history("a", "b", "c", "b")), "a");
+  assert.equal(versionBefore(history("a", "b", "a")), undefined);
+  assert.equal(versionBefore(history("a", "b", "a", "c")), "a");
+});
+
+test("no program receives the passwords of the hosting", async () => {
+  process.env.WEBMIA_SFTP_PASSWORD = "canary";
+  await fakeWrangler("require('fs').writeFileSync('env', JSON.stringify(process.env));");
+  await cloudflare.rollback(site, await exampleSite(), { to: VERSION });
+  delete process.env.WEBMIA_SFTP_PASSWORD;
+  assert.ok(!(await readFile(join(site, "env"), "utf8")).includes("canary"));
 });
 
 test("a preview rollback never touches the live site", async () => {

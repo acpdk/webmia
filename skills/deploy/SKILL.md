@@ -88,6 +88,13 @@ user already asked in their own words to publish this site.
   from then on.
 - `custom_domain: true` fails → the domain is not managed in that Cloudflare account → the user adds
   it there, or uses SFTP.
+- "The domain is already in use" on Cloudflare → something answers there today, perhaps the user's shop or
+  mail page → ask, keep the records it lists, and add `--adopt` only if they want it replaced: a rollback
+  changes the Worker's version, never the domain.
+- `live-https` on Cloudflare → the zone does not send visitors to HTTPS by itself → the user turns on
+  "Always Use HTTPS" in SSL/TLS, Edge Certificates. It is no reason to go back.
+- "The records are about another folder" on SFTP → two sites share `state_path`, or the site moved → give
+  this one a `state_path` of its own.
 - The live headers are missing on SFTP → the host ignores `.htaccess` (nginx, for example) → ask the
   provider to add the headers in that file; the check will keep failing until then.
 - `live-headers` on GitHub Pages → it does not let a site send headers; the policy goes inside each page and
