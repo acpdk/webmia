@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  issues: read
 
 concurrency:
   group: ci-fast-${{ github.ref }}
@@ -19,6 +18,9 @@ jobs:
   ci-fast:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read # sees whether main is frozen
     steps:
       # Main is frozen while an issue labelled `merge-freeze`, opened by someone of the project, is open.
       - name: main is not frozen

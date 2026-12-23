@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "tap",
+  "plugins": ["@stryker-mutator/tap-runner"],
+  "tap": {
+    "testFiles": [
+      "tests/{deploy,dist,legal,limits,live,pack,page-rules,sftp-plan,site-file,verify}.test.js",
+      "tests/fuzz/*.test.js"
+    ],
+    "nodeArgs": ["--test-reporter=tap", "-r", "{{hookFile}}", "{{testFile}}"],
+    "forceBail": true
+  },
+  "mutate": [
+    "src/dist.js",
+    "src/headers.js",
+    "src/paths.js",
+    "src/site-file.js",
+    "src/deploy/{cloudflare,index,sftp-plan}.js",
+    "src/legal/index.js",
+    "src/pack/{platforms,zip}.js",
+    "src/verify/{document,facts,live,rules,site-rules}.js"
+  ],
+  "mutator": {
+    "excludedMutations": ["StringLiteral", "ObjectLiteral", "ArrayDeclaration", "Regex"]
+  },
+  "coverageAnalysis": "perTest",
+  "timeoutMS": 20000,
+  "ignorePatterns": ["template/node_modules", ".git"],
+  "reporters": ["clear-text", "progress-append-only"],
+  "tempDirName": ".stryker"
+}

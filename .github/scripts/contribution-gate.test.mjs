@@ -106,7 +106,9 @@ test("changes to .github, even by a rename, are refused", () => {
     ".gitattributes",
     "biome.json",
     ".claude-plugin/marketplace.json",
-    "docs/guarantees.md",
+    "docs/guarantees/no-covered-text.md",
+    "docs/limits.md",
+    "stryker.config.json",
     "docs/FOUNDATIONS.md",
   ]) {
     assert.match(problems(pr(), [file(path, 1)]).join(), /how the code is checked/, path);

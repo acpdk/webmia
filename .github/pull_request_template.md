@@ -8,7 +8,8 @@
 - [ ] `npm run ci:fast` passes
 - [ ] Tests added for the change and its limits (and the failing test, for a bug fix)
 - [ ] `npm run ci:full` passes, if the change touches the template, the browser checks or a host
-- [ ] New limits or shortcuts are recorded in `docs/debt.md`
+- [ ] `npm run mutants:changed -- origin/main` passes, if the change touches `src/`
+- [ ] New limits are in `docs/limits.md`, new promises in `docs/guarantees/`, and shortcuts in `docs/debt.md`
 - [ ] Every commit is signed off (`git commit -s`) by me: I have read and understood all of it and answer for it
 
 ## LLM use
