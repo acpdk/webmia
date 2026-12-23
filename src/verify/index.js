@@ -39,8 +39,19 @@ function pictureLevel(site, mode) {
   return mode === "preview" ? "warning" : "error";
 }
 
-/** Checks the current build and saves the report that publishing requires. */
-export async function verifySite(directory, { browser = false } = {}) {
+/** The pages to open: all of them, or only one while it is being designed. */
+function chosen(addresses, page) {
+  if (page && !addresses.includes(page)) {
+    throw badInput(`${page} is not a page of this build`, { next: addresses });
+  }
+  return page ? [page] : addresses;
+}
+
+/**
+ * Checks the current build and saves the report that publishing requires. With `page`, the browser opens
+ * only that one, and the report does not allow publishing.
+ */
+export async function verifySite(directory, { browser = false, page } = {}) {
   const site = await loadSite(directory);
   const { files, hash, mode, site_file } = await currentBuild(directory);
   const dist = join(directory, "dist");
@@ -53,7 +64,7 @@ export async function verifySite(directory, { browser = false } = {}) {
       origin: site.site.url,
       dist,
       files,
-      addresses,
+      addresses: chosen(addresses, page),
       screenshots: folder,
       pictureLevel: pictureLevel(site, mode),
     });
@@ -61,7 +72,16 @@ export async function verifySite(directory, { browser = false } = {}) {
     screenshots = seen.screenshots;
   }
   const passed = !problems.some((problem) => problem.level === "error");
-  const report = { mode, browser, passed, hash, site_file, pages: addresses.length, problems, screenshots };
+  const report = {
+    mode,
+    browser: browser && !page,
+    passed,
+    hash,
+    site_file,
+    pages: addresses.length,
+    problems,
+    screenshots,
+  };
   await writeState(directory, REPORT, report);
   return { report, warnings: legalWarnings(site), isByHand: site.deploy.target === "files" };
 }

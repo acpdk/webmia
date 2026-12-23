@@ -24,7 +24,7 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D18 | The packages are not archived: a version withdrawn from npm would break the build of old commits | npm rarely withdraws one | low | 0.3 |
 | D19 | Only numbers are compared with the confirmed facts. A claim in words, such as "handmade", is checked by the agent, and so is whether a fact really came from the user | A program cannot tell a claim from any other sentence | medium | 0.2 |
 | D20 | Whether a site looks good is scored by an agent that did not make it, not by the command, which only stops what is plainly unfinished | No program measures it; the trials compare the scores with what people think | medium | 0.2 |
-| D21 | `covered-text` finds what lies over the letters, not letters over letters, a label squeezed into many lines, nor a drawing behind them that makes them hard to read | It compares the page with and without its letters | low | 0.2 |
+| D21 | `covered-text` finds what lies over the letters, not letters over letters nor a label squeezed into many lines | It compares the page with and without its letters | low | 0.2 |
 | D22 | The styles are published without minifying | Vite's minifier drops animations tied to the scroll; the cost is a few KB before compression | low | when it is fixed there |
 | D23 | The smoothness of an interaction is not measured, nor whether everything done by dragging can also be done with the keyboard; the look review asks for both | It depends on the device, and a program cannot tell what a scene is for | medium | 0.2 |
 | D24 | Which scripts a page asks for at once is read from its HTML and its imports with a pattern, not with a parser: an import written with a comment in the middle is taken for a late one | The build does not write them so | low | 0.2 |
@@ -32,3 +32,4 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D26 | Two SFTP publications that start within milliseconds of each other can leave a file that no record names. One of them fails and says so | A real lock would outlive a cut and block the rollback | low | when it happens |
 | D27 | The check of numbers does not see those written by a script, in the `content` of a style, in the value of a field or by the `start` of a list | They are rare, and most numbers there are technical | low | 0.2 |
 | D28 | A rollback on Cloudflare does not give back the domain that a first publication took with `--adopt`; the plan shows the old records | Wrangler has no command for it | medium | 0.2 |
+| D29 | Text enlarged to 200 % without enlarging the page is not checked; the skill asks to look at the zoom of the page | Browsers do it each in their own way | low | 0.2 |

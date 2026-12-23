@@ -1,7 +1,7 @@
 ---
 // Design the header with the site's mark, then delete data-draft.
 import { labels } from "../lib/labels.ts";
-import { isLegal, site } from "../lib/site.ts";
+import { site } from "../lib/site.ts";
 
 interface Props {
   current: string;
@@ -9,7 +9,7 @@ interface Props {
 
 const { current } = Astro.props;
 const action = site.strategy.primary_action;
-const links = site.pages.filter((page) => page.path !== "/" && !isLegal(page));
+const links = site.pages.filter((page) => page.menu);
 ---
 
 <header class="site-header" data-draft>
@@ -21,7 +21,7 @@ const links = site.pages.filter((page) => page.path !== "/" && !isLegal(page));
           {links.map((page) => (
             <li>
               <a href={page.path} aria-current={page.path === current ? "page" : undefined}>
-                {page.title}
+                {page.menu}
               </a>
             </li>
           ))}

@@ -33,7 +33,7 @@ styles are all to be designed.
 
 ## Decision points
 
-Ask in the user's language. In a run without questions, take the recommended option.
+Only when this skill is used alone; inside `web-start` the brief has settled them. Ask in the user's language. In a run without questions, take the recommended option.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -45,12 +45,15 @@ Ask in the user's language. In a run without questions, take the recommended opt
 1. **Tokens.** Rewrite all of `src/styles/tokens.css` from `design.md` and delete `--draft`. Change
    `public/favicon.svg` to match.
 2. **Frame.** Redesign `Header.astro` and `Footer.astro` for this site and delete `data-draft`. Keep the
-   links to the legal pages, `aria-current` and the labels.
-3. **First screen, then look.** Build it with its real picture and words. Run `webmia build --preview`
-   and `webmia verify --browser`, open the captures at full size beside the references, and correct
+   links to the legal pages, `aria-current` and the labels. On a phone every page stays reachable: two or
+   three links in a row, or a button with its name written that opens the menu, a `<nav popover id="menu">`
+   with `<button popovertarget="menu">`, which needs no script.
+3. **First screen, then look.** Start from the style frame of `design.md`, not again from nothing. Run `webmia build --preview`
+   and `webmia verify --browser --page /`, open the captures at full size beside the references, and correct
    before going on. What does not hold up here will not improve below.
 4. **The other scenes, one at a time,** each with the composition its storyboard gives. Put page styles
-   in `src/styles/<page>.css` and import them in the page. Look after each one, phone first.
+   in `src/styles/<page>.css` and import them in the page. Look after each one, phone first,
+   with `--page`. The check of the whole site comes before the look review and before publishing.
 5. **Words and facts.** Replace every `[[PENDING: …]]`. State only what `facts` in `site.yaml` holds or
    the user has said: no "family-run", "certified", "since" or "hundreds of" that nobody told you. A
    number that is missing from `facts` blocks publishing; add it there only once it is confirmed.
@@ -58,6 +61,8 @@ Ask in the user's language. In a run without questions, take the recommended opt
    it can change the layout. Copy the parts it needs from [parts/](parts/) to `src/parts/`, with
    `glide.ts`, which three of them use: `range` (a slider moves something), `pointer` (light and depth
    follow the mouse), `frames` (a sequence plays with the scroll) and `stage` (a 3D scene in real time).
+   A message that the page writes for the visitor can also be copied, with the address beside it as text
+   that can be selected, and the telephone if there is one: many have no mail program set up.
    Try it with the keyboard, on a phone's width and with less motion.
 7. **Other pages, all of them.** They share the frame and the type, not a shrunk copy of the home page: each
    has its opening, its picture and its composition. Look at the captures of each one. Legal pages
@@ -99,8 +104,13 @@ Ask in the user's language. In a run without questions, take the recommended opt
   give the text its own layer with `position: relative`.
 - `covered-control` → a layer, often a transparent header, takes the press, or the button is left
   outside the screen → `pointer-events: none` on the layer, or another place for the button.
+- `weak-contrast` or `busy-background` → the picture behind the words is too close to their colour, or too
+  busy → another crop with a quiet area; then a gradient in the picture's own dark colour.
+- `lost-menu` → the menu is hidden on a phone and nothing opens it → step 2.
+- `split-figure` → a figure and its unit are on two lines → a no-break space between them.
+- `tight-letters` → large letters touch → spacing nearer to 0.
 - `unconfirmed-number` on the numbers of steps → write them with a CSS counter.
-- `unconfirmed-number` on the axis of a chart → draw the axis inside an SVG with `aria-hidden="true"`, where
+- `unconfirmed-number` on the axis of a chart → start bars at zero, draw the axis inside an SVG with `aria-hidden="true"`, where
   marks with digits alone are not claims, and say what the chart shows in words.
 - `inner-scroll` → a box scrolls instead of the page, and its lower part goes unchecked → let the page
   scroll.

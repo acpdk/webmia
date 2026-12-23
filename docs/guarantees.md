@@ -86,7 +86,7 @@ from them could still pass.
 - Test: tests/verify.test.js::accepts confirmed numbers, the owner's phone and the number of a step
 - Test: tests/verify.test.js::finds invented numbers in buttons, options, shared cards and false steps
 
-## G14. Text under a picture or a decoration is found at 320, 360, 960, 1440 and 1920 px
+## G14. Text under a picture or a decoration is found at seven widths, from 320 to 2560 px
 
 - Test: tests/e2e/layout.test.js::finds text under a drawing, an image or a decoration, at every width
 - Test: tests/e2e/layout.test.js::finds text that is covered only between a phone and a desktop
@@ -124,3 +124,8 @@ from them could still pass.
 - Test: tests/deploy.test.js::a domain in use is not taken over unless it is adopted
 - Test: tests/sftp.test.js::refuses to replace foreign files, and with adopt it can give them back
 - Test: tests/sftp.test.js::two sites that share a state folder, or a site that moves, never touch each other's files
+
+## G21. Words over a picture that cannot be read, and a menu that nobody can open on a phone, block publishing
+
+- Test: tests/e2e/layout.test.js::finds words that a picture behind makes hard to read, and accepts a quiet part
+- Test: tests/e2e/layout.test.js::finds a header that loses its links on a phone, unless a button opens them

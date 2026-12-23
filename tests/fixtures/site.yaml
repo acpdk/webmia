@@ -23,6 +23,7 @@ pages:
     purpose: Lead to the action.
   - path: /details/
     title: Details
+    menu: More
     description: What the second page says.
     purpose: Answer questions.
   - path: /legal-notice/

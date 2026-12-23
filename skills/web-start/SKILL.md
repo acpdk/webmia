@@ -33,7 +33,8 @@ content managers are outside WebmIA today: say so before starting.
 
 Ask in the user's language, in one round of three questions at most, with the recommended option first and
 what you will do if they do not answer. For an example site, or when the user wants the result at once,
-ask nothing: decide, and list your choices at the end.
+ask nothing: decide, and list your choices at the end. The questions of the other skills are for when each one is used
+alone: here the brief settles them, which pictures to use included.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -53,7 +54,7 @@ spoken in many.
 2. **Plan.** Use `site-strategy` to fill in `strategy`, `pages` and `design`. Write in `facts` what the
    user told you, one fact per line and in their words, and show them the list: it is all the site may
    claim. For `content: example`, write there the business you invented.
-3. **Write the site file** outside the new folder, from the [example](references/site-file.md),
+3. **Write the site file** outside the new folder, from the [reference](references/site-file.md),
    which explains each field. Of a real
    business, what nobody knows is left out, never invented.
 4. **Create.** `webmia init <folder> --answers <file>`, then `npm ci` in the folder. The command

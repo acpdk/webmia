@@ -31,7 +31,7 @@ idea behind them.
 
 ## Decision points
 
-Ask in the user's language, recommended option first. In a run without questions, take the
+Only when this skill is used alone; inside `web-start` the brief has settled them. Ask in the user's language, recommended option first. In a run without questions, take the
 recommended option and say so at the end.
 
 | Question | Options (recommended first) | Ask when |
@@ -51,7 +51,8 @@ having any.
    own pictures, and say in `design.md` which references were read and not seen.
 2. **Get the pictures.** Follow [references/imagery.md](references/imagery.md) before any layout.
    Pictures decide the composition, so a layout made without them ends as text with holes. Aim for one
-   lead picture strong enough to fill a screen, and three to eight more. Record each in
+   lead picture strong enough to fill a screen for the home page, one of its own for each content page, and
+   some details. Record each in
    `src/images/SOURCES.md`, and set `design.imagery`.
 3. **Write `design.md`** in the site's folder, never in `public/`:
    - the direction and the signature interaction, from
@@ -60,7 +61,8 @@ having any.
    - colours with their job, from [references/type-and-colour.md](references/type-and-colour.md);
    - typefaces, six sizes and where each is used;
    - a storyboard: every section of every page with its content, its picture and its composition from
-     [references/composition.md](references/composition.md). Neighbours never share one;
+     [references/composition.md](references/composition.md). Neighbours never share one, and none
+     serves more than twice in the site;
    - where light comes from and which things are in front of others;
    - motion: one main moment, and the states of every control, from
      [references/motion.md](references/motion.md);
@@ -88,7 +90,8 @@ having any.
 
 ## Review gate
 
-- `design.md` exists, names the references seen, and no two neighbouring scenes share a composition.
+- `design.md` exists, names the references seen, and no two neighbouring scenes share a composition
+  and none is used more than twice.
 - `src/images/SOURCES.md` has a line, with licence, for every file in `src/images/`.
 - `design.md` says what people do on the page, what changes and what they understand because of it.
 - The style frame has captures at both widths, and its [look review](references/look-review.md) is

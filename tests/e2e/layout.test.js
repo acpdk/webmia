@@ -11,10 +11,11 @@ before(async () => {
 });
 after(() => rm(base, { recursive: true }));
 
+const LAYOUT = ["overflow", "covered-text", "reversed-number", "inner-scroll", "covered-control"];
 let pages = 0;
 
 /** Opens one page with these styles and returns what the layout checks say about it. */
-async function layoutOf({ body, css = "", direction = "ltr" }) {
+async function layoutOf({ body, css = "", direction = "ltr", rules = LAYOUT }) {
   pages += 1;
   const dist = join(base, String(pages));
   await mkdir(dist);
@@ -30,17 +31,14 @@ async function layoutOf({ body, css = "", direction = "ltr" }) {
     addresses: ["/"],
     screenshots: join(base, `screenshots-${pages}`),
   });
-  return problems
-    .filter(({ rule }) =>
-      ["overflow", "covered-text", "reversed-number", "inner-scroll", "covered-control"].includes(rule),
-    )
-    .map(({ rule, detail }) => `${rule}: ${detail}`);
+  return problems.filter(({ rule }) => rules.includes(rule)).map(({ rule, detail }) => `${rule}: ${detail}`);
 }
 
 const DRAWING =
   '<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h10v10H0z" fill="#c33"/></svg>';
 const OVER = "position: absolute; top: 0; left: 0; width: 200px; height: 60px; pointer-events: none;";
-const everyWidth = (text) => [360, 320, 1440, 960, 1920].map((width) => `covered-text: ${text(width)}`);
+const everyWidth = (text) =>
+  [360, 320, 1440, 720, 960, 1920, 2560].map((width) => `covered-text: ${text(width)}`);
 
 test("finds text under a drawing, an image or a decoration, at every width", async () => {
   const expected = everyWidth((width) => `1 word(s) cannot be read at ${width} px: Hidden`).sort();
@@ -70,7 +68,7 @@ test("finds covered text in plain black", async () => {
     body: `<div class="box"><p>Hidden</p>${DRAWING}</div>`,
     css: `body { color: #000; } .box { position: relative; } svg { ${OVER} }`,
   });
-  assert.equal(problems.length, 5);
+  assert.equal(problems.length, 7);
 });
 
 test("finds covered text far down a long page", async () => {
@@ -78,7 +76,7 @@ test("finds covered text far down a long page", async () => {
     body: `<div class="tall"></div><div class="box"><p>Hidden</p>${DRAWING}</div>`,
     css: `.tall { height: 9000px; } .box { position: relative; } svg { ${OVER} }`,
   });
-  assert.equal(problems.length, 5);
+  assert.equal(problems.length, 7);
 });
 
 test("accepts text over a drawing, hidden on purpose, clipped, or in a scrolling box", async () => {
@@ -137,7 +135,7 @@ test("finds a button under a transparent layer, and accepts those that answer", 
       .track { position: absolute; inset: 0; background: #ccc; }
       .skip { position: absolute; clip-path: inset(50%); }`,
   });
-  assert.equal(problems.length, 5, problems.join());
+  assert.equal(problems.length, 7, problems.join());
   assert.ok(
     problems.every((problem) => problem.startsWith('covered-control: "Under"')),
     problems.join(),
@@ -150,7 +148,7 @@ test("finds a button that is off the page, and accepts a link that comes in with
     css: `.skip { position: absolute; left: -999px; } .skip:focus { left: 0; }
       .photo { position: relative; overflow: clip; height: 200px; } .photo button { position: absolute; left: 105%; }`,
   });
-  assert.equal(problems.length, 5, problems.join());
+  assert.equal(problems.length, 7, problems.join());
   assert.ok(
     problems.every((problem) => problem.startsWith('covered-control: "Sun"')),
     problems.join(),
@@ -171,7 +169,7 @@ test("warns when a box scrolls instead of the page", async () => {
     body: '<div class="app" tabindex="0"><p class="tall">Text</p></div>',
     css: ".app { height: 100vh; overflow: auto; } .tall { height: 3000px; }",
   });
-  assert.equal(problems.length, 5);
+  assert.equal(problems.length, 7);
   assert.match(problems[0], /^inner-scroll/);
 });
 
@@ -262,4 +260,46 @@ test("measures drawings by their box, and ignores textures and hidden pictures",
   assert.equal(await firstScreen("faint", image, ".fill { opacity: 0; }"), 2);
   assert.equal(await firstScreen("under", image + box, "div { background: #fff; }"), 2);
   assert.equal(await firstScreen("under-black", image + box, "div { background: #000; }"), 2);
+});
+
+const STRIPES = "background: repeating-linear-gradient(90deg, #111 0 6px, #eee 6px 12px)";
+
+test("finds words that a picture behind makes hard to read, and accepts a quiet part", async () => {
+  const rules = ["weak-contrast", "busy-background"];
+  const over = (css) =>
+    layoutOf({ body: '<p class="over">Hidden words</p>', css: `.over { ${css} }`, rules });
+  const busy = await over(`font-size: 3rem; ${STRIPES}`);
+  assert.ok(busy.length > 0 && busy.every((problem) => /Hidden/.test(problem)), busy.join());
+  const dark = await over("background: linear-gradient(#000, #555)");
+  assert.ok(dark.every((problem) => problem.startsWith("weak-contrast")) && dark.length === 7, dark.join());
+  assert.deepEqual(await over("background: linear-gradient(#ccc, #fff)"), []);
+});
+
+test("finds a header that loses its links on a phone, unless a button opens them", async () => {
+  const rules = ["lost-menu"];
+  const css = "@media (width < 600px) { nav { display: none; } }";
+  const links = '<nav><a href="/">Prices</a></nav>';
+  const lost = await layoutOf({ body: `<header>${links}</header>`, css, rules });
+  assert.match(lost.join(), /^lost-menu: at 360 px.*Prices/);
+  const button = '<button aria-expanded="false">Menu</button>';
+  assert.deepEqual(await layoutOf({ body: `<header>${button}${links}</header>`, css, rules }), []);
+});
+
+test("finds text behind the letters of a bar that stays, and a figure apart from its unit", async () => {
+  const rules = ["mixed-letters", "split-figure", "tight-letters"];
+  const text = "Words that pass behind the bar. ".repeat(300);
+  const bar = (background) =>
+    layoutOf({
+      body: `<div class="bar">Name of the site</div><p>${text}</p>`,
+      css: `.bar { position: fixed; top: 0; left: 0; font-size: 2rem; background: ${background}; }`,
+      rules,
+    });
+  assert.match((await bar("none")).join(), /mixed-letters/);
+  assert.deepEqual(await bar("#fff"), []);
+  const pieces = await layoutOf({
+    body: '<p class="narrow">19 €</p><p class="tight">Title</p>',
+    css: ".narrow { width: 1ch; } .tight { font-size: 4rem; letter-spacing: -0.07em; }",
+    rules,
+  });
+  assert.deepEqual([...new Set(pieces.map((problem) => problem.split(":")[0]))].sort(), rules.slice(1));
 });

@@ -15,7 +15,7 @@ also work on a computer.
 | `npm run lint` | Format and lint |
 | `npm run check` | A skill without its sections, a broken link, a guarantee without a test, a file over 500 lines, a package that is not from the npm registry or whose license, as the lock file declares it, is not accepted |
 | `npm test` | Unit tests, those of the repository's own scripts included |
-| `npm run coverage` | Under 85 % of lines, branches or functions of `src/`, without counting the browser tests or `verify/layout.js`, which runs inside a page and only they reach |
+| `npm run coverage` | Under 85 % of lines, branches or functions of `src/`, without counting the browser tests `verify/layout.js` or `verify/reading.js`, which run inside a page and only they reach |
 | `npm run advisories` | A package with a known vulnerability, in the command or in the template |
 | `npm run age -- <commit>` | A locked package, direct or not, that is not in `<commit>` and is less than 7 days old, and Wrangler |
 | `npm run outdated` | A package used directly that is more than 30 days behind its latest stable version |

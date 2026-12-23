@@ -13,7 +13,7 @@ because of it.** If the third part is empty, it is decoration: choose another.
 
 | What the visitor wants to know | Signature | Built with |
 |---|---|---|
-| What is it like from every side? | An object that turns with a slider or with the scroll | `stage` with Three.js, or `frames` |
+| What is it like from every side? | It turns with a slider or with the scroll | `stage` with Three.js, or `frames` |
 | What is inside, how does it work? | It opens or comes apart with the scroll, and each part is named | `frames`, or `stage` |
 | What difference does it make? | Before and after with a slider | `range` and `clip-path` |
 | What would mine be like? | Colour, size or parts to choose, and the picture and the price answer | Radio buttons, `stage` or pictures |
@@ -53,6 +53,8 @@ Write the direction in `design.md`, and the three columns that change from the l
 
 - **It works without the pointer.** Everything done by dragging can also be done with single presses [1]
   and with the keyboard [2]. A real `<input type="range">`, button or link gives both for nothing.
+- **It fits in one screen:** the control, what it changes and the words that explain it are seen together at
+  1440 by 900 and at 390 by 740 px, and the control never covers what changes.
 - **It shows that it can be used,** by its shape or by moving a little once: not with a sign that says
   "drag me".
 - **It answers in the next frame,** and what follows is smooth. An action that takes longer than about

@@ -25,9 +25,12 @@ before(async () => {
 after(() => browser.close());
 
 /** Opens the scene with the template's styles and the skill's examples, and measures these parts. */
-async function measure({ width, body, parts, lang = "en" }) {
+async function measure({ width, body, parts, tight = true, media }) {
   const page = await browser.newPage({ viewport: { width, height: 800 } });
-  await page.setContent(`<!doctype html><html lang="${lang}"><style>${styles}</style><main>${body}</main>`);
+  await page.emulateMedia({ media });
+  await page.setContent(
+    `<!doctype html><html lang="en" ${tight ? "data-tight" : ""}><style>${styles}</style><main>${body}</main>`,
+  );
   const boxes = await page.evaluate(
     (selectors) =>
       selectors.map((selector) => {
@@ -79,12 +82,25 @@ test("the other compositions stack on a phone and share the row on a desktop", a
   assert.ok(desktop.boxes[1].left < desktop.boxes[0].right && desktop.boxes[1].top < desktop.boxes[0].bottom);
 });
 
-test("headings are not tightened in scripts whose letters join", async () => {
-  const spacing = async (lang) =>
-    (await measure({ width: 1440, body: "<h1>Title</h1>", parts: ["h1"], lang })).boxes[0].spacing;
-  assert.equal(await spacing("ar"), "normal");
-  assert.equal(await spacing("ur-PK"), "normal");
-  assert.notEqual(await spacing("en"), "normal");
+test("headings are tightened only where the script accepts it", async () => {
+  const spacing = async (tight) =>
+    (await measure({ width: 1440, body: "<h1>Title</h1>", parts: ["h1"], tight })).boxes[0].spacing;
+  assert.equal(await spacing(false), "normal");
+  assert.notEqual(await spacing(true), "normal");
+});
+
+test("paper gets the text without what only a screen can use", async () => {
+  const body = `<header class="site-header">Name</header><h1>Title</h1><a class="button" href="/">Go</a>`;
+  const { boxes } = await measure({
+    width: 794,
+    body,
+    parts: [".site-header", "h1", ".button"],
+    media: "print",
+  });
+  assert.deepEqual(
+    boxes.map(({ width }) => width > 0),
+    [false, true, false],
+  );
 });
 
 test("the header and the footer line up with the first column at every width", async () => {

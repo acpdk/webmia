@@ -15,7 +15,7 @@ trades and one country, so read it as a direction, not as a figure to quote.
    allows free commercial use without credit [2]; public-domain and CC0 collections of museums suit
    materials and history. Search for the concrete thing and the light (the
    gesture, the tool, where the light comes from), not the name of the trade.
-3. **Renders** of a real object, when the subject is a thing: a tool, a package, a fruit. See
+3. **Renders** of a real object or a place. Never people as portraits or as a team: they look like dolls. See
    [below](#renders). Tell the user that they show an object like theirs, not theirs.
 4. **Generated images**, for mood and material only, if the user agrees. Never people, places, work or
    products that visitors would take for real. Look at hands, letters and repeated patterns at 100 %.
@@ -38,11 +38,14 @@ no filters, both orientations.
 
 ## Treatment
 
+- **A lead picture for each page.** The home page and every content page open with their own. If there are
+  not enough, join pages: the same picture twice says that there was nothing to show.
 - **Crop hard.** Closer than feels comfortable; let the subject leave the frame. Different crops for
   phone and desktop, with `<picture>` or `object-position`.
 - **One family.** Same warmth, contrast and grain in all. Correct the files with `sharp`, which comes
   with Astro; a CSS filter costs work on every visit.
 - **Mix distances:** one wide, one medium, one very close. Three alike read as a catalogue.
+- **Look at skies and plain walls at 100 %** after compressing: bands and blocks appear there first.
 - **Cut-outs** on a coloured surface give depth, if they cast a shadow that agrees with the light.
 - **Text over a picture** needs a quiet area in it. Prefer choosing the crop; if not, a gradient in
   the picture's own dark colour, never a grey veil over it all.

@@ -5,6 +5,7 @@ import { parse } from "yaml";
 export interface Page {
   path: string;
   title: string;
+  menu?: string;
   description: string;
   index?: boolean;
 }
@@ -41,10 +42,11 @@ export function pageAt(path: string): Page {
   return page;
 }
 
-export const isLegal = (page: Page) => [site.legal.privacy_page, site.legal.notice_page].includes(page.path);
-
 export const absolute = (path: string) => new URL(path, site.site.url).href;
 
-export const direction = new Intl.Locale(site.site.language).maximize().script?.match(/^(Adlm|Arab|Hebr|Nkoo|Rohg|Syrc|Thaa)$/)
-  ? "rtl"
-  : "ltr";
+const script = new Intl.Locale(site.site.language).maximize().script ?? "";
+
+export const direction = /^(Adlm|Arab|Hebr|Nkoo|Rohg|Syrc|Thaa)$/.test(script) ? "rtl" : "ltr";
+
+// Only these scripts keep their shape when large letters come closer together.
+export const acceptsTightLetters = /^(Latn|Cyrl|Grek)$/.test(script);
