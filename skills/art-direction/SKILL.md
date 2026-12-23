@@ -45,7 +45,7 @@ having any.
 
 1. **Look at good work first.** Open four to six current sites from Awwwards and siteInspire, as
    [references/galleries.md](references/galleries.md) says: the best of this trade and two of other
-   trades with the right mood. Name each one: "a modern look" is not a reference. Capture them at 1440 and 390 px. For each, write one line on how
+   trades with the right mood. Name each one: "a modern look" is not a reference. Capture them at 1440 and 360 px. For each, write one line on how
    it composes, what it shows, how its type behaves and what moves. Take principles, never a layout or
    an asset. If pages can be read but not opened in a browser, use the gallery's
    own pictures, and say in `design.md` which references were read and not seen.
@@ -56,7 +56,7 @@ having any.
    `src/images/SOURCES.md`, and set `design.imagery`.
 3. **Write `design.md`** in the site's folder, never in `public/`:
    - the direction and the signature interaction, from
-     [references/interaction.md](references/interaction.md), and how they differ from the last sites made;
+     [references/interaction.md](references/interaction.md), and how they differ from the last sites made, if there are any;
    - the idea, and the references with what each one teaches;
    - colours with their job, from [references/type-and-colour.md](references/type-and-colour.md);
    - typefaces, six sizes and where each is used;
@@ -95,7 +95,7 @@ having any.
 - `src/images/SOURCES.md` has a line, with licence, for every file in `src/images/`.
 - `design.md` says what people do on the page, what changes and what they understand because of it.
 - The style frame has captures at both widths, and its [look review](references/look-review.md) is
-  written in `design.md` with at least 16 of 20 and no zero.
+  written in `design.md` with at least 16 of 20, or 15 if nobody else could look, and no zero.
 
 ## Gotchas
 

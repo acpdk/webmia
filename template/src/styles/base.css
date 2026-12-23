@@ -34,6 +34,7 @@
     text-wrap: balance;
     overflow-wrap: break-word;
     hyphens: auto;
+    hyphenate-limit-chars: 16 5 5;
   }
 
   /* The larger the letters, the tighter the lines, and the space between letters where data-tight allows. */

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { currentBuild, readState, STATE_DIRECTORY, writeState } from "../build.js";
 import { badInput, WebmiaError } from "../envelope.js";
 import { legalWarnings } from "../legal/index.js";
@@ -56,7 +56,9 @@ export async function verifySite(directory, { browser = false, page } = {}) {
   const { files, hash, mode, site_file } = await currentBuild(directory);
   const dist = join(directory, "dist");
   const contents = await readContents(dist, files);
-  const { problems, addresses } = staticProblems({ site, files, contents, preview: mode === "preview" });
+  const found = staticProblems({ site, files, contents, preview: mode === "preview" });
+  const { addresses } = found;
+  const problems = found.problems.filter((problem) => !page || problem.page === page);
   let screenshots = [];
   if (browser) {
     const folder = join(directory, STATE_DIRECTORY, "screenshots");
@@ -69,7 +71,7 @@ export async function verifySite(directory, { browser = false, page } = {}) {
       pictureLevel: pictureLevel(site, mode),
     });
     problems.push(...seen.problems);
-    screenshots = seen.screenshots;
+    screenshots = seen.screenshots.map((path) => relative(directory, path));
   }
   const passed = !problems.some((problem) => problem.level === "error");
   const report = {

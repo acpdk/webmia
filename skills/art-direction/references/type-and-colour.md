@@ -10,7 +10,8 @@ What has no source here is common practice.
 - One family with real range (width, weight, optical size) or two that clearly differ. Check that it
   has every letter of the site's language.
 - **Files:** Fontsource packages hold open fonts as WOFF2: `npm pack @fontsource-variable/<name>`, take
-  the needed subset and `LICENSE` from the archive and leave the package out of the project. Two files
+  the needed subset and `LICENSE` from the archive and leave the package out of the project. The name of each file says
+  which axes it holds: take only those used, as each one adds weight. Two files
   at most. Set `size-adjust` on the fallback if the lines move when the font arrives.
 - **Six sizes**, in `tokens.css`. The step between them is about 1.2 on a phone and 1.33 to 1.5 on a
   desktop. If the page only shows two sizes, the middle ones are missing: a lead paragraph, a figure,

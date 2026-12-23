@@ -157,6 +157,22 @@ test("a sequence follows the scroll, and rests for people who asked for less mot
   await still.close();
 });
 
+test("a slider plays a sequence, also for people who asked for less motion", async () => {
+  const urls = ["/red.png", "/lime.png", "/blue.png"];
+  const page = await open({
+    body: `<section data-frames='${JSON.stringify(urls)}'><canvas></canvas>
+      <input type="range" min="0" max="10" value="0" aria-label="Open"></section>`,
+    script: 'import "/frames.ts";',
+    reducedMotion: "reduce",
+  });
+  const shows = (frame) =>
+    page.waitForFunction((wanted) => document.querySelector("section").dataset.frame === wanted, frame);
+  await shows("0");
+  await page.locator("input").press("End");
+  await shows("2");
+  await page.close();
+});
+
 const STAGE = {
   body: '<div class="gap"></div><div class="stage"><canvas></canvas></div><div class="gap"></div>',
   css: ".gap { height: 3000px; } .stage { height: 400px; }",

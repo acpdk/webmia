@@ -58,7 +58,7 @@ Another language is written again from the voice and the facts, not translated l
 
 ## Defaults
 
-- The first screen of a phone, 390 px wide, holds by itself the trade, the place or for whom, and the action.
+- The first screen of a phone, 360 px wide, holds by itself the trade, the place or for whom, and the action.
 - One idea per paragraph, two to four lines on a phone. The important word goes first.
 - The visitor is the subject: what they leave with, before what the business offers.
 - Concrete before abstract: a figure, a name, a hour, a material. All from `facts`.

@@ -1,13 +1,17 @@
 import { glide } from "./glide.ts";
 
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
 /**
- * Plays a rendered sequence with the scroll: an object that opens, turns or comes apart.
+ * Plays a rendered sequence with the scroll, or with a slider: an object that opens, turns or comes apart.
  *
  *     <section data-frames={JSON.stringify(urls)}>
  *       <div class="pinned"><img src={first} alt="…"><canvas aria-hidden="true"></canvas></div>
  *     </section>
  *
- * The section is taller than the screen and `.pinned` is sticky. The picture stays for those who do not
+ * The section is taller than the screen and `.pinned` is sticky. With an `<input type="range">` inside, the
+ * slider plays it instead, also for people who asked for less motion, and the section needs no extra
+ * height. The picture stays for those who do not
  * get the sequence: without scripts, with less motion or while the frames arrive. If the end is what
  * explains the object, show it to those who asked for less motion:
  *
@@ -34,7 +38,15 @@ export function playFrames(section: HTMLElement) {
       section.dataset.frame = String(frames.indexOf(frame));
     }
   };
+  const slider = section.querySelector<HTMLInputElement>('input[type="range"]');
+  if (!slider && still.matches) {
+    return;
+  }
   const progress = () => {
+    if (slider) {
+      const [low, high] = [Number(slider.min || 0), Number(slider.max || 100)];
+      return (slider.valueAsNumber - low) / (high - low);
+    }
     const { top, height } = section.getBoundingClientRect();
     return Math.min(1, Math.max(0, -top / Math.max(1, height - innerHeight)));
   };
@@ -48,7 +60,10 @@ export function playFrames(section: HTMLElement) {
     (entries) => {
       if (entries.at(-1)?.isIntersecting) {
         watcher.disconnect();
-        addEventListener("scroll", () => move(progress()), { passive: true });
+        const source: EventTarget = slider ?? window;
+        source.addEventListener(slider ? "input" : "scroll", () => move(progress()), { passive: true });
+        // Coming back to the page, the browser puts the slider where it was, without an event.
+        addEventListener("pageshow", () => move(progress()));
         move(progress());
         // One that fails leaves a gap that the earlier frame fills.
         Promise.allSettled(urls.map(load));
@@ -59,8 +74,6 @@ export function playFrames(section: HTMLElement) {
   watcher.observe(section);
 }
 
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  for (const section of document.querySelectorAll<HTMLElement>("[data-frames]")) {
-    playFrames(section);
-  }
+for (const section of document.querySelectorAll<HTMLElement>("[data-frames]")) {
+  playFrames(section);
 }

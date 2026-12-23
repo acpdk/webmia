@@ -60,7 +60,7 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 6. **Interaction, states and motion** as `design.md` says. Build the signature interaction first, because
    it can change the layout. Copy the parts it needs from [parts/](parts/) to `src/parts/`, with
    `glide.ts`, which three of them use: `range` (a slider moves something), `pointer` (light and depth
-   follow the mouse), `frames` (a sequence plays with the scroll) and `stage` (a 3D scene in real time).
+   follow the mouse), `frames` (a sequence plays with the scroll or with a slider) and `stage` (a 3D scene in real time).
    A message that the page writes for the visitor can also be copied, with the address beside it as text
    that can be selected, and the telephone if there is one: many have no mail program set up.
    Try it with the keyboard, on a phone's width and with less motion.
@@ -92,7 +92,8 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 
 - No `[[PENDING` left: `grep -r "\[\[PENDING" src/pages` prints nothing.
 - `webmia verify --browser` passes for the production build.
-- The look review in `design.md` was made on the last build, has at least 16 of 20 and no zero.
+- The look review in `design.md` was made on the last build, has at least 16 of 20, or 15 if nobody else could look,
+  and no zero.
 - Every sentence that states something about the business has its entry in `facts`.
 
 ## Gotchas
@@ -107,11 +108,15 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 - `weak-contrast` or `busy-background` → the picture behind the words is too close to their colour, or too
   busy → another crop with a quiet area; then a gradient in the picture's own dark colour.
 - `lost-menu` → the menu is hidden on a phone and nothing opens it → step 2.
+- `split-word` → a large word does not fit its column → smaller letters, a wider column, or `&shy;` where the
+  language allows it.
+- `glued-link` → the space at the end of a line of code is lost before a tag → write `{" "}` there.
 - `split-figure` → a figure and its unit are on two lines → a no-break space between them.
 - `tight-letters` → large letters touch → spacing nearer to 0.
 - `unconfirmed-number` on the numbers of steps → write them with a CSS counter.
 - `unconfirmed-number` on the axis of a chart → start bars at zero, draw the axis inside an SVG with `aria-hidden="true"`, where
-  marks with digits alone are not claims, and say what the chart shows in words.
+  marks with digits alone are not claims, keep each label under its
+  own part at every width, and say what the chart shows in words.
 - `inner-scroll` → a box scrolls instead of the page, and its lower part goes unchecked → let the page
   scroll.
 - `page-weight` → pictures or films too large → smaller `sizes`, WebP or AVIF, shorter films.

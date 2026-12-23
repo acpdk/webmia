@@ -2,11 +2,15 @@ const MAX_REPORTED = 5;
 
 const listed = (found) => [...new Set(found)].slice(0, MAX_REPORTED).join(", ");
 
-/** Runs in the page. A figure apart from its unit, and letters so tight that they touch. */
+/** Runs in the page. A figure apart from its unit, a word cut in two, and letters that touch each other. */
 function brokenPieces() {
   const FIGURE = /\p{Nd}\s(?:€|£|\$|%|°C|°F|mm|cm|km|kg|min|m|g|h|l)(?![\p{L}\p{Nd}])/gu;
   const LARGE = 32;
   const TIGHTEST = -0.045;
+  // These scripts put spaces between words, and do not break them at the end of a line.
+  const LETTERS = /[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]{2,}/gu;
+  const ENDS_IN_LETTER = /[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]$/u;
+  const STARTS_WITH_LETTER = /^[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]/u;
   const range = document.createRange();
   const boxOf = (node, at) => {
     range.setStart(node, at);
@@ -15,6 +19,7 @@ function brokenPieces() {
   };
   const split = [];
   const tight = [];
+  const cut = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const element = node.parentElement;
@@ -29,11 +34,26 @@ function brokenPieces() {
     }
     const { fontSize, letterSpacing } = getComputedStyle(element);
     const size = Number.parseFloat(fontSize);
+    if (size > LARGE) {
+      for (const { 0: word, index } of node.data.matchAll(LETTERS)) {
+        const [first, last] = [boxOf(node, index), boxOf(node, index + word.length - 1)];
+        if (first.width > 1 && last.top > first.top + first.height / 2) cut.push(word);
+      }
+    }
     if (size > LARGE && Number.parseFloat(letterSpacing) / size < TIGHTEST) {
       tight.push(node.data.trim().slice(0, 30));
     }
   }
-  return { split, tight };
+  const glued = [...document.querySelectorAll("main a[href]")]
+    .filter((link) => getComputedStyle(link).display === "inline")
+    .flatMap((link) => {
+      const [before, text, after] = [link.previousSibling, link, link.nextSibling].map((node) =>
+        node?.nodeType === Node.TEXT_NODE || node === link ? node.textContent : "",
+      );
+      const isGlued = (left, right) => ENDS_IN_LETTER.test(left) && STARTS_WITH_LETTER.test(right);
+      return isGlued(before, text) || isGlued(text, after) ? [text.trim().slice(0, 30)] : [];
+    });
+  return { split, tight, cut, glued };
 }
 
 /** Runs in the page. Links of the header that this width hides, without a button that shows them. */
@@ -111,13 +131,28 @@ function mixedLetters() {
   return [...mixed];
 }
 
-/** What reads badly although it can be read: found once for each kind of screen. */
+const warning = (rule, page, detail) => ({ rule, level: "warning", page, detail });
+
+/** Words, figures and letters that break or touch at this width. */
+export async function pieceProblems(address, page) {
+  const { width } = page.viewportSize();
+  const { split, tight, cut, glued } = await page.evaluate(brokenPieces);
+  return [
+    ["split-figure", split, `a figure and its unit are on two lines at ${width} px`],
+    ["split-word", cut, `a large word is cut in two at ${width} px`],
+    // The same at every width: said once.
+    ["tight-letters", tight, "letters under -0.045em apart touch"],
+    ["glued-link", glued, "there is no space between a link and the word beside it"],
+  ].flatMap(([rule, found, detail]) =>
+    found.length > 0 ? [warning(rule, address, `${detail}: ${listed(found)}`)] : [],
+  );
+}
+
+/** A menu that a phone loses, and a bar whose letters mix with the page: found once for each kind of screen. */
 export async function readingProblems(address, page, { isPhone }) {
   const { width } = page.viewportSize();
-  const { split, tight } = await page.evaluate(brokenPieces);
   const mixed = await page.evaluate(mixedLetters);
   const lost = isPhone ? await page.evaluate(lostLinks) : [];
-  const warning = (rule, detail) => ({ rule, level: "warning", page: address, detail });
   return [
     ...(lost.length > 0
       ? [
@@ -133,15 +168,10 @@ export async function readingProblems(address, page, { isPhone }) {
       ? [
           warning(
             "mixed-letters",
+            address,
             `a bar that stays has text behind its own at ${width} px: ${listed(mixed)}`,
           ),
         ]
-      : []),
-    ...(split.length > 0
-      ? [warning("split-figure", `a figure and its unit are on two lines at ${width} px: ${listed(split)}`)]
-      : []),
-    ...(tight.length > 0
-      ? [warning("tight-letters", `letters under -0.045em apart touch at ${width} px: ${listed(tight)}`)]
       : []),
   ];
 }

@@ -76,7 +76,7 @@ test("a new site passes as a preview with its texts pending, but not for product
   assert.equal(preview.report.passed, true, JSON.stringify(preview.report.problems));
   assert.deepEqual(rules(preview.report).sort(), WARNED);
   assert.equal(preview.report.screenshots.length, 10);
-  assert.ok((await stat(preview.report.screenshots[0])).size > 0);
+  assert.ok((await stat(join(site, preview.report.screenshots[0]))).size > 0);
 
   await buildSite(site);
   assert.equal((await verifySite(site)).report.passed, false);

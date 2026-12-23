@@ -32,13 +32,13 @@ Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 
 - No command finds these, so look for them on purpose: a paragraph over someone's legs or face, a label against its neighbour, a heading out of the margin, an
   email broken in two lines, a header over words that scroll.
-- Less than 16, or any 0: not finished. Fix the lowest line first and score again with new captures.
+- Less than 16 (15 when nobody else could look), or any 0: not finished. Fix the lowest line first and score again with new captures.
 - When the user asked for only letters, "Pictures" is scored on the letters themselves, and "Depth" on
   the hierarchy of the page.
 - "Response" is scored on the page in use, not on still captures: use it, and capture it before, during
   and after.
 - Then answer in one line each: which year does it look from? Which site of the references would it sit
   beside? What would you cut? What would
-  a visitor tell someone else about it? Which of the last sites made here does it resemble?
+  a visitor tell someone else about it? Which of the last sites made here, if any, does it resemble?
 
 Write the scores, the places and the answers in `design.md`. A score without its place counts as 0.

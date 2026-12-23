@@ -303,3 +303,28 @@ test("finds text behind the letters of a bar that stays, and a figure apart from
   });
   assert.deepEqual([...new Set(pieces.map((problem) => problem.split(":")[0]))].sort(), rules.slice(1));
 });
+
+test("finds a large word cut in two and a link stuck to a word, and accepts those that fit", async () => {
+  const rules = ["split-word", "glued-link"];
+  const css = "h1 { font-size: 4rem; overflow-wrap: anywhere; } .narrow { width: 3ch; }";
+  const bad = await layoutOf({
+    body: '<main><h1 class="narrow">Monumental</h1><p>Read it in<a href="/">the page</a>.</p></main>',
+    css,
+    rules,
+  });
+  assert.deepEqual([...new Set(bad.map((problem) => problem.split(":")[0]))].sort(), rules.toSorted());
+  const good =
+    '<main><h1>Two words</h1><p>Read it in <a href="/">the page</a>, or「<a href="/">字</a>」.</p></main>';
+  assert.deepEqual(await layoutOf({ body: good, css, rules }), []);
+});
+
+test("a picture that changes with the width has arrived before each capture", async () => {
+  // Any picture that the browser has not decoded yet would leave its place empty.
+  const drawing = (colour) =>
+    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path fill="${colour}" d="M0 0h9v9H0z"/></svg>`)}`;
+  const body = `<picture><source media="(width > 1500px)" srcset="${drawing("black")}">
+    <img src="${drawing("white")}" alt=""></picture><p class="over">Title</p>`;
+  const css = "img { width: 100%; height: 300px; } .over { position: absolute; top: 90px; color: black; }";
+  const found = await layoutOf({ body, css, rules: ["weak-contrast", "covered-text"] });
+  assert.ok(found.every((problem) => /1920|2560/.test(problem)) && found.length > 0, found.join());
+});

@@ -9,6 +9,8 @@ interface Props {
 
 const { current } = Astro.props;
 const action = site.strategy.primary_action;
+// A page inside a section marks the section too.
+const currentIn = (path: string) => (path === current ? "page" : current.startsWith(path) ? "true" : undefined);
 const links = site.pages.filter((page) => page.menu);
 ---
 
@@ -20,7 +22,7 @@ const links = site.pages.filter((page) => page.menu);
         <ul>
           {links.map((page) => (
             <li>
-              <a href={page.path} aria-current={page.path === current ? "page" : undefined}>
+              <a href={page.path} aria-current={currentIn(page.path)}>
                 {page.menu}
               </a>
             </li>

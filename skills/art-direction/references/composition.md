@@ -3,7 +3,8 @@
 Everything sits on the twelve columns of `.grid` and `.section`, in `src/styles/base.css`. Lines are
 named `full`, `page` and `column`: `grid-column: column 1 / column 8` covers the first seven columns,
 and `full-start / column 7` leaves the page by the edge. What is not on the grid, such as a header, lines
-up with it through `padding-inline: var(--page-edge)`. If every scene goes to the edges of the screen, set
+up with it through `padding-inline: var(--page-edge)`, only on something as wide as the page: inside a grid
+its percentages measure the column. If every scene goes to the edges of the screen, set
 `--page-edge: var(--page-margin)` for the header and the footer too, or they stay behind on a wide screen.
 
 Choose by content. Never use the same one twice in a row, nor more than twice in the site: count them in
