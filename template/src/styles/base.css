@@ -234,6 +234,15 @@
     }
   }
 
+  .example-notice {
+    margin: 0;
+    padding: var(--space-2) var(--page-edge);
+    max-inline-size: none;
+    background: var(--color-text);
+    color: var(--color-background);
+    font-size: var(--text-small);
+  }
+
   .button {
     display: inline-block;
     padding: 0.95rem 1.6rem;

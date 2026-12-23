@@ -7,6 +7,7 @@ interface Labels {
   notFoundTitle: string;
   notFoundText: string;
   notFoundLink: string;
+  example: string;
 }
 
 const english: Labels = {
@@ -16,6 +17,7 @@ const english: Labels = {
   notFoundTitle: "Page not found",
   notFoundText: "This address does not lead anywhere. It may have moved.",
   notFoundLink: "Go to the home page",
+  example: "This is an example site: the business, the people and the figures are invented.",
 };
 
 const spanish: Labels = {
@@ -25,6 +27,7 @@ const spanish: Labels = {
   notFoundTitle: "Página no encontrada",
   notFoundText: "Esta dirección no lleva a ninguna parte. Puede que haya cambiado.",
   notFoundLink: "Ir a la página de inicio",
+  example: "Esta web es un ejemplo: el negocio, las personas y las cifras son inventados.",
 };
 
 const pending = Object.fromEntries(

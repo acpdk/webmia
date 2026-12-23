@@ -24,6 +24,7 @@ idea behind them.
 
 ## Inputs
 
+- `copy.md`, from `copywriting`: compose for the real words, not for "Title".
 - `site.yaml`, with `strategy`, `pages`, `facts` and `design.idea`.
 - Everything visual the user has: photos, logo, packaging, premises, a printed menu, a uniform.
 - Sites the user likes. Ask for two or three, and what they like in each.

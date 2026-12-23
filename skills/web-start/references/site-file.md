@@ -4,6 +4,7 @@
 
 ```yaml
 version: 1
+content: real                     # or example: an invented business; every page then says so
 site:
   name: example-studio            # lowercase and hyphens; also the Cloudflare Worker's name
   title: Example Studio           # the brand, shown in the header

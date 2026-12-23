@@ -26,6 +26,7 @@ styles are all to be designed.
 - `design.md`, from `art-direction`. If it does not exist, go there first: a page built without it ends
   as headings and paragraphs on flat colours.
 - `site.yaml`: `strategy`, `pages[].purpose`, `design` and `facts`.
+- `copy.md`, from `copywriting`: the words of every page.
 - The user's texts and logo, and the pictures in `src/images/`.
 - `src/`: `styles/tokens.css` holds the design, `layouts/Base.astro` the head, `lib/site.ts` reads
   `site.yaml`.
@@ -58,10 +59,13 @@ Ask in the user's language. In a run without questions, take the recommended opt
    `glide.ts`, which three of them use: `range` (a slider moves something), `pointer` (light and depth
    follow the mouse), `frames` (a sequence plays with the scroll) and `stage` (a 3D scene in real time).
    Try it with the keyboard, on a phone's width and with less motion.
-7. **Other pages.** They share the frame and the type, not a shrunk copy of the home page. Legal pages
+7. **Other pages, all of them.** They share the frame and the type, not a shrunk copy of the home page: each
+   has its opening, its picture and its composition. Look at the captures of each one. Legal pages
    follow `site-strategy`'s legal baseline. A page added or removed changes `site.yaml` too.
-8. **Labels.** If the site's language is not in `src/lib/labels.ts`, add it.
-9. **Look review.** Score it with `art-direction`'s [look review](../art-direction/references/look-review.md)
+8. **Shared link.** Save `public/share.jpg`, 1200 by 630 px: the picture people see when they send the
+   address. Capture a scene made for that size, with the name readable at the size of a thumb.
+9. **Labels.** If the site's language is not in `src/lib/labels.ts`, add it.
+10. **Look review.** Score it with `art-direction`'s [look review](../art-direction/references/look-review.md)
    and fix until it passes. Then `verify`.
 
 ## Defaults

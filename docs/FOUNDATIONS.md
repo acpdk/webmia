@@ -10,7 +10,8 @@ AI agent. The skills hold the craft; the command does what must not depend on a 
 1. **Safe for the visitor and the owner.** Nothing goes online unverified or without approval, and
    everything can be undone.
 2. **Private and accessible for anyone, anywhere.** The strict baseline is the default in every country.
-3. **Honest.** No invented facts, no manipulation, no claims about checks that did not run.
+3. **Honest.** No invented facts, unless the whole site says that it is an example. No manipulation, no claims
+   about checks that did not run.
 4. **Distinctive and light.** Each site has its own idea, looks like current studio work and works on a
    modest phone.
 

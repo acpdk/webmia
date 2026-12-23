@@ -115,6 +115,8 @@ const deploy = z.discriminatedUnion("target", [
 const siteFile = z
   .strictObject({
     version: z.literal(1),
+    // An example has an invented business: every page says so, and its facts need nobody to confirm them.
+    content: z.enum(["real", "example"]).default("real"),
     site,
     facts: z.array(text(300)).max(500).default([]),
     strategy,
