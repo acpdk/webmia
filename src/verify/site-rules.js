@@ -1,6 +1,7 @@
 import { gzipSync } from "node:zlib";
 import { headersFile } from "../headers.js";
 import { legalPageProblems } from "../legal/index.js";
+import { oneLine } from "./document.js";
 import { factProblems } from "./facts.js";
 import { draftProblems } from "./look.js";
 import { resourceUrls } from "./rules.js";
@@ -43,7 +44,7 @@ function structureProblems({ site, pages, preview, sitemap }) {
       problems.push(error("site-map", address, "was built but is not in site.yaml"));
       continue;
     }
-    if (document.byName("title")[0]?.text !== page.title) {
+    if (document.byName("title")[0]?.text !== oneLine(page.title)) {
       problems.push(error("site-title", address, `<title> must be the one in site.yaml: ${page.title}`));
     }
     const shouldIndex = page.index && !preview;
@@ -107,7 +108,8 @@ function linkProblems({ site, pages, files }) {
       return `links to ${target}, which does not exist`;
     }
     const anchor = decodePath(url.hash.slice(1));
-    const exists = !anchor || !pages.has(path) || pages.get(path).ids.has(anchor);
+    // The standard keeps "top" for the start of the page.
+    const exists = !anchor || /^top$/i.test(anchor) || !pages.has(path) || pages.get(path).ids.has(anchor);
     return exists ? undefined : `links to ${target}, but nothing there has that id`;
   };
   return [...pages].flatMap(([address, document]) => {
@@ -120,6 +122,18 @@ function linkProblems({ site, pages, files }) {
       .filter(Boolean)
       .map((detail) => error("link", address, detail));
   });
+}
+
+/** A form must send to the site itself, and a site of files answers no form that posts. */
+function formProblems({ site, pages }) {
+  return [...pages].flatMap(([address, document]) =>
+    document.elements
+      .map(({ name, attrs }) => (name === "form" ? attrs.action : attrs.formaction))
+      .filter((target) => target && URL.parse(target, site.site.url)?.origin !== site.site.url)
+      .map((target) =>
+        error("form-action", address, `sends a form to ${target}, which the security policy blocks`),
+      ),
+  );
 }
 
 function decodePath(path) {
@@ -263,6 +277,7 @@ const RULES = [
   exampleProblems,
   completenessProblems,
   linkProblems,
+  formProblems,
   weightProblems,
   fileProblems,
   trackingProblems,

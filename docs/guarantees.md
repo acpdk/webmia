@@ -80,7 +80,7 @@ from them could still pass.
 
 - Not tested: needs an account and its owner's approval (D1)
 
-## G13. A site with a number that `site.yaml` does not confirm cannot be uploaded
+## G13. A site whose text has a number that `site.yaml` does not confirm cannot be uploaded
 
 - Test: tests/verify.test.js::finds numbers that nobody confirmed, in what is read and in what is heard
 - Test: tests/verify.test.js::accepts confirmed numbers, the owner's phone and the number of a step
@@ -118,3 +118,9 @@ from them could still pass.
 - Test: tests/verify.test.js::one authority is enough for the European Economic Area, by its name or by its address
 - Test: tests/verify.test.js::a name that several countries share needs its country, and typography does not matter
 - Test: tests/legal.test.js::webmia legal lists each country once and says which ones nobody has looked up
+
+## G20. Publishing never takes over what another site or person has there without `--adopt`
+
+- Test: tests/deploy.test.js::a domain in use is not taken over unless it is adopted
+- Test: tests/sftp.test.js::refuses to replace foreign files, and with adopt it can give them back
+- Test: tests/sftp.test.js::two sites that share a state folder, or a site that moves, never touch each other's files

@@ -59,6 +59,27 @@ async function readRecord(remote, recordPath, schema) {
 
 const writeRecord = (remote, path, record) => remote.write(path, Buffer.from(JSON.stringify(record)));
 
+async function readManifest(remote, place) {
+  const manifest = await readRecord(remote, place.manifest, manifestSchema);
+  if (manifest && manifest.root !== place.root) {
+    throw new WebmiaError(
+      `The records in ${place.state} are about ${manifest.root}, not ${place.root}; nothing was changed`,
+      { next: ["Give this site, or this folder, a state_path of its own in site.yaml."] },
+    );
+  }
+  return manifest;
+}
+
+/** Two people can publish at the same moment: only the one whose record stays may go on. */
+async function assertStill(remote, place, release) {
+  const manifest = await readManifest(remote, place);
+  if (manifest?.release !== release) {
+    throw new WebmiaError("Another publication of this site started at the same time", {
+      next: ["Wait until it ends, look at the plan again and publish.", ...UNDO],
+    });
+  }
+}
+
 async function assertRoot(remote, root) {
   if (!(await remote.isFolder(root))) {
     throw badInput(`${root} is not a folder on the server`, {
@@ -101,7 +122,7 @@ async function inspect(remote, root, paths) {
 
 async function prepareUpload(remote, place, build, { adopt }) {
   await assertRoot(remote, place.root);
-  const manifest = await readRecord(remote, place.manifest, manifestSchema);
+  const manifest = await readManifest(remote, place);
   if (manifest && !manifest.complete) {
     throw new WebmiaError("The last change was interrupted and the site may be mixed", {
       next: UNDO,
@@ -184,8 +205,9 @@ async function upload(directory, site, build, { preview, adopt }) {
     }
     const id = releaseId(build.hash);
     const files = Object.fromEntries(build.files.map((file) => [file.path, file.sha256]));
-    const record = { version: 1, release: id, files };
+    const record = { version: 1, release: id, root: place.root, files };
     await backUp(remote, place, { id, manifest, plan });
+    await assertStill(remote, place, manifest?.release);
     // Marked as incomplete first: a cut from here on is found, and undone with rollback.
     await writeRecord(remote, place.manifest, { ...record, complete: false });
     const created = new Set(plan.create);
@@ -195,6 +217,7 @@ async function upload(directory, site, build, { preview, adopt }) {
     for (const path of plan.remove) {
       await remote.remove(`${place.root}/${path}`);
     }
+    await assertStill(remote, place, id);
     await writeRecord(remote, place.manifest, { ...record, complete: true });
     const failed = await pruneBackups(remote, place, id).catch(() => ["the list of backups"]);
     const old = failed.length > 0 ? failed : undefined;
@@ -221,7 +244,7 @@ async function assertBackupIntact(remote, place, backup) {
 }
 
 async function prepareRollback(remote, place) {
-  const manifest = await readRecord(remote, place.manifest, manifestSchema);
+  const manifest = await readManifest(remote, place);
   const path = `${place.backups}/${manifest?.release}/backup.json`;
   const backup = manifest && (await readRecord(remote, path, backupSchema));
   if (backup?.release !== manifest?.release || !backup) {

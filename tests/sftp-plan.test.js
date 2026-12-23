@@ -57,7 +57,13 @@ test("names from Object.prototype are not owned by accident", () => {
 
 test("a manifest cannot name files outside the site folder", () => {
   const release = releaseId(hash("a"), new Date(0));
-  const build = (path) => ({ version: 1, release, complete: true, files: { [path]: hash("a") } });
+  const build = (path) => ({
+    version: 1,
+    release,
+    root: "public",
+    complete: true,
+    files: { [path]: hash("a") },
+  });
   assert.equal(manifestSchema.safeParse(build("a/b.html")).success, true);
   for (const path of ["../x", "/etc/x", "a/../../x", "a\\..\\x", "C:/x", "", "a//b", "a\nb", "./a"]) {
     assert.equal(manifestSchema.safeParse(build(path)).success, false, JSON.stringify(path));

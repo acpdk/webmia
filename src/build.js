@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { distHash, listDist, sha256 } from "./dist.js";
 import { badInput, missingTool } from "./envelope.js";
 import { headersFile } from "./headers.js";
-import { run } from "./process.js";
+import { CLOUDFLARE_ACCESS, run } from "./process.js";
 import { loadSite, SITE_FILE } from "./site-file.js";
 
 export const STATE_DIRECTORY = ".webmia";
@@ -31,6 +31,7 @@ export async function buildSite(directory, { preview = false } = {}) {
   await run("npm", ["run", "build"], {
     cwd: directory,
     env: { WEBMIA_PREVIEW: preview ? "1" : "", ASTRO_TELEMETRY_DISABLED: "1" },
+    without: CLOUDFLARE_ACCESS,
   });
   const dist = join(directory, "dist");
   const headers = headersFile(site.deploy.target);

@@ -355,3 +355,25 @@ test("the password never appears in an error", async () => {
     process.env.WEBMIA_SFTP_PASSWORD = "test-password";
   }
 });
+
+test("two sites that share a state folder, or a site that moves, never touch each other's files", async () => {
+  await mkdir(join(root, "other"));
+  await writeFile(join(root, "other", "index.html"), "someone else's");
+  await publish(FIRST);
+  const moved = { ...site, deploy: { ...site.deploy, sftp: { ...site.deploy.sftp, remote_path: "other" } } };
+  const files = await build(SECOND);
+  await assert.rejects(sftp.publish(local, moved, files, {}), /about public, not other/);
+  await assert.rejects(sftp.rollback(local, moved, {}), /about public, not other/);
+  assert.equal(await readFile(join(root, "other", "index.html"), "utf8"), "someone else's");
+  assert.equal(await online("index.html"), "one");
+});
+
+test("of two publications at the same time, one fails and says so", async () => {
+  await publish(FIRST);
+  const files = await build(SECOND);
+  const both = await Promise.allSettled([
+    sftp.publish(local, site, files, {}),
+    sftp.publish(local, site, files, {}),
+  ]);
+  assert.ok(both.some(({ status }) => status === "rejected"));
+});

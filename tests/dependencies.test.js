@@ -51,6 +51,7 @@ test("a package comes from the npm registry, with its hash", () => {
     sourceProblem({ ...entry, resolved: "https://registry.npmjs.org.example/a.tgz" }),
     /does not come/,
   );
+  assert.match(sourceProblem({ ...entry, name: "b" }), /does not come/);
   assert.match(sourceProblem({ ...entry, integrity: undefined }), /does not come/);
 });
 
@@ -65,6 +66,18 @@ test("a package may stay behind its latest version for thirty days", () => {
   const entry = { name: "a", version: "1.0.0" };
   const release = (date) => ({ latest: "2.0.0", published: { "2.0.0": date } });
   assert.equal(behindProblem(entry, release("2026-01-10T00:00:00Z"), NOW), null);
-  assert.match(behindProblem(entry, release("2025-12-01T00:00:00Z"), NOW), /2\.0\.0 has been out/);
+  assert.match(behindProblem(entry, release("2025-12-01T00:00:00Z"), NOW), /latest is 2\.0\.0/);
   assert.equal(behindProblem({ ...entry, version: "2.0.0" }, release("2025-12-01T00:00:00Z"), NOW), null);
+});
+
+test("a package that releases each week is late when the first release that passed it is", () => {
+  const published = {
+    "1.0.0": "2025-10-01T00:00:00Z",
+    "1.1.0-beta.1": "2025-10-02T00:00:00Z",
+    "1.0.1": "2025-12-20T00:00:00Z",
+    "1.0.10": "2026-01-30T00:00:00Z",
+  };
+  const behind = (version) => behindProblem({ name: "a", version }, { latest: "1.0.10", published }, NOW);
+  assert.match(behind("1.0.0"), /latest is 1\.0\.10/);
+  assert.equal(behind("1.0.1"), null);
 });

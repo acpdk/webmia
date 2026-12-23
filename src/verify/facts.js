@@ -1,5 +1,8 @@
-// Digits joined to a letter, as in B2B or CO2, are part of a name.
-const NUMBER = /(?<![\p{L}\p{Nd}.,:٫٬]|\p{Nd}[.,:٫٬])\p{Nd}+(?:[.,:٫٬]\p{Nd}+)*(?!\p{Nd})/gu;
+import { oneLine } from "./document.js";
+
+// Thousands may be apart, as in 40 003. Digits joined to a letter, as in B2B or CO2, are part of a name.
+const NUMBER =
+  /(?<![\p{L}\p{Nd}.,:٫٬]|\p{Nd}[.,:٫٬])(?:\p{Nd}{1,3}(?: \p{Nd}{3})+|\p{Nd}+)(?:[.,:٫٬]\p{Nd}+)*(?!\p{Nd})/gu;
 const SPOKEN_ATTRIBUTES = ["alt", "aria-label", "title", "placeholder", "label"];
 const BUTTON_TYPES = ["submit", "button", "reset"];
 const SHARED_METAS = ["description", "og:title", "og:description", "twitter:title", "twitter:description"];
@@ -39,7 +42,9 @@ function textsOf(document) {
 /** Every number on the site must be one the user confirmed, because invented ones look just as real. */
 export function factProblems({ site, pages, preview }) {
   const { title, url, owner } = site.site;
-  const confirmed = new Set([title, url, ...Object.values(owner), ...site.facts].flatMap(numbersIn));
+  const confirmed = new Set(
+    [title, url, ...Object.values(owner), ...site.facts].map(oneLine).flatMap(numbersIn),
+  );
   return [...pages].flatMap(([page, document]) => {
     const unconfirmed = new Map();
     for (const text of textsOf(document)) {

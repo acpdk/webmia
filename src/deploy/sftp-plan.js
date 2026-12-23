@@ -11,6 +11,8 @@ const hash = z.string().regex(/^[0-9a-f]{64}$/);
 export const manifestSchema = z.strictObject({
   version: z.literal(1),
   release,
+  // The public folder this record is about: another site may keep its records in the same place.
+  root: z.string().max(1_000),
   complete: z.boolean(),
   files: z.record(path, hash),
 });

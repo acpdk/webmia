@@ -68,6 +68,7 @@ const bodies = {
   "third-party": '<img src="https://cdn.example.net/x.png" alt="" width="1" height="1">',
   placeholder: "<p>[[PENDING: write this]]</p>",
   link: '<a href="/nowhere/">Nowhere</a>',
+  "form-action": '<form action="https://forms.example.net/x"></form>',
 };
 
 for (const [rule, body] of Object.entries(bodies)) {
@@ -111,6 +112,20 @@ test("finds inline scripts, handlers and javascript: addresses, but allows struc
     assert.ok(rulesOf(await check({ body })).includes("inline-code"), body);
   }
   assert.deepEqual(await check({ body: '<script type="application/ld+json">{}</script>' }), []);
+});
+
+test("accepts data in a script, the start of the page as an anchor and the site's own address", async () => {
+  const body = `<script type="application/json">{}</script><a href="#top">Up</a>
+    <img src="https://www.example.com/404.html" alt="" width="1" height="1">`;
+  assert.deepEqual(await check({ body }), []);
+});
+
+test("a title and an owner with spaces that do not break are still the same", async () => {
+  const change = (built) => {
+    for (const [path, text] of Object.entries(built))
+      built[path] = text.replaceAll("Test Site", "Test\u00a0Site");
+  };
+  assert.deepEqual(await check({ change }), []);
 });
 
 test("accepts labelled fields and named controls", async () => {
@@ -390,4 +405,11 @@ test("a name that several countries share needs its country, and typography does
   for (const [audience, words] of accepted) {
     assert.equal(await found(audience, words), true, words);
   }
+});
+
+test("thousands apart are one number", async () => {
+  const facts = ["It has 40 003 visitors, for 40 and for 003."];
+  assert.deepEqual(await check({ facts, body: "<p>40\u202f003</p>" }), []);
+  const other = await check({ facts: ["From 40 to 500."], body: "<p>40 500</p>" });
+  assert.deepEqual(rulesOf(other), ["unconfirmed-number"]);
 });

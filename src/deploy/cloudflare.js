@@ -1,3 +1,4 @@
+import dns from "node:dns/promises";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -72,6 +73,66 @@ async function upload(directory, site, args, type) {
   return event;
 }
 
+const NO_WORKER = /\bcode: (?:10007|10090)\b/;
+
+/** What the Worker has served, oldest first; empty when it does not exist yet. */
+async function deployments(directory, site) {
+  const args = ["deployments", "list", "--name", site.site.name, "--json"];
+  const { stdout } = await wrangler(directory, args).catch((cause) => {
+    if (NO_WORKER.test(`${cause.data?.stdout}${cause.data?.stderr}`)) return { stdout: "[]" };
+    throw cause;
+  });
+  try {
+    return JSON.parse(stdout).map(({ created_on: date, versions }) => ({
+      date,
+      version: versions.toSorted((one, other) => other.percentage - one.percentage)[0].version_id,
+    }));
+  } catch (cause) {
+    throw new WebmiaError("Wrangler did not say what the Worker has published", { cause, data: { stdout } });
+  }
+}
+
+/** The version to go back to. A rollback is a deployment too, so going back again must not undo it. */
+export function versionBefore(history) {
+  const versions = [];
+  for (const { version } of history) {
+    const earlier = versions.indexOf(version);
+    if (earlier >= 0) versions.length = earlier;
+    versions.push(version);
+  }
+  return versions.at(-2);
+}
+
+/** Where a domain points today. */
+async function recordsOf(host) {
+  const lookUp = (type) =>
+    dns.resolve(host, type).catch((cause) => {
+      if (["ENOTFOUND", "ENODATA"].includes(cause.code)) return [];
+      throw new WebmiaError(`Could not look up where ${host} points today`, { cause });
+    });
+  const found = await Promise.all(
+    ["CNAME", "A", "AAAA"].map(async (type) => (await lookUp(type)).map((value) => `${type} ${value}`)),
+  );
+  return found.flat();
+}
+
+/** Wrangler takes a domain over without asking, and a rollback does not give it back. */
+async function prepare(directory, site, { preview, adopt }) {
+  const history = await deployments(directory, site);
+  const { host } = new URL(site.site.url);
+  const records = !preview && site.deploy.custom_domain ? await recordsOf(host) : [];
+  if (records.length > 0 && history.length === 0 && !adopt) {
+    throw new WebmiaError(`${host} is already in use, and publishing would take it over`, {
+      data: { records },
+      next: [
+        "Ask the user what is there today, and keep these records: a rollback does not restore them.",
+        "If they want this site there, add --adopt.",
+      ],
+    });
+  }
+  return { history, host, records };
+}
+
 export const cloudflare = {
   async check(directory) {
     const account = await whoAmI(directory);
@@ -83,13 +144,15 @@ export const cloudflare = {
     return { accounts: (account.accounts ?? []).map(({ name }) => name) };
   },
 
-  async plan(_directory, site, _build, { preview }) {
-    const { host } = new URL(site.site.url);
+  async plan(directory, site, _build, { preview, adopt }) {
+    const { history, host, records } = await prepare(directory, site, { preview, adopt });
     return {
       worker: site.site.name,
       changes_live_site: !preview,
       address: preview ? "a separate preview address" : host,
       dns: !preview && site.deploy.custom_domain ? `points ${host} at the Worker` : "no change",
+      domain_points_today_to: records,
+      worker_last_published: history.at(-1)?.date ?? "never",
     };
   },
 
@@ -104,12 +167,13 @@ export const cloudflare = {
     return { url: event.preview_url, version: event.version_id };
   },
 
-  async publish(directory, site) {
+  async publish(directory, site, _build, { adopt }) {
+    await prepare(directory, site, { preview: false, adopt });
     const event = await upload(directory, site, ["deploy"], "deploy");
     return { url: site.site.url, version: event.version_id, targets: event.targets };
   },
 
-  async rollbackPlan(_directory, site, { preview, to }) {
+  async rollbackPlan(directory, site, { preview, to }) {
     if (preview) {
       throw badInput("A Cloudflare preview is a separate version: there is nothing to roll back", {
         next: ["To roll back the live site, leave out --preview."],
@@ -118,16 +182,17 @@ export const cloudflare = {
     if (to && !VERSION_ID.test(to)) {
       throw badInput("--to must be a Cloudflare version id");
     }
-    return {
-      worker: site.site.name,
-      changes_live_site: true,
-      to: to ?? "the version before the current one",
-    };
+    const target = to ?? versionBefore(await deployments(directory, site));
+    if (!target) {
+      throw new WebmiaError("There is no version before this one", {
+        next: ["Build an earlier version of the site and publish it."],
+      });
+    }
+    return { worker: site.site.name, changes_live_site: true, to: target, changes_dns: false };
   },
 
   async rollback(directory, site, { to }) {
-    const target = to ? [to] : [];
-    await configured(directory, site, ["rollback", ...target, "--yes", "--message", "WebmIA rollback"]);
-    return { url: site.site.url, to: to ?? "previous" };
+    await configured(directory, site, ["rollback", to, "--yes", "--message", "WebmIA rollback"]);
+    return { url: site.site.url, to };
   },
 };

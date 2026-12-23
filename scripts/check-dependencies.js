@@ -64,7 +64,7 @@ export function hasAcceptedLicense({ name, license }) {
 
 /** Why a package would not come from the npm registry with a known hash, or null. */
 export const sourceProblem = ({ name, resolved, integrity }) =>
-  resolved?.startsWith(`${REGISTRY}/`) && integrity?.startsWith("sha512-")
+  resolved?.startsWith(`${REGISTRY}/${name}/-/`) && integrity?.startsWith("sha512-")
     ? null
     : `${name} does not come from the npm registry with its hash: ${resolved}`;
 
@@ -88,10 +88,17 @@ export function ageProblem({ name, version }, published, now) {
     : null;
 }
 
-/** Why a package is too far behind its latest stable version, or null. */
+const isNewer = (one, other) => one.localeCompare(other, "en", { numeric: true }) > 0;
+
+/** Why a package has been behind a newer stable version for too long, or null. */
 export function behindProblem({ name, version }, { latest, published }, now) {
-  return version !== latest && now - Date.parse(published[latest]) > MAX_BEHIND_DAYS * DAY
-    ? `${name} ${version}: ${latest} has been out for more than ${MAX_BEHIND_DAYS} days`
+  // The first release that passed this one, or a package with a release each week would never be late.
+  const [passed] = Object.entries(published)
+    .filter(([other]) => /^\d+\.\d+\.\d+$/.test(other) && isNewer(other, version) && !isNewer(other, latest))
+    .map(([, date]) => Date.parse(date))
+    .sort((one, other) => one - other);
+  return passed !== undefined && now - passed > MAX_BEHIND_DAYS * DAY
+    ? `${name} ${version} has been behind for more than ${MAX_BEHIND_DAYS} days; the latest is ${latest}`
     : null;
 }
 

@@ -1,6 +1,8 @@
 # Dependencies
 
-All are pinned to an exact version. `npm run age` fails when a package, direct or not, was published less
+Those used directly are pinned to an exact version, and the lock files pin the rest for whoever works on
+the repository. `npm install -g` ignores lock files, so there the packages under them follow their own ranges.
+`npm run age` fails when a package, direct or not, was published less
 than 7 days before it is added, and `npm run check` when it does not come from the npm registry
 or its license is not on the list of `scripts/check-dependencies.js`.
 

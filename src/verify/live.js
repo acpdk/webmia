@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { SECURITY_HEADERS } from "../headers.js";
-import { readDocument } from "./document.js";
+import { oneLine, readDocument } from "./document.js";
 
 const TIMEOUT = 20_000;
 const MAX_BYTES = 5_000_000;
@@ -31,7 +31,7 @@ async function pageLiveProblems(origin, page, preview) {
   }
   const document = readDocument(body);
   const problems = [];
-  if (document.byName("title")[0]?.text !== page.title) {
+  if (document.byName("title")[0]?.text !== oneLine(page.title)) {
     problems.push(error("live-title", page.path, "does not show the title of site.yaml: an old version?"));
   }
   const noindex = document.noindex || /noindex/i.test(response.headers.get("x-robots-tag") ?? "");
@@ -62,7 +62,15 @@ async function redirectProblems(origin) {
   const { response } = await get(origin.replace("https:", "http:"), "manual");
   const location = response.headers.get("location") ?? "";
   const redirects = response.status >= 300 && response.status < 400 && location.startsWith("https://");
-  return redirects ? [] : [error("live-https", "/", "http:// does not redirect to https://")];
+  return redirects
+    ? []
+    : [
+        error(
+          "live-https",
+          "/",
+          "http:// does not redirect to https://: turn it on in the panel of the host",
+        ),
+      ];
 }
 
 /** Checks the published site from outside, the way a visitor gets it. */
