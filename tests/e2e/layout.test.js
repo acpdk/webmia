@@ -199,9 +199,9 @@ test("finds a page that downloads too much, late pictures included", async () =>
 
 test("a page without end is captured only up to its limit", async () => {
   const captures = async (screens) => {
-    await layoutOf({ body: "<p>Text</p>", css: `main { height: ${screens * 100}vh; }` });
+    await layoutOf({ body: "<p>Text</p>", css: `main { height: ${screens * 100 - 50}vh; }` });
     const names = await readdir(join(base, `screenshots-${pages}`), { recursive: true });
-    return names.filter((name) => /mobile-\d+\.png$/.test(name)).length;
+    return names.filter((name) => /mobile-\d{2}\.png$/.test(name)).length;
   };
   assert.equal(await captures(3), 3);
   assert.equal(await captures(200), 20);

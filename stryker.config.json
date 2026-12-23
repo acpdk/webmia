@@ -27,5 +27,10 @@
   "timeoutMS": 20000,
   "ignorePatterns": ["template/node_modules", ".git"],
   "reporters": ["clear-text", "progress-append-only"],
-  "tempDirName": ".stryker"
+  "tempDirName": ".stryker",
+  "thresholds": {
+    "high": 95,
+    "low": 90,
+    "break": 90
+  }
 }

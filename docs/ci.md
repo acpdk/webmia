@@ -18,9 +18,9 @@ also work on a computer.
 | `npm run check` | A skill without its sections, a broken link, a guarantee or a limit without a test, a source file without its attack, a plain comment, an error dropped without a reason, a hidden character, a file too long, a workflow with a right nobody approved, and a package that nobody uses, that runs something when installed, that is not from the npm registry or whose license, as the lock file declares it, is not accepted |
 | `npm test` | Unit tests, those of the repository's own scripts included, and a few hundred random cases for each thing that reads outside data |
 | `npm run fuzz` | The same random tests with 20,000 cases each. `WEBMIA_FUZZ_SEED` repeats the seed that a failure prints |
-| `npm run mutants` | Tests that notice too few of the breaks made on purpose in the code |
+| `npm run mutants` | Tests that notice fewer than 90 % of the breaks made on purpose in the code |
 | `npm run mutants:changed -- <commit>` | A break in a line changed since `<commit>` that no test notices |
-| `npm run coverage` | Under 85 % of lines, branches or functions of `src/`, without counting the browser tests `verify/layout.js` or `verify/reading.js`, which run inside a page and only they reach |
+| `npm run coverage` | Under 88 % of the lines, 92 % of the branches or 90 % of the functions of `src/`, without counting the browser tests `verify/layout.js` or `verify/reading.js`, which run inside a page and only they reach |
 | `npm run advisories` | A package with a known vulnerability, in the command or in the template |
 | `npm run age -- <commit>` | A locked package, direct or not, that is not in `<commit>` and is less than 7 days old, and Wrangler |
 | `npm run outdated` | A package used directly that is more than 30 days behind its latest stable version |

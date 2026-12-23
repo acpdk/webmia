@@ -25,7 +25,7 @@
     "format": "biome check --write",
     "check": "node scripts/check-repo.js && node scripts/check-dependencies.js locked",
     "test": "node --test \"tests/*.test.js\" \"tests/fuzz/*.test.js\" \".github/scripts/*.test.mjs\"",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"src/verify/layout.js\" --test-coverage-exclude=\"src/verify/reading.js\" --test-coverage-lines=85 --test-coverage-branches=85 --test-coverage-functions=85 \"tests/*.test.js\" \"tests/fuzz/*.test.js\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"src/verify/layout.js\" --test-coverage-exclude=\"src/verify/reading.js\" --test-coverage-lines=88 --test-coverage-branches=92 --test-coverage-functions=90 \"tests/*.test.js\" \"tests/fuzz/*.test.js\"",
     "fuzz": "WEBMIA_FUZZ_RUNS=20000 node --test \"tests/fuzz/*.test.js\"",
     "mutants": "stryker run",
     "mutants:changed": "node scripts/mutants.js",

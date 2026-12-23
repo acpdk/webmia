@@ -189,7 +189,7 @@ const isSameOrNested = (left, right) => isInside(left, right) || isInside(right,
 export function parseSite(source, name = SITE_FILE) {
   let data;
   try {
-    data = parse(source);
+    data = parse(source, { logLevel: "error" });
   } catch (cause) {
     throw badInput(`${name} is not valid YAML: ${cause.message}`, { cause });
   }
