@@ -110,7 +110,7 @@ Ask in the user's language. In a run without questions, take the recommended opt
   export `.gltf` with separate textures.
 - A script goes over 20 KB → a library entered through a normal `import` → load it with `import()`, and
   with `import type` for its types.
-- `verify` says the page is wider than the screen → a decoration sticks out → `overflow: clip` on
+- `overflow` → the element it names sticks out, often a decoration → `overflow: clip` on
   its container, not on `body`.
 - Direction-dependent CSS breaks Arabic or Hebrew → use logical properties such as
   `margin-inline-start`.
