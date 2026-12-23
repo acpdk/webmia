@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, before, beforeEach, mock, test } from "node:test";
 import { writeState } from "../src/build.js";
-import { cloudflare, versionBefore, wranglerConfig } from "../src/deploy/cloudflare.js";
+import { cloudflare, publishedVersions, versionBefore, wranglerConfig } from "../src/deploy/cloudflare.js";
 import { deployRollback, deployUpload } from "../src/deploy/index.js";
 import { distHash, listDist, sha256 } from "../src/dist.js";
 import { headersFile, SECURITY_HEADERS } from "../src/headers.js";
@@ -157,6 +157,79 @@ test("a domain in use is not taken over unless it is adopted", async () => {
   assert.deepEqual(await calls(), []);
   await deployUpload(site, { yes: true, adopt: true });
   assert.equal((await calls()).length, 1);
+});
+
+test("only a first publication on the person's own domain looks at what is there", async () => {
+  await fakeWrangler(`report({ type: "other" }); report({ type: "deploy", version_id: "${VERSION}" });`);
+  await markVerified();
+  dns.resolve.mock.mockImplementation(async (_host, type) => (type === "A" ? ["192.0.2.1"] : []));
+  const { plan } = (await deployUpload(site, { yes: false })).data;
+  assert.equal(plan.dns, "points www.example.com at the Worker");
+  assert.deepEqual(plan.domain_points_today_to, ["A 192.0.2.1"]);
+  assert.equal(plan.worker_last_published, "2026-01-02T00:00:00Z");
+  assert.equal((await deployUpload(site, { yes: true })).data.version, VERSION);
+
+  const lookUps = dns.resolve.mock.callCount();
+  const free = await exampleSite((data) => {
+    data.deploy.custom_domain = false;
+    data.site.url = "https://test-site.someone.workers.dev";
+  });
+  assert.equal((await cloudflare.plan(site, free, {}, {})).dns, "no change");
+  const preview = await cloudflare.plan(site, await exampleSite(), {}, { preview: true });
+  assert.equal(preview.dns, "no change");
+  assert.equal(dns.resolve.mock.callCount(), lookUps);
+});
+
+test("a domain without records is free, and one that cannot be looked up stops the publication", async () => {
+  await fakeWrangler("", []);
+  const plan = async () => cloudflare.plan(site, await exampleSite(), {}, {});
+  dns.resolve.mock.mockImplementation(async () => {
+    throw Object.assign(new Error("none"), { code: "ENOTFOUND" });
+  });
+  assert.deepEqual((await plan()).domain_points_today_to, []);
+  assert.equal((await plan()).worker_last_published, "never");
+  dns.resolve.mock.mockImplementation(async () => {
+    throw Object.assign(new Error("later"), { code: "ESERVFAIL" });
+  });
+  await assert.rejects(plan(), /Could not look up/);
+});
+
+test("a Worker that does not exist has no history, and any other failure stops", async () => {
+  const answer = (text) => fakeWrangler("").then(() => failList(text));
+  const failList = (text) =>
+    writeFile(
+      join(base, "bin", "npx"),
+      `#!${process.execPath}\nconsole.error(${JSON.stringify(text)}); process.exit(1);`,
+    );
+  await answer("This Worker does not exist [code: 10007]");
+  await assert.rejects(deployRollback(site, { yes: false }), /no version before/);
+  await answer("Authentication error [code: 10000]");
+  await assert.rejects(deployRollback(site, { yes: false }), /exited with 1/);
+});
+
+test("of a deployment shared by two versions, the one most visitors got counts", () => {
+  const versions = [
+    { version_id: OLDER, percentage: 10 },
+    { version_id: VERSION, percentage: 90 },
+  ];
+  const of = (list) => publishedVersions(JSON.stringify([{ created_on: "2026", versions: list }]));
+  assert.deepEqual(of(versions), [{ date: "2026", version: VERSION }]);
+  assert.deepEqual(of(versions.toReversed()), [{ date: "2026", version: VERSION }]);
+  assert.throws(() => of([]), /did not say what/);
+});
+
+test("the account is named, and an answer that says nothing is a failure", async () => {
+  await fakeWrangler('console.log(JSON.stringify({ loggedIn: true, accounts: [{ name: "Mine" }] }));');
+  assert.deepEqual(await cloudflare.check(site), { accounts: ["Mine"] });
+  await fakeWrangler("console.log(JSON.stringify({ loggedIn: true }));");
+  assert.deepEqual(await cloudflare.check(site), { accounts: [] });
+  await fakeWrangler("console.log('hello');");
+  await assert.rejects(cloudflare.check(site), /which account/);
+});
+
+test("a preview without an address is a failure", async () => {
+  await fakeWrangler(`report({ type: "version-upload", version_id: "${VERSION}" });`);
+  await assert.rejects(cloudflare.preview(site, await exampleSite()), /without a preview address/);
 });
 
 test("a rollback names its version, and a second one goes further back", async () => {

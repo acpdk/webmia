@@ -24,8 +24,11 @@
     "lint": "biome ci",
     "format": "biome check --write",
     "check": "node scripts/check-repo.js && node scripts/check-dependencies.js locked",
-    "test": "node --test \"tests/*.test.js\" \".github/scripts/*.test.mjs\"",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"src/verify/layout.js\" --test-coverage-exclude=\"src/verify/reading.js\" --test-coverage-lines=85 --test-coverage-branches=85 --test-coverage-functions=85 \"tests/*.test.js\"",
+    "test": "node --test \"tests/*.test.js\" \"tests/fuzz/*.test.js\" \".github/scripts/*.test.mjs\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"src/verify/layout.js\" --test-coverage-exclude=\"src/verify/reading.js\" --test-coverage-lines=85 --test-coverage-branches=85 --test-coverage-functions=85 \"tests/*.test.js\" \"tests/fuzz/*.test.js\"",
+    "fuzz": "WEBMIA_FUZZ_RUNS=20000 node --test \"tests/fuzz/*.test.js\"",
+    "mutants": "stryker run",
+    "mutants:changed": "node scripts/mutants.js",
     "e2e": "node --test \"tests/e2e/*.test.js\"",
     "advisories": "npm audit && npm audit --prefix template",
     "age": "node scripts/check-dependencies.js age",
@@ -42,6 +45,14 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11"
+    "@biomejs/biome": "2.6.11",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/tap-runner": "10.1.1",
+    "fast-check": "4.11.0"
+  },
+  "overrides": {
+    "glob": "15.0.5",
+    "minimatch": "11.0.13",
+    "qs": "6.17.2"
   }
 }

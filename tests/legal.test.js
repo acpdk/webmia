@@ -13,8 +13,7 @@ test("every country says its law, its authority and where that was read", () => 
   assert.equal(known.length, 68);
   for (const [code, { law, names, notes, sources, sites }] of known) {
     assert.ok(law, code);
-    // The United States have one authority in each state.
-    assert.ok(names.length > 0 || code === "US", code);
+    assert.ok(names.length > 0 || code === "US", `${code}: only the United States have one in each state`);
     assert.ok(
       sources.length > 0 && sources.every((source) => URL.parse(source)?.protocol === "https:"),
       code,
