@@ -27,6 +27,7 @@ const remoteFolder = z
 const httpsUrl = z.url({ protocol: /^https$/ });
 const origin = httpsUrl
   .refine((url) => new URL(url).origin === url.replace(/\/$/, ""), "use only https:// and the domain")
+  .refine((url) => /^[a-z0-9.-]+$/.test(new URL(url).hostname), "use letters, digits, dots and hyphens")
   .transform((url) => url.replace(/\/$/, ""));
 
 const site = z.strictObject({
@@ -110,6 +111,8 @@ const sftp = z
 const deploy = z.discriminatedUnion("target", [
   z.strictObject({ target: z.literal("cloudflare"), custom_domain: z.boolean() }),
   z.strictObject({ target: z.literal("sftp"), sftp }),
+  // Uploaded by hand: webmia pack leaves it ready for each platform.
+  z.strictObject({ target: z.literal("files") }),
 ]);
 
 const siteFile = z
@@ -211,14 +214,3 @@ export async function readSite(path) {
 }
 
 export const loadSite = (directory) => readSite(join(directory, SITE_FILE));
-
-/** What a person must still settle before the site is legally safe where it operates. */
-export function legalWarnings({ legal: rules }) {
-  if (rules.reviewed_by_professional) {
-    return [];
-  }
-  const audience = rules.audience === "worldwide" ? "any country" : rules.audience.join(", ");
-  return [
-    `Legal texts have not been reviewed by a professional for ${rules.operator_country} (operator) and ${audience} (audience). WebmIA has no country rules yet, only a strict common baseline.`,
-  ];
-}

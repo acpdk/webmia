@@ -139,7 +139,7 @@ test("a preview rollback never touches the live site", async () => {
 test("the custom domain is asked for only when site.yaml says so", async () => {
   const free = await exampleSite((data) => {
     data.deploy.custom_domain = false;
-    data.site.url = "https://example-studio.someone.workers.dev";
+    data.site.url = "https://test-site.someone.workers.dev";
   });
   assert.equal(wranglerConfig(free).routes, undefined);
   assert.equal(wranglerConfig(free).workers_dev, true);

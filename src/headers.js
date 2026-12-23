@@ -1,4 +1,4 @@
-const CSP = [
+export const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
@@ -13,7 +13,7 @@ const CSP = [
 ].join("; ");
 
 export const SECURITY_HEADERS = Object.freeze({
-  "Content-Security-Policy": CSP,
+  "Content-Security-Policy": CONTENT_SECURITY_POLICY,
   "Strict-Transport-Security": "max-age=31536000",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -22,7 +22,9 @@ export const SECURITY_HEADERS = Object.freeze({
   "Cross-Origin-Opener-Policy": "same-origin",
 });
 
-const IMMUTABLE = "public, max-age=31536000, immutable";
+// Without it, a browser guesses for how long a page is good from the date of its file.
+export const REVALIDATE = "no-cache";
+export const IMMUTABLE = "public, max-age=31536000, immutable";
 
 function cloudflareHeaders() {
   const lines = Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`);
@@ -46,6 +48,7 @@ function apacheHeaders() {
 
 <IfModule mod_headers.c>
 ${lines.join("\n")}
+  Header set Cache-Control "${REVALIDATE}"
   <If "%{REQUEST_URI} =~ m#^/_astro/#">
     Header set Cache-Control "${IMMUTABLE}"
   </If>
@@ -53,8 +56,11 @@ ${lines.join("\n")}
 `;
 }
 
-/** The file that tells each host which headers to send. */
+/** The file that tells each host which headers to send. None when `webmia pack` will add it. */
 export function headersFile(target) {
+  if (target === "files") {
+    return undefined;
+  }
   return target === "cloudflare"
     ? { path: "_headers", content: cloudflareHeaders() }
     : { path: ".htaccess", content: apacheHeaders() };

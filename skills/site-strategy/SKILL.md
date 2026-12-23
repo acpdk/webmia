@@ -2,8 +2,8 @@
 name: site-strategy
 description: >
   Decides what a website is for before anything is designed: audience, the one action that
-  matters, which pages exist and why, the message of each page, the visual idea and the legal
-  baseline for the countries involved. Writes strategy, pages, design and legal in site.yaml. Use
+  matters, which pages exist and why, the message of each page, the visual idea and the countries
+  whose laws apply. Writes strategy, pages, design and legal in site.yaml. Use
   when the user asks what pages they need, what to say on the home page, or how to get more
   enquiries. Not for creating the project (use web-start) or writing the pages (use astro-build).
 ---
@@ -19,7 +19,8 @@ Write the four blocks of `site.yaml` that decide whether a site works: `strategy
 - An existing site that people visit but that brings no enquiries.
 - A new page, language or country is added.
 
-**Not this skill:** the first conversation (`web-start`), pages in code (`astro-build`).
+**Not this skill:** the first conversation (`web-start`), the legal pages (`privacy-legal`), pages in
+code (`astro-build`).
 
 ## Inputs
 
@@ -55,8 +56,8 @@ recommended option and record it in your final summary.
 5. **Proof.** Collect real proof: names, figures, photos, certificates. No proof means saying less,
    never inventing it. Invented reviews, counters and "only 2 left" are not persuasion, and many
    countries punish them.
-6. **Legal baseline.** Follow [references/legal-baseline.md](references/legal-baseline.md) for the
-   operator's country and every country in the audience.
+6. **Law.** Write in `legal` the operator's country and every country the business really addresses.
+   `webmia legal` then lists what each one asks for; `privacy-legal` writes the pages.
 7. **Validate.** `webmia validate`.
 
 ## Defaults
@@ -86,5 +87,3 @@ recommended option and record it in your final summary.
 
 - [references/site-types.md](references/site-types.md): pages and scenes for each kind of site. Read at step
   3.
-- [references/legal-baseline.md](references/legal-baseline.md): rules for any country. Read at
-  step 6.

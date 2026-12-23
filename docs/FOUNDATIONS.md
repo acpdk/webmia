@@ -24,8 +24,8 @@ When two collide, the earlier one wins.
 
 | Module | Knows about |
 |---|---|
-| `site-file.js`, `paths.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `deploy/sftp-plan.js` | Data only |
-| `build.js`, `init.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/look.js`, `verify/live.js` | Files, browser, network |
+| `site-file.js`, `paths.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `deploy/sftp-plan.js`, `pack/platforms.js`, `pack/zip.js` | Data only |
+| `build.js`, `init.js`, `pack/index.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/look.js`, `verify/live.js` | Files, browser, network |
 | `deploy/cloudflare.js`, `deploy/sftp.js` | One host each, with the same six operations |
 | `cli.js`, `envelope.js` | Arguments and answers |
 
@@ -48,5 +48,8 @@ Out of scope: a compromised computer, and the code of the site itself, which run
 
 The laws that apply depend on where the operator is and whom the site addresses, so `site.yaml` asks
 both and assumes neither. The command enforces what a machine can check in any country: no cookies, no
-storage, nothing from other companies, and both legal pages linked everywhere. It warns until a
-professional has reviewed the texts. Rules per country are on the [roadmap](roadmap.md).
+storage, nothing from other companies, and both legal pages linked everywhere, with the operator's name
+and email and where to complain: the authority of each country, or a single one for the whole European
+Economic Area. `webmia legal` lists the law, the deadline and the duties of
+68 countries with their sources (`src/legal/countries.js`), and says which ones nobody has looked up. It
+warns until a professional has reviewed the texts.

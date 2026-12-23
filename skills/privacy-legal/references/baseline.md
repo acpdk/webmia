@@ -1,6 +1,7 @@
 # Legal baseline for any country
 
-Not legal advice. WebmIA applies one strict baseline everywhere and has no rules per country yet.
+Not legal advice. Every site meets one strict baseline, and `webmia legal` adds what each country asks
+for. Read this for the reasons, and for a country that the command does not know.
 
 ## Which laws apply
 
@@ -14,8 +15,8 @@ European Union this intention is what the regulator looks at [1].
 | Topic | What every site does | Who checks |
 |---|---|---|
 | Tracking | No cookies, no browser storage, nothing loaded from other companies | `webmia verify --browser` |
-| Privacy page | Linked from every page; says who is responsible, what is collected, why, for how long, where it goes and which rights people have | The link: `verify`. The text: a professional |
-| Legal notice | Linked from every page; identifies the operator | The link: `verify`. The text: a professional |
+| Privacy page | Linked from every page; says who is responsible, what is collected, why, for how long, where it goes and which rights people have | The link, the operator and the authority: `verify`. The rest: a professional |
+| Legal notice | Linked from every page; identifies the operator | The link, name and email: `verify`. The rest: a professional |
 | Accessibility | WCAG 2.2 level AA | `verify` finds part of it; a person checks the rest |
 | Honesty | No invented reviews, scarcity or prices; the total price before any commitment | You |
 
@@ -33,17 +34,14 @@ Rules fall into three groups [2][3]. A site for several countries follows the st
 
 A country that is not listed has not been checked: say so instead of assuming.
 
-## What to do for each country
+## A country that `webmia legal` does not know
 
 1. Search the official site of its data protection authority, its consumer authority and its
    accessibility law. Note the address and the date you read it.
 2. Look for: what the operator must publish about itself, the language the texts must be in, the
    rights people have and the deadline to answer, the authority to complain to, extra rules for
    the trade (health, finance, food, children).
-3. Write the legal pages with those facts. Leave `[[PENDING: …]]` where a fact is missing: it blocks
-   publishing on purpose.
-4. Tell the user which countries you checked, with sources, and that a local professional must
-   review the texts. Set `reviewed_by_professional: true` only when the user says it happened.
+3. Write those facts in the pages, and tell the user the sources.
 
 ## Sources
 

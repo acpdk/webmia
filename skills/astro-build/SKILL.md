@@ -61,7 +61,7 @@ Ask in the user's language. In a run without questions, take the recommended opt
    Try it with the keyboard, on a phone's width and with less motion.
 7. **Other pages, all of them.** They share the frame and the type, not a shrunk copy of the home page: each
    has its opening, its picture and its composition. Look at the captures of each one. Legal pages
-   follow `site-strategy`'s legal baseline. A page added or removed changes `site.yaml` too.
+   follow `privacy-legal`. A page added or removed changes `site.yaml` too.
 8. **Shared link.** Save `public/share.jpg`, 1200 by 630 px: the picture people see when they send the
    address. Capture a scene made for that size, with the name readable at the size of a thumb.
 9. **Labels.** If the site's language is not in `src/lib/labels.ts`, add it.

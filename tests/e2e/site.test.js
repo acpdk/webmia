@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { buildSite } from "../../src/build.js";
 import { initSite } from "../../src/init.js";
+import { packSite } from "../../src/pack/index.js";
 import { run } from "../../src/process.js";
 import { browserProblems } from "../../src/verify/browser.js";
 import { requireVerified, verifySite } from "../../src/verify/index.js";
@@ -55,16 +56,19 @@ async function finishDesign() {
 const rules = (report) => [...new Set(report.problems.map((problem) => problem.rule))];
 
 async function writePendingTexts() {
-  for (const page of ["", "classes/", "privacy/", "legal-notice/"]) {
+  for (const page of ["", "details/", "privacy/", "legal-notice/"]) {
     const path = join(site, "src/pages", page, "index.astro");
     await writeFile(
       path,
-      (await readFile(path, "utf8")).replace(/\[\[PENDING:.*?\]\]/g, "Written text. ".repeat(45)),
+      (await readFile(path, "utf8"))
+        .replace(/\[\[PENDING: where to complain.*?\]\]/g, "Secretaría Anticorrupción y Buen Gobierno")
+        .replace(/\[\[PENDING: heading.*?\]\]/g, "Written heading")
+        .replace(/\[\[PENDING:.*?\]\]/g, "Written text. ".repeat(45)),
     );
   }
 }
 
-const WARNED = ["draft", "first-screen", "placeholder", "share-image", "thin-page"];
+const WARNED = ["draft", "first-screen", "legal-authority", "placeholder", "share-image", "thin-page"];
 
 test("a new site passes as a preview with its texts pending, but not for production", async () => {
   await buildSite(site, { preview: true });
@@ -84,8 +88,34 @@ test("a finished site can be published", async () => {
   const build = await buildSite(site);
   const { report } = await verifySite(site, { browser: true });
   assert.deepEqual(report.problems, []);
+  const screens = await readdir(join(site, ".webmia/screenshots/screens"));
+  assert.ok(
+    ["_home-mobile-01.png", "_home-desktop-1920.png"].every((name) => screens.includes(name)),
+    screens.join(),
+  );
   const verified = await requireVerified(site, "production");
   assert.equal(verified.hash, build.hash);
+});
+
+test("a verified site is packed for every platform, without the settings of another", async () => {
+  await buildSite(site);
+  await verifySite(site, { browser: true });
+  const { data } = await packSite(site, {}, ["all"]);
+  for (const { platform, folder, zip } of data.packages) {
+    const files = await readdir(join(site, folder), { recursive: true });
+    assert.ok(
+      files.some((path) => /(?:^|\/)privacy\/index\.html$/.test(path)),
+      platform,
+    );
+    assert.equal(files.includes("_headers"), ["cloudflare", "netlify"].includes(platform), platform);
+    assert.ok((await stat(join(site, zip))).size > 0);
+  }
+  const folder = join(site, "release/vercel");
+  await mkdir(join(folder, ".vercel"));
+  await writeFile(join(folder, "old.html"), "x");
+  await packSite(site, {}, ["vercel"]);
+  const left = await readdir(folder);
+  assert.ok(left.includes(".vercel") && !left.includes("old.html"));
 });
 
 test("an example site says so at the end of every page, and shares its picture", async () => {

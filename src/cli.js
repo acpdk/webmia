@@ -5,7 +5,9 @@ import { buildSite } from "./build.js";
 import { deployCheck, deployRollback, deployUpload, deployVerify } from "./deploy/index.js";
 import { badInput, EXIT, failure, success, WebmiaError } from "./envelope.js";
 import { initSite } from "./init.js";
-import { legalWarnings, loadSite } from "./site-file.js";
+import { legalReport, legalWarnings } from "./legal/index.js";
+import { packSite } from "./pack/index.js";
+import { loadSite } from "./site-file.js";
 import { verifySite } from "./verify/index.js";
 
 const flag = { type: "boolean", default: false };
@@ -19,8 +21,10 @@ const COMMANDS = {
     run: init,
   },
   validate: { usage: "validate", options: {}, run: validate },
+  legal: { usage: "legal", options: {}, run: async (directory) => legalReport(await loadSite(directory)) },
   build: { usage: "build [--preview]", options: { preview: flag }, run: build },
   verify: { usage: "verify [--browser]", options: { browser: flag }, run: verify },
+  pack: { usage: "pack <platform|all>", options: {}, positionals: 1, run: packSite },
   "deploy check": { usage: "deploy check", options: {}, run: deployCheck },
   "deploy preview": {
     usage: "deploy preview [--adopt] [--yes]",
@@ -76,17 +80,19 @@ async function build(directory, options) {
 }
 
 async function verify(directory, options) {
-  const { report, warnings } = await verifySite(directory, options);
+  const { report, warnings, isByHand } = await verifySite(directory, options);
   const errors = report.problems.filter((problem) => problem.level === "error");
   if (errors.length > 0) {
     throw new WebmiaError(`${errors.length} problem(s) must be fixed`, { data: report });
   }
-  const command = report.mode === "preview" ? "preview" : "publish";
+  const publish = isByHand
+    ? "webmia pack all"
+    : `webmia deploy ${report.mode === "preview" ? "preview" : "publish"}`;
   return {
     summary: `${report.pages} page(s) passed the ${options.browser ? "file and browser" : "file"} checks`,
     data: report,
     warnings,
-    next: [options.browser ? `webmia deploy ${command}` : "webmia verify --browser"],
+    next: [options.browser ? publish : "webmia verify --browser"],
   };
 }
 

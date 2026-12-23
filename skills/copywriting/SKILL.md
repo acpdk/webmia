@@ -21,7 +21,7 @@ come before the layout: a composition made for "Title" and two lines of filler b
 - A page, product or language is added.
 
 **Not this skill:** pages and their order (`site-strategy`), look (`art-direction`), code
-(`astro-build`), legal texts (`site-strategy`'s legal baseline).
+(`astro-build`), legal texts (`privacy-legal`).
 
 ## Inputs
 
@@ -59,16 +59,17 @@ Another language is written again from the voice and the facts, not translated l
 ## Defaults
 
 - One idea per paragraph, two to four lines on a phone. The important word goes first.
-- The visitor is the subject: "you leave with your bike fixed" before "we offer repairs".
+- The visitor is the subject: what they leave with, before what the business offers.
 - Concrete before abstract: a figure, a name, a hour, a material. All from `facts`.
-- Buttons say what happens: "Book Saturday's class". The same action has the same words everywhere.
+- Buttons say what happens: a verb and its result. The same action has the same words everywhere.
 - `title`: what it is and where, up to 60 characters or so. `description`: what the visitor finds and why to
   enter. Neither repeats another page's.
 - Numbers, dates, money and quotation marks as that country writes them.
 
 ## Review gate
 
-- `copy.md` holds the text of every page of `site.yaml` but the legal ones, and the pages match it.
+- `copy.md` holds the text of every page of `site.yaml` but the legal ones. Once the pages are built they are
+  the ones that count: small changes go there, and are not copied back.
 - `webmia verify` gives no `thin-page`, `unconfirmed-number` or `placeholder`.
 - A search in `copy.md` for the empty phrases of [references/craft.md](references/craft.md) finds none.
 - With the name of the business covered, someone who did not write it says from the home page what it sells,

@@ -5,8 +5,8 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | ID | What | Why | Severity | Phase |
 |---|---|---|---|---|
 | D1 | Cloudflare publishing has run only against a stand-in for Wrangler, a dry run and its local server. Whether a preview can be uploaded before the first publication is not documented | It needs a real account and the owner's approval | high | 0.1 |
-| D2 | SFTP has run only against a test server in the same process, without `posix-rename`. `.htaccess` has not run on a real Apache | It needs a real host | high | 0.1 |
-| D3 | No rules per country: the command warns, and the skill tells the agent to look up each country | Each country needs sources and a review date | high | 0.2 |
+| D2 | SFTP has run only against a test server in the same process, without `posix-rename`. `.htaccess` ran on an Apache of our own, not on a hosting company's | It needs a real host | high | 0.1 |
+| D3 | 68 countries have rules; the rest are named in a warning, and the skill says how to look them up. What is known is a summary of guides and official pages, not a lawyer's reading, and nothing notices when a law changes. The meaning of the legal texts is not checked, only the operator and the authority | Laws change, and a program cannot judge a legal text | high | 0.2 |
 | D4 | The skills have not been compared with and without, on the same site | It needs several runs with a model | medium | 0.2 |
 | D5 | Windows is not supported: `npm` and `npx` cannot start there without a shell | Starting them safely needs its own code and CI | medium | 0.3 |
 | D6 | FTP and FTPS are not supported | Cheap hosts still offer only that; FTPS needs another library | medium | 0.2 |
@@ -28,3 +28,4 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D22 | The styles are published without minifying | Vite's minifier drops animations tied to the scroll; the cost is a few KB before compression | low | when it is fixed there |
 | D23 | The smoothness of an interaction is not measured, nor whether everything done by dragging can also be done with the keyboard; the look review asks for both | It depends on the device, and a program cannot tell what a scene is for | medium | 0.2 |
 | D24 | Which scripts a page asks for at once is read from its HTML and its imports with a pattern, not with a parser: an import written with a comment in the middle is taken for a late one | The build does not write them so | low | 0.2 |
+| D25 | The packages for Vercel, IIS and GitHub Pages have been compared with their documentation, not run. nginx and Apache ran on real servers; Firebase and Azure on their local ones; for Netlify, its own reader accepted the headers | They need an account or Windows | medium | 0.2 |

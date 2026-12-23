@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { currentBuild, readState, STATE_DIRECTORY, writeState } from "../build.js";
 import { badInput, WebmiaError } from "../envelope.js";
-import { legalWarnings, loadSite } from "../site-file.js";
+import { legalWarnings } from "../legal/index.js";
+import { loadSite } from "../site-file.js";
 import { browserProblems } from "./browser.js";
 import { readDocument } from "./document.js";
 import { pageProblems } from "./rules.js";
@@ -62,7 +63,7 @@ export async function verifySite(directory, { browser = false } = {}) {
   const passed = !problems.some((problem) => problem.level === "error");
   const report = { mode, browser, passed, hash, site_file, pages: addresses.length, problems, screenshots };
   await writeState(directory, REPORT, report);
-  return { report, warnings: legalWarnings(site) };
+  return { report, warnings: legalWarnings(site), isByHand: site.deploy.target === "files" };
 }
 
 /** Refuses to continue unless this exact build passed every check for the given mode. */

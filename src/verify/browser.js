@@ -38,6 +38,7 @@ const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
 const QUIET_TIME = 500;
 const PAGE_TIMEOUT = 90_000;
+const MAX_SCREENS = 20;
 const MEGABYTE = 1024 * 1024;
 // This project's own limit.
 const PAGE_LIMIT = 2 * MEGABYTE;
@@ -177,6 +178,17 @@ async function visit(page, url) {
 const screenshotName = (address) =>
   address === "/" ? "_home" : address.replace(/^\/|\/$|\.html$/g, "").replaceAll("/", "_");
 
+/** A long page in one picture hides faults, so each screen is also saved as people see it. */
+async function captureScreens(page, height, path) {
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  const count = Math.min(Math.ceil(total / height), MAX_SCREENS);
+  for (let screen = 0; screen < count; screen += 1) {
+    await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), screen * height);
+    await page.screenshot({ path: `${path}-${String(screen + 1).padStart(2, "0")}.png` });
+  }
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+}
+
 async function checkPage(
   browser,
   { address, viewport, otherWidths, name, screenshots, pictureLevel, ...source },
@@ -199,8 +211,11 @@ async function checkPage(
     );
     const screenshot = join(screenshots, `${screenshotName(address)}-${name}.png`);
     await page.screenshot({ path: screenshot, fullPage: true });
+    const screens = join(screenshots, "screens", `${screenshotName(address)}-${name}`);
+    await captureScreens(page, viewport.height, screens);
     for (const width of otherWidths) {
       await page.setViewportSize({ ...viewport, width });
+      await page.screenshot({ path: `${screens}-${width}.png` });
       problems.push(...(await layoutProblems(address, page)));
     }
     return { problems, screenshot };

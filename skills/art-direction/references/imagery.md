@@ -13,8 +13,8 @@ trades and one country, so read it as a direction, not as a figure to quote.
 2. **Licensed photos**, for places, materials, textures and moods. Never let them pass as the user's
    team, premises, work or product. Read the licence of each source and note it: Unsplash's, for one,
    allows free commercial use without credit [2]; public-domain and CC0 collections of museums suit
-   materials and history. Search for the concrete thing and the light ("hands scoring dough, side
-   light"), not the trade ("bakery").
+   materials and history. Search for the concrete thing and the light (the
+   gesture, the tool, where the light comes from), not the name of the trade.
 3. **Renders** of a real object, when the subject is a thing: a tool, a package, a fruit. See
    [below](#renders). Tell the user that they show an object like theirs, not theirs.
 4. **Generated images**, for mood and material only, if the user agrees. Never people, places, work or
@@ -50,9 +50,8 @@ no filters, both orientations.
 ## Renders
 
 Blender runs without a screen or a graphics card, from Python: `uv venv --python 3.13` and
-`uv pip install bpy` in a folder outside the site (about 430 MB). Two trial sites were made this way,
-in Cycles with its noise reduction, at 40 to 100 samples: seconds for one object, a few minutes for a
-scene of 2400 px on four cores.
+`uv pip install bpy` in a folder outside the site (about 430 MB). Use Cycles with its noise reduction, at 40 to 100 samples: up to a minute for one object and up to five for a scene of
+2400 px on four cores. Plan few scenes, and render the next while you write.
 
 1. **Compose around the words.** Leave the quiet area where the heading goes, and put the camera again
    for the phone: a second scene, not a crop.
@@ -64,7 +63,9 @@ scene of 2400 px on four cores.
    and a surface that receives the shadow. Metal and glazed tile need something to reflect.
 5. **Lens** of 50 to 85 mm with little depth of field.
 6. Try at a third of the size and 32 samples, look, correct, and only then render the final one.
-7. Render moving parts apart, with a transparent background, so that CSS can move them.
+7. Render moving parts apart, with `film_transparent`, so that CSS can move them. A surface that only
+   receives the shadow leaves a faint veil in the transparency: set to zero what is under 2 or 3 %.
+8. Water and glass must let light through for shadow rays, or what is behind them turns black.
 
 A render without texture and soft shadows looks older than no picture.
 
