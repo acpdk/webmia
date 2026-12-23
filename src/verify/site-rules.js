@@ -5,13 +5,18 @@ import { draftProblems } from "./look.js";
 import { resourceUrls } from "./rules.js";
 
 const KB = 1024;
+const SCRIPT = /\.m?js$/;
+// Enough for a 3D library and its scene, once the page can already be read and used.
+const LATER_SCRIPT = { kind: "JavaScript loaded later", limit: 200 * KB };
+const STATIC_IMPORT = /\b(?:import|from)\s*["']([^"']+)["']/g;
+const EARLY = /(?:^|\s)(?:module)?preload(?:\s|$)/i;
 const BUDGETS = [
   { kind: "HTML", limit: 40 * KB, matches: /\.html$/ },
-  { kind: "JavaScript", limit: 20 * KB, matches: /\.m?js$/ },
+  { kind: "JavaScript", limit: 20 * KB, matches: SCRIPT },
   { kind: "CSS", limit: 20 * KB, matches: /\.css$/ },
 ];
 const PUBLISHABLE =
-  /\.(?:html|css|m?js|json|svg|png|jpe?g|webp|avif|gif|ico|woff2?|txt|xml|webmanifest|pdf|mp4|webm|mp3|ogg|vtt)$/;
+  /\.(?:html|css|m?js|json|svg|png|jpe?g|webp|avif|gif|ico|woff2?|txt|xml|webmanifest|pdf|mp4|webm|mp3|ogg|vtt|gltf|glb|bin)$/;
 const OWN_FOLDERS = new Set(["_astro", ".well-known"]);
 const TRACKING_APIS =
   /document\.cookie|\b(?:cookieStore|localStorage|sessionStorage|indexedDB|RTCPeerConnection|serviceWorker|getDirectory)\b|\bcaches\.open/g;
@@ -124,10 +129,36 @@ function decodePath(path) {
   }
 }
 
-function weightProblems({ files, contents }) {
+/** The scripts that a page asks for at once: those in its HTML and what they import, not import(). */
+function firstScripts({ site, pages, contents }) {
+  const first = new Set();
+  const follow = (reference, from) => {
+    const path = decodePath(URL.parse(reference, from)?.pathname.slice(1) ?? "");
+    if (!path || first.has(path) || !SCRIPT.test(path) || !contents.has(path)) {
+      return;
+    }
+    first.add(path);
+    for (const [, next] of contents.get(path).toString("utf8").matchAll(STATIC_IMPORT)) {
+      follow(next, `${site.site.url}/${path}`);
+    }
+  };
+  for (const [address, document] of pages) {
+    for (const script of document.byName("script")) {
+      follow(script.attrs.src ?? "", site.site.url + address);
+    }
+    for (const link of document.byName("link").filter(({ attrs }) => EARLY.test(attrs.rel))) {
+      follow(link.attrs.href ?? "", site.site.url + address);
+    }
+  }
+  return first;
+}
+
+function weightProblems({ site, pages, files, contents }) {
   const problems = [];
+  const first = firstScripts({ site, pages, contents });
   for (const { path, size } of files) {
-    const budget = BUDGETS.find((candidate) => candidate.matches.test(path));
+    const isLater = SCRIPT.test(path) && !first.has(path);
+    const budget = isLater ? LATER_SCRIPT : BUDGETS.find((candidate) => candidate.matches.test(path));
     const weight = budget ? gzipSync(contents.get(path)).length : 0;
     if (budget && weight > budget.limit) {
       const detail = `${budget.kind} weighs ${Math.ceil(weight / KB)} KB compressed; the limit is ${budget.limit / KB} KB`;

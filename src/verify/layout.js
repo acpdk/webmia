@@ -258,19 +258,47 @@ function coveredControls() {
   return names;
 }
 
+/** Runs in the page. How much wider than the screen it is, and the element that sticks out the most. */
+function overflowInPage() {
+  const { scrollWidth, clientWidth } = document.documentElement;
+  const isClipped = (element) => {
+    for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) {
+      if (getComputedStyle(box).overflowX !== "visible") {
+        return true;
+      }
+    }
+    return false;
+  };
+  const excess = scrollWidth - clientWidth;
+  let widest = { beyond: 0, name: "" };
+  for (const element of excess > 0 ? document.body.querySelectorAll("*") : []) {
+    const { left, right } = element.getBoundingClientRect();
+    const beyond = document.dir === "rtl" ? -left : right - clientWidth;
+    if (beyond > widest.beyond && !isClipped(element)) {
+      const name = [element.localName, ...element.classList].join(".");
+      widest = { beyond, name };
+    }
+  }
+  return { excess, culprit: widest.name };
+}
+
 /** Checks the page at its present width: nothing sticks out, is covered or reads backwards. */
 export async function layoutProblems(address, page) {
   const { width } = page.viewportSize();
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
+  const { excess, culprit } = await page.evaluate(overflowInPage);
   const { words, reversed } = await page.evaluate(readWords);
   const covered = await coveredWords(page, words);
   const listed = covered.slice(0, MAX_REPORTED).join(", ");
   const blocked = await page.evaluate(coveredControls);
   return [
-    ...(overflow > 0
-      ? [error("overflow", address, `is ${overflow} px wider than the screen at ${width} px`)]
+    ...(excess > 0
+      ? [
+          error(
+            "overflow",
+            address,
+            `is ${excess} px wider than the screen at ${width} px${culprit && `, because of <${culprit}>`}`,
+          ),
+        ]
       : []),
     ...(covered.length > 0
       ? [error("covered-text", address, `${covered.length} word(s) cannot be read at ${width} px: ${listed}`)]

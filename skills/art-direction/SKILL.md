@@ -53,6 +53,8 @@ having any.
    lead picture strong enough to fill a screen, and three to eight more. Record each in
    `src/images/SOURCES.md`, and set `design.imagery`.
 3. **Write `design.md`** in the site's folder, never in `public/`:
+   - the direction and the signature interaction, from
+     [references/interaction.md](references/interaction.md), and how they differ from the last sites made;
    - the idea, and the references with what each one teaches;
    - colours with their job, from [references/type-and-colour.md](references/type-and-colour.md);
    - typefaces, six sizes and where each is used;
@@ -64,7 +66,7 @@ having any.
    - header, footer and favicon, drawn for this site.
 4. **Argue with the plan.** Cover the business's name: whose site is it? Cross out what any
    competitor could use, and what a model writes by default (see Defaults). Replace it.
-5. **Style frame.** Build only the first screen and one inner section, with real pictures and words,
+5. **Style frame.** Build only the first screen, one inner section and the signature interaction in rough, with real pictures and words,
    at both widths. Put the captures beside the references and correct until they hold up. Do two
    rounds at least: the first one never does.
 6. **Hand over** to `astro-build` with `design.md`. Come back for the look review before `verify`.
@@ -87,6 +89,7 @@ having any.
 
 - `design.md` exists, names the references seen, and no two neighbouring scenes share a composition.
 - `src/images/SOURCES.md` has a line, with licence, for every file in `src/images/`.
+- `design.md` says what people do on the page, what changes and what they understand because of it.
 - The style frame has captures at both widths, and its [look review](references/look-review.md) is
   written in `design.md` with at least 16 of 20 and no zero.
 
@@ -98,6 +101,8 @@ having any.
 - Everything is large → nothing leads → keep one dominant thing per screen and shrink the rest.
 - It looks empty → more decoration does not help → give the scene a picture, a fact or a better
   crop, or join it with its neighbour.
+- The site looks like the last one → the direction was not changed → take another from the table in
+  `interaction.md`, different in three columns.
 - A trend copied from a reference → it dates the site to that year → keep it only if the idea needs it.
 
 ## Resources
@@ -108,5 +113,7 @@ having any.
 - [references/composition.md](references/composition.md): compositions with their CSS. Read at step 3.
 - [references/type-and-colour.md](references/type-and-colour.md): sizes, spacing, palettes and depth.
   Read at step 3.
+- [references/interaction.md](references/interaction.md): directions, signature interactions and 3D. Read
+  before step 3.
 - [references/motion.md](references/motion.md): states, scroll and page changes. Read at step 3.
 - [references/look-review.md](references/look-review.md): the score. Read at steps 5 and 6.

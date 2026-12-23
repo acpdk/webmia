@@ -144,5 +144,5 @@ test("a page that never stops working ends in an error", async () => {
   const files = [{ path: "index.html" }, { path: "busy.js" }];
   const screenshots = join(base, "screenshots");
   const source = { origin: "https://example.com", dist, files, addresses: ["/"], screenshots };
-  await assert.rejects(browserProblems({ ...source, pageTimeout: 3_000 }), /keeps the browser busy/);
+  await assert.rejects(browserProblems({ ...source, pageTimeout: 3_000 }), /did not finish in 3 s/);
 });

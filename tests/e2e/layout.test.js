@@ -157,6 +157,15 @@ test("finds a button that is off the page, and accepts a link that comes in with
   );
 });
 
+test("names what makes the page wider than the screen", async () => {
+  const css = ".cut { overflow: clip; } .cut p { width: 9000px; } .wide { width: 2000px; }";
+  const body = '<div class="cut"><p>Cut</p></div><section><p class="wide big">Wide</p></section>';
+  for (const direction of ["ltr", "rtl"]) {
+    const [first] = await layoutOf({ body, css, direction });
+    assert.equal(first, "overflow: is 1640 px wider than the screen at 360 px, because of <p.wide.big>");
+  }
+});
+
 test("warns when a box scrolls instead of the page", async () => {
   const problems = await layoutOf({
     body: '<div class="app" tabindex="0"><p class="tall">Text</p></div>',
@@ -188,6 +197,30 @@ test("finds a page that downloads too much, late pictures included", async () =>
   };
   assert.equal((await visit(1_100_000)).length, 2);
   assert.equal((await visit(900_000)).length, 0);
+});
+
+test("finds what happens only with motion, on any screen and at the end of a long page", async () => {
+  const dist = join(base, "moving");
+  await mkdir(dist);
+  const html = '<!doctype html><title>x</title><div></div><p>End</p><script src="/a.js"></script>';
+  await writeFile(join(dist, "index.html"), html);
+  await writeFile(join(dist, "model.bin"), Buffer.alloc(2_200_000));
+  const files = ["index.html", "a.js", "model.bin"].map((path) => ({ path }));
+  const rulesWhen = async (condition, action) => {
+    const script = `document.querySelector("div").style.height = "20000px";
+      new IntersectionObserver(([entry]) => {
+        const moves = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (entry.isIntersecting && moves && ${condition}) setTimeout(() => ${action}, 60);
+      }).observe(document.querySelector("p"));`;
+    await writeFile(join(dist, "a.js"), script);
+    const screenshots = join(base, "moving-screenshots");
+    const source = { origin: "https://example.com", dist, files, addresses: ["/"], screenshots };
+    return (await browserProblems(source)).problems.map(({ rule }) => rule);
+  };
+  const foreign = 'fetch("https://cdn.example/model.glb").catch(() => 0)';
+  assert.ok((await rulesWhen("innerWidth < 800", foreign)).includes("console"));
+  assert.ok((await rulesWhen("innerWidth > 800", foreign)).includes("console"));
+  assert.ok((await rulesWhen("true", 'fetch("/model.bin")')).includes("page-weight"));
 });
 
 test("loads the late pictures in the middle of a long page", async () => {

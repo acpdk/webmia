@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import axe from "axe-core";
 import { chromium } from "playwright-core";
 import { within } from "../deadline.js";
@@ -26,11 +27,16 @@ const TYPES = {
   ".webp": "image/webp",
   ".avif": "image/avif",
   ".woff2": "font/woff2",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".gltf": "model/gltf+json",
+  ".glb": "model/gltf-binary",
 };
 // Chromium warms up connections by itself, before any request can be intercepted.
 const OFFLINE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"];
 const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
+const QUIET_TIME = 500;
 const PAGE_TIMEOUT = 90_000;
 const MEGABYTE = 1024 * 1024;
 // This project's own limit.
@@ -133,8 +139,29 @@ function listen(page, address, problems) {
   });
 }
 
+/** Playwright's "networkidle" happens once, often before a long page has been scrolled to its end. */
+function networkOf(page) {
+  let pending = 0;
+  let changed = Date.now();
+  const count = (step) => () => {
+    pending += step;
+    changed = Date.now();
+  };
+  page.on("request", count(1));
+  page.on("requestfinished", count(-1));
+  page.on("requestfailed", count(-1));
+  return async function quiet() {
+    const start = Date.now();
+    changed = start;
+    while (Date.now() - start < QUIET_TIMEOUT && (pending > 0 || Date.now() - changed < QUIET_TIME)) {
+      await pause(50);
+    }
+  };
+}
+
 /** Loads the page and goes down to its end screen by screen, as late pictures only load when they are near. */
 async function visit(page, url) {
+  const quiet = networkOf(page);
   await page.goto(url, { waitUntil: "load", timeout: LOAD_TIMEOUT });
   await page.evaluate(async () => {
     for (let top = 0; top < document.documentElement.scrollHeight; top += innerHeight) {
@@ -142,7 +169,7 @@ async function visit(page, url) {
       await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 20)));
     }
   });
-  await page.waitForLoadState("networkidle", { timeout: QUIET_TIMEOUT }).catch(() => undefined);
+  await quiet();
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
@@ -185,6 +212,29 @@ async function checkPage(
   }
 }
 
+/** The other checks ask for less motion, to be repeatable. This one lets films, scenes and sequences run. */
+async function movingProblems(browser, { address, viewport, ...source }) {
+  const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+  const foreign = new Set();
+  const received = new Map();
+  const problems = [];
+  await serveFromDist(context, { ...source, foreign, received });
+  const page = await context.newPage();
+  listen(page, address, problems);
+  try {
+    await visit(page, source.origin + address);
+    problems.push(
+      ...(await privacyProblems(address, page, context, foreign)),
+      ...weightProblems(address, received, viewport),
+    );
+  } catch (cause) {
+    problems.push(error("page-failed", address, cause.message.split("\n")[0]));
+  } finally {
+    await context.close();
+  }
+  return { problems };
+}
+
 /** Opens every page on a phone and a desktop screen. Returns problems and screenshot paths. */
 export async function browserProblems({
   origin,
@@ -204,7 +254,14 @@ export async function browserProblems({
       const sizes = VIEWPORTS.map((size) =>
         checkPage(browser, { ...size, address, screenshots, pictureLevel, origin, dist, files }),
       );
-      const checked = within(pageTimeout, Promise.all(sizes), "it keeps the browser busy without end");
+      const moving = VIEWPORTS.map(({ viewport }) =>
+        movingProblems(browser, { viewport, address, origin, dist, files }),
+      );
+      const checked = within(
+        pageTimeout,
+        Promise.all([...sizes, ...moving]),
+        `it did not finish in ${pageTimeout / 1000} s: something in it never stops, or this computer is busy; try once more with nothing else running`,
+      );
       results.push(
         ...(await checked.catch((cause) => {
           throw new WebmiaError(`${address} could not be checked: ${cause.message}`, { cause });
