@@ -34,7 +34,9 @@ export async function buildSite(directory, { preview = false } = {}) {
   });
   const dist = join(directory, "dist");
   const headers = headersFile(site.deploy.target);
-  await writeFile(join(dist, headers.path), headers.content);
+  if (headers) {
+    await writeFile(join(dist, headers.path), headers.content);
+  }
   const files = await listDist(dist);
   const build = {
     mode: preview ? "preview" : "production",

@@ -110,6 +110,8 @@ const sftp = z
 const deploy = z.discriminatedUnion("target", [
   z.strictObject({ target: z.literal("cloudflare"), custom_domain: z.boolean() }),
   z.strictObject({ target: z.literal("sftp"), sftp }),
+  // Uploaded by hand: webmia pack leaves it ready for each platform.
+  z.strictObject({ target: z.literal("files") }),
 ]);
 
 const siteFile = z

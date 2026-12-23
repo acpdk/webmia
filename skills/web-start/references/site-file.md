@@ -59,6 +59,13 @@ With `custom_domain: false`, `site.url` must be `https://<name>.<subdomain>.work
 `site.name` and `<subdomain>` is the account's, which the user finds in Cloudflare's dashboard under
 Workers & Pages.
 
+To upload it by hand anywhere else, with `webmia pack`:
+
+```yaml
+deploy:
+  target: files
+```
+
 For a host with SFTP, replace the last block:
 
 ```yaml

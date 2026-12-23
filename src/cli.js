@@ -5,6 +5,7 @@ import { buildSite } from "./build.js";
 import { deployCheck, deployRollback, deployUpload, deployVerify } from "./deploy/index.js";
 import { badInput, EXIT, failure, success, WebmiaError } from "./envelope.js";
 import { initSite } from "./init.js";
+import { packSite } from "./pack/index.js";
 import { legalWarnings, loadSite } from "./site-file.js";
 import { verifySite } from "./verify/index.js";
 
@@ -21,6 +22,7 @@ const COMMANDS = {
   validate: { usage: "validate", options: {}, run: validate },
   build: { usage: "build [--preview]", options: { preview: flag }, run: build },
   verify: { usage: "verify [--browser]", options: { browser: flag }, run: verify },
+  pack: { usage: "pack <platform|all>", options: {}, positionals: 1, run: packSite },
   "deploy check": { usage: "deploy check", options: {}, run: deployCheck },
   "deploy preview": {
     usage: "deploy preview [--adopt] [--yes]",

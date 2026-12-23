@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { buildSite } from "../../src/build.js";
 import { initSite } from "../../src/init.js";
+import { packSite } from "../../src/pack/index.js";
 import { run } from "../../src/process.js";
 import { browserProblems } from "../../src/verify/browser.js";
 import { requireVerified, verifySite } from "../../src/verify/index.js";
@@ -86,6 +87,21 @@ test("a finished site can be published", async () => {
   assert.deepEqual(report.problems, []);
   const verified = await requireVerified(site, "production");
   assert.equal(verified.hash, build.hash);
+});
+
+test("a verified site is packed for every platform, without the settings of another", async () => {
+  await buildSite(site);
+  await verifySite(site, { browser: true });
+  const { data } = await packSite(site, {}, ["all"]);
+  for (const { platform, folder, zip } of data.packages) {
+    const files = await readdir(join(site, folder), { recursive: true });
+    assert.ok(
+      files.some((path) => /(?:^|\/)privacy\/index\.html$/.test(path)),
+      platform,
+    );
+    assert.equal(files.includes("_headers"), ["cloudflare", "netlify"].includes(platform), platform);
+    assert.ok((await stat(join(site, zip))).size > 0);
+  }
 });
 
 test("an example site says so at the end of every page, and shares its picture", async () => {

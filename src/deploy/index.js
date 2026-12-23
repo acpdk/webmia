@@ -1,4 +1,4 @@
-import { WebmiaError } from "../envelope.js";
+import { badInput, WebmiaError } from "../envelope.js";
 import { legalWarnings, loadSite } from "../site-file.js";
 import { requireVerified } from "../verify/index.js";
 import { liveProblems } from "../verify/live.js";
@@ -7,13 +7,22 @@ import { sftp } from "./sftp.js";
 
 const ADAPTERS = { cloudflare, sftp };
 
+function adapterFor({ deploy: { target } }) {
+  if (target === "files") {
+    throw badInput("This site is uploaded by hand: deploy.target is files", {
+      next: ["webmia pack <platform>", "webmia deploy verify, once it is online"],
+    });
+  }
+  return ADAPTERS[target];
+}
+
 const again = (command) => [
   `Show the plan to the person. If they approve it: webmia deploy ${command} --yes`,
 ];
 
 export async function deployCheck(directory) {
   const site = await loadSite(directory);
-  const data = await ADAPTERS[site.deploy.target].check(directory, site);
+  const data = await adapterFor(site).check(directory, site);
   return { summary: `Ready to use ${site.deploy.target}`, data };
 }
 
@@ -21,7 +30,7 @@ export async function deployCheck(directory) {
 export async function deployUpload(directory, { preview, yes, adopt }) {
   const site = await loadSite(directory);
   const build = await requireVerified(directory, preview ? "preview" : "production");
-  const adapter = ADAPTERS[site.deploy.target];
+  const adapter = adapterFor(site);
   const command = `${preview ? "preview" : "publish"}${adopt ? " --adopt" : ""}`;
   const warnings = legalWarnings(site);
   if (!yes) {
@@ -40,7 +49,7 @@ export async function deployUpload(directory, { preview, yes, adopt }) {
 
 export async function deployRollback(directory, { preview, yes, to }) {
   const site = await loadSite(directory);
-  const adapter = ADAPTERS[site.deploy.target];
+  const adapter = adapterFor(site);
   const plan = await adapter.rollbackPlan(directory, site, { preview, to });
   if (!yes) {
     const command = `rollback${preview ? " --preview" : ""}${to ? ` --to ${to}` : ""}`;

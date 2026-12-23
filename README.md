@@ -5,7 +5,7 @@ any AI agent.
 
 You write one sentence. The agent works out what you mean, plans and writes every page, designs it, builds
 it in [Astro](https://astro.build), checks it in a real browser, and publishes it to Cloudflare or to your
-hosting over SFTP once you approve. Inspired by [ForjIA](https://github.com/acpdk/forjia), which does
+hosting over SFTP once you approve, or leaves it packed for any other platform. Inspired by [ForjIA](https://github.com/acpdk/forjia), which does
 the same for games.
 
 ## State
@@ -16,11 +16,11 @@ Version 0.1, the shortest complete path. What works:
 |---|---|
 | Skills | `web-start`, `site-strategy`, `copywriting`, `art-direction`, `astro-build`, `verify`, `deploy` |
 | Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered text at four widths, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
-| Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP |
+| Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP. A package ready to upload for Cloudflare, Netlify, Vercel, GitHub Pages, Firebase, Azure, Apache (cPanel, Plesk), nginx and IIS |
 | Law | One strict baseline for every country; no rules per country yet |
 
-What does not exist yet: shops, user accounts, contact forms, analytics, blogs, FTP, Vercel and
-Netlify. **Publishing to a real Cloudflare account has not been tested yet**, only against a stand-in
+What does not exist yet: shops, user accounts, contact forms, analytics, blogs, and uploading by itself
+to platforms other than Cloudflare and SFTP. **Publishing to a real Cloudflare account has not been tested yet**, only against a stand-in
 and Cloudflare's local server. See [docs/debt.md](docs/debt.md) and [docs/roadmap.md](docs/roadmap.md).
 
 ## Install
@@ -56,6 +56,7 @@ webmia verify --browser                   # check files and pages; save the repo
 webmia deploy preview --yes               # upload it to a preview address
 webmia build && webmia verify --browser   # the real version
 webmia deploy publish                     # show the plan; add --yes to publish
+webmia pack netlify                       # or leave a package to upload by hand; "all" for every platform
 webmia deploy verify                      # check the live site from outside
 webmia deploy rollback                    # go back; shows the plan first
 ```

@@ -40,7 +40,7 @@ ask nothing: decide, and list your choices at the end.
 | Where is the business, and in which countries are its customers? | The user's answer; there is no default | It is a real business and the country is not in what they said or have online |
 | Which email or telephone do customers use? | The user's answer | It is a real business and it is not in what they said or have online |
 | Is this how you see it? | Your brief, with what you assumed (recommended) / what they correct | *Always* for a real business, step 1; go on while they answer |
-| Where will it be published? | Cloudflare (recommended without a host: free plan, previews and rollback) / a host they already pay for, by SFTP | Step 8, unless they said it |
+| Where will it be published? | Cloudflare (recommended without a host: free plan, previews and rollback) / a host they already pay for, by SFTP / any other platform, with a package ready to upload | Step 8, unless they said it |
 
 Never guess the country of a real business from the language: Spanish, English, French or Arabic are
 spoken in many.

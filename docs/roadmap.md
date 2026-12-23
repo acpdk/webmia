@@ -16,7 +16,7 @@ both hosts.
 
 ## 0.3 More hosts and more languages
 
-- Vercel, Netlify and Windows.
+- Uploading by itself to Vercel and Netlify, and Windows.
 - Skills: `structured-data`, `geo`, `local-seo`, `multilingual`, `analytics`, `maintenance`,
   `domain-dns` and those the trials ask for.
 

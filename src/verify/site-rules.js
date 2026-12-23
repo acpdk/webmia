@@ -215,7 +215,7 @@ function completenessProblems({ site, pages }) {
 
 /** Files a host could run, or read as its own settings, never go online by accident. */
 function fileProblems({ site, files }) {
-  const { path: ownHeaders } = headersFile(site.deploy.target);
+  const ownHeaders = headersFile(site.deploy.target)?.path;
   return files
     .filter(({ path }) => path !== ownHeaders && !isPublishable(path))
     .map(({ path }) => error("file-type", `/${path}`, "is not a kind of file a static site publishes"));

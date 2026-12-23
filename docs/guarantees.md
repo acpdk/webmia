@@ -106,3 +106,8 @@ from them could still pass.
 ## G17. A site about an invented business says so on every page
 
 - Test: tests/verify.test.js::an example site says that it is one on every page
+
+## G18. The package of every platform asks for the same security headers
+
+- Test: tests/pack.test.js::every platform but GitHub Pages is told to send every security header and to cache assets
+- Test: tests/pack.test.js::on GitHub Pages each page carries the policy, and the domain is only named when it is their own
