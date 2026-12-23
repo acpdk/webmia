@@ -37,11 +37,11 @@ Uneven halves, with the picture leaving by the edge:
 Overlap that keeps the reading order in the HTML:
 
 ```css
-.oven > img { width: 100%; }
+.overlap > img { width: 100%; }
 @media (width >= 60rem) {
-  .oven > * { grid-row: 1; }
-  .oven > .wide { grid-column: column 1 / column 10; }
-  .oven > .detail { grid-column: column 8 / page-end; align-self: end; margin-bottom: -4rem; box-shadow: var(--shadow-high); }
+  .overlap > * { grid-row: 1; }
+  .overlap > .wide { grid-column: column 1 / column 10; }
+  .overlap > .detail { grid-column: column 8 / page-end; align-self: end; margin-bottom: -4rem; box-shadow: var(--shadow-high); }
 }
 ```
 

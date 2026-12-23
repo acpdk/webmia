@@ -57,7 +57,7 @@ test("the opening fills the width and leaves the next scene in sight", async () 
 
 test("the other compositions stack on a phone and share the row on a desktop", async () => {
   const scenes = {
-    workshop: `<figure>${picture(900, 600)}</figure><div class="words"><p>Words</p></div>`,
+    halves: `<figure>${picture(900, 600)}</figure><div class="words"><p>Words</p></div>`,
     steps: `<figure>${picture(900, 600)}</figure><ol><li>One</li><li>Two</li></ol>`,
   };
   for (const [name, content] of Object.entries(scenes)) {
@@ -70,12 +70,12 @@ test("the other compositions stack on a phone and share the row on a desktop", a
     const desktop = await measure({ ...scene, width: 1440, parts });
     assert.ok(desktop.boxes[1].left >= desktop.boxes[0].right, `${name} shares the row`);
   }
-  const oven = `<section class="section oven">${picture(1600, 900).replace("<img", '<img class="wide"')}
+  const overlap = `<section class="section overlap">${picture(1600, 900).replace("<img", '<img class="wide"')}
     ${picture(800, 600).replace("<img", '<img class="detail"')}</section>`;
   const parts = [".wide", ".detail"];
-  const phone = await measure({ width: 360, body: oven, parts });
+  const phone = await measure({ width: 360, body: overlap, parts });
   assert.ok(phone.boxes[1].top >= phone.boxes[0].bottom && phone.overflow === 0);
-  const desktop = await measure({ width: 1440, body: oven, parts });
+  const desktop = await measure({ width: 1440, body: overlap, parts });
   assert.ok(desktop.boxes[1].left < desktop.boxes[0].right && desktop.boxes[1].top < desktop.boxes[0].bottom);
 });
 

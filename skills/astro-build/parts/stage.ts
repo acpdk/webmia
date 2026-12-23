@@ -15,7 +15,7 @@ export interface Scene {
  *
  *     <div class="stage"><img src={poster} alt="…"><canvas aria-hidden="true"></canvas></div>
  *
- *     openStage(stage, () => import("./shoe-scene"));
+ *     openStage(stage, () => import("./scene"));
  *
  * The scene is downloaded when it comes near, rests while nobody sees it, and gets `data-live` once its
  * first frame is drawn: the styles then hide the picture. If anything fails, the picture stays or comes
