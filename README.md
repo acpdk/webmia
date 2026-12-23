@@ -3,8 +3,8 @@
 Skills and a command line that take a website from a first idea to a published, verified site, with
 any AI agent.
 
-You say what your business does. The agent asks the few questions that matter, writes the site in
-[Astro](https://astro.build), checks it in a real browser, and publishes it to Cloudflare or to your
+You write one sentence. The agent works out what you mean, plans and writes every page, designs it, builds
+it in [Astro](https://astro.build), checks it in a real browser, and publishes it to Cloudflare or to your
 hosting over SFTP once you approve. Inspired by [ForjIA](https://github.com/acpdk/forjia), which does
 the same for games.
 
@@ -14,8 +14,8 @@ Version 0.1, the shortest complete path. What works:
 
 | Part | What it does |
 |---|---|
-| Skills | `web-start`, `site-strategy`, `art-direction`, `astro-build`, `verify`, `deploy` |
-| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered text at four widths, parts of the template left undesigned, phone and desktop captures |
+| Skills | `web-start`, `site-strategy`, `copywriting`, `art-direction`, `astro-build`, `verify`, `deploy` |
+| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered text at four widths, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
 | Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP |
 | Law | One strict baseline for every country; no rules per country yet |
 

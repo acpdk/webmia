@@ -172,6 +172,47 @@ function weightProblems({ site, pages, files, contents }) {
   return problems;
 }
 
+/** An invented business must never be taken for a real one. */
+function exampleProblems({ site, pages }) {
+  const isMarked = (document) =>
+    document.elements.some(({ attrs, text }) => attrs["data-example"] !== undefined && text !== "");
+  return site.content === "example"
+    ? [...pages]
+        .filter(([, document]) => !isMarked(document))
+        .map(([address]) => error("example-notice", address, "does not say that the site is an example"))
+    : [];
+}
+
+// This project's own limit: a shorter page rarely answers the question it exists for.
+const FEWEST_WORDS = 80;
+
+const wordsIn = (text, language) =>
+  [...new Intl.Segmenter(language, { granularity: "word" }).segment(text)].filter(
+    ({ isWordLike }) => isWordLike,
+  ).length;
+
+/** What a complete site has and a hurried one forgets. Only warnings: a person may want it so. */
+function completenessProblems({ site, pages }) {
+  const warning = (rule, page, detail) => ({ rule, level: "warning", page, detail });
+  const thin = [...pages]
+    .filter(([address]) => address !== ERROR_PAGE)
+    .map(([address, document]) => [
+      address,
+      wordsIn(document.byName("main")[0]?.text ?? "", site.site.language),
+    ])
+    .filter(([, words]) => words < FEWEST_WORDS)
+    .map(([address, words]) =>
+      warning("thin-page", address, `has ${words} words; does it answer its question?`),
+    );
+  const isShared = pages.get("/")?.meta("og:image");
+  return isShared
+    ? thin
+    : [
+        ...thin,
+        warning("share-image", "/", "has no picture for shared links: add public/share.jpg, 1200 by 630"),
+      ];
+}
+
 /** Files a host could run, or read as its own settings, never go online by accident. */
 function fileProblems({ site, files }) {
   const { path: ownHeaders } = headersFile(site.deploy.target);
@@ -217,6 +258,8 @@ const RULES = [
   legalProblems,
   factProblems,
   draftProblems,
+  exampleProblems,
+  completenessProblems,
   linkProblems,
   weightProblems,
   fileProblems,

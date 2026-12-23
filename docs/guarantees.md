@@ -102,3 +102,7 @@ from them could still pass.
 - Test: tests/e2e/parts.test.js::a sequence follows the scroll, and rests for people who asked for less motion
 - Test: tests/e2e/parts.test.js::a scene that does not arrive, or breaks, leaves the picture and says why
 - Test: tests/e2e/parts.test.js::a scene waits for its model, and its clock stops for people who asked for less motion
+
+## G17. A site about an invented business says so on every page
+
+- Test: tests/verify.test.js::an example site says that it is one on every page

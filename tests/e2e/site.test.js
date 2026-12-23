@@ -38,6 +38,7 @@ async function finishDesign() {
   }
   const picture = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 6"><path d="M0 0h9v6H0z"/></svg>';
   await writeFile(join(site, "public/lead.svg"), picture);
+  await writeFile(join(site, "public/share.jpg"), "");
   await writeFile(
     join(site, "src/styles/home.css"),
     `.lead { width: 100%; } .section { padding-block: 0; }
@@ -56,15 +57,20 @@ const rules = (report) => [...new Set(report.problems.map((problem) => problem.r
 async function writePendingTexts() {
   for (const page of ["", "classes/", "privacy/", "legal-notice/"]) {
     const path = join(site, "src/pages", page, "index.astro");
-    await writeFile(path, (await readFile(path, "utf8")).replace(/\[\[PENDING:.*?\]\]/g, "Written text."));
+    await writeFile(
+      path,
+      (await readFile(path, "utf8")).replace(/\[\[PENDING:.*?\]\]/g, "Written text. ".repeat(45)),
+    );
   }
 }
+
+const WARNED = ["draft", "first-screen", "placeholder", "share-image", "thin-page"];
 
 test("a new site passes as a preview with its texts pending, but not for production", async () => {
   await buildSite(site, { preview: true });
   const preview = await verifySite(site, { browser: true });
   assert.equal(preview.report.passed, true, JSON.stringify(preview.report.problems));
-  assert.deepEqual(rules(preview.report).sort(), ["draft", "first-screen", "placeholder"]);
+  assert.deepEqual(rules(preview.report).sort(), WARNED);
   assert.equal(preview.report.screenshots.length, 10);
   assert.ok((await stat(preview.report.screenshots[0])).size > 0);
 
@@ -80,6 +86,18 @@ test("a finished site can be published", async () => {
   assert.deepEqual(report.problems, []);
   const verified = await requireVerified(site, "production");
   assert.equal(verified.hash, build.hash);
+});
+
+test("an example site says so at the end of every page, and shares its picture", async () => {
+  const siteFile = join(site, "site.yaml");
+  const real = await readFile(siteFile, "utf8");
+  await writeFile(siteFile, `${real}\ncontent: example\n`);
+  await buildSite(site);
+  const { report } = await verifySite(site);
+  assert.deepEqual(details(report, "example-notice"), []);
+  assert.deepEqual(details(report, "share-image"), []);
+  assert.match(await readFile(join(site, "dist/privacy/index.html"), "utf8"), /data-example.*invented/s);
+  await writeFile(siteFile, real);
 });
 
 test("the home page needs a picture, unless the site is only letters by choice", async () => {

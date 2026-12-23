@@ -6,17 +6,20 @@ import { exampleSite } from "./support/site.js";
 
 const LEGAL = '<a href="/privacy/">Privacy</a> <a href="/legal-notice/">Legal notice</a>';
 
+const WORDS = "word ".repeat(80);
+
 function html(page, { url, body = "", robots } = {}) {
   const index = robots ?? (page.index ? "index" : "noindex");
   return `<!doctype html><html lang="en"><head><title>${page.title}</title>
-    <meta name="viewport" content="width=device-width"><meta name="description" content="${page.description}">
+    <meta name="viewport" content="width=device-width">
+    <meta property="og:image" content="${url}/share.jpg"><meta name="description" content="${page.description}">
     <meta name="robots" content="${index}"><link rel="canonical" href="${url}${page.path}">
-    </head><body><h1>${page.title}</h1>${body}${LEGAL}</body></html>`;
+    </head><body><main><h1>${page.title}</h1>${body}${LEGAL}<p>${WORDS}</p></main></body></html>`;
 }
 
 /** Checks a clean built site after `change` edits its files. */
-async function check({ body, change = () => undefined, preview = false, facts } = {}) {
-  const site = await exampleSite((data) => Object.assign(data, facts && { facts }));
+async function check({ body, change = () => undefined, preview = false, facts, content = "real" } = {}) {
+  const site = await exampleSite((data) => Object.assign(data, { content }, facts && { facts }));
   const { url } = site.site;
   const built = Object.fromEntries(
     site.pages.map((page) => [
@@ -278,6 +281,37 @@ for (const [rule, change] of Object.entries(changes)) {
     assert.ok(rulesOf(await check({ change })).includes(rule));
   });
 }
+
+test("an example site says that it is one on every page", async () => {
+  const notice = "<p data-example>An example site.</p>";
+  const everywhere = (built) => {
+    for (const path of Object.keys(built).filter((name) => name.endsWith(".html"))) {
+      built[path] = built[path].replace("</main>", `</main>${notice}`);
+    }
+  };
+  assert.deepEqual(await check({ content: "example", change: everywhere }), []);
+  const forgotten = (built) => {
+    everywhere(built);
+    built["index.html"] = built["index.html"].replace(notice, "<p data-example></p>");
+  };
+  const problems = await check({ content: "example", change: forgotten });
+  assert.deepEqual(
+    problems.map(({ rule, page, level }) => [rule, page, level]),
+    [["example-notice", "/", "error"]],
+  );
+});
+
+test("warns about a page with hardly any text and a site without a picture to share", async () => {
+  const change = (built) => {
+    built["classes/index.html"] = built["classes/index.html"].replace(WORDS, "");
+    built["index.html"] = built["index.html"].replace('property="og:image"', 'property="x"');
+  };
+  const problems = await check({ change });
+  assert.deepEqual(
+    problems.map(({ rule, level }) => `${level} ${rule}`),
+    ["warning thin-page", "warning share-image"],
+  );
+});
 
 test("a preview that can be indexed is an error", async () => {
   const change = (built) => {

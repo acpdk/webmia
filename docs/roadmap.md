@@ -2,13 +2,13 @@
 
 ## 0.1 Shortest complete path (now)
 
-Six skills, Cloudflare and SFTP. Done when a real site has been published, checked and rolled back on
+Seven skills, Cloudflare and SFTP. Done when a real site has been published, checked and rolled back on
 both hosts.
 
 ## 0.2 Mandatory quality, design and words
 
 - Skills: `accessibility`, `performance`, `web-security`, `privacy-legal`, `visual-review`,
-  `technical-seo`, `copywriting`,
+  `technical-seo`,
   `honest-persuasion`, `forms`, `web-orchestrator`.
 - Country packs: required notices, languages, rights and deadlines, with sources and a review date.
 - FTPS, contact forms, an installer for other agents.

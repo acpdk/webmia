@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 
@@ -10,6 +10,7 @@ export interface Page {
 }
 
 export interface Site {
+  content?: "real" | "example";
   site: {
     title: string;
     description: string;
@@ -24,6 +25,11 @@ export interface Site {
 
 // webmia validates this file before every build.
 export const site: Site = parse(readFileSync(join(process.cwd(), "site.yaml"), "utf8"));
+
+export const isExample = site.content === "example";
+
+// 1200 by 630 px. What people see when they share a link to this site.
+export const shareImage = existsSync(join(process.cwd(), "public", "share.jpg")) ? "/share.jpg" : undefined;
 
 export const isPreview = process.env.WEBMIA_PREVIEW === "1";
 

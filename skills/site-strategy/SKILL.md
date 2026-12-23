@@ -44,10 +44,11 @@ recommended option and record it in your final summary.
    audience.
 2. **Goal and action.** One measurable goal and one action. Its label is a verb plus what happens:
    "Book a class", not "Submit" or "Learn more".
-3. **Pages.** List the visitor's questions in the order they arise: what is this, is it for me, why
+3. **Pages.** Start from the row of [references/site-types.md](references/site-types.md) for this kind of
+   site. List the visitor's questions in the order they arise: what is this, is it for me, why
    trust you, how much, what do I do now. Group them into pages. Drop any page whose purpose
    repeats another's. For each page write a unique `title`, a `description` that says what the
-   visitor finds, and its `purpose`.
+   visitor finds, and its `purpose`: the question it answers and its scenes in order.
 4. **Visual idea.** Find something true of this business and no other: a gesture, a material, a
    tool, a place. Write it in `design.idea`. In `avoid`, list the looks this trade always uses and
    the ones a model produces by default (see Defaults).
@@ -71,7 +72,7 @@ recommended option and record it in your final summary.
 - `webmia validate` exits with 0.
 - Swap the business name for a competitor's: if the home page message still fits, rewrite it.
 - Every page answers a different question, and each leads to the main action.
-- Every claim has a source the user gave.
+- Every claim has a source the user gave, or the site says `content: example`.
 
 ## Gotchas
 
@@ -83,5 +84,7 @@ recommended option and record it in your final summary.
 
 ## Resources
 
+- [references/site-types.md](references/site-types.md): pages and scenes for each kind of site. Read at step
+  3.
 - [references/legal-baseline.md](references/legal-baseline.md): rules for any country. Read at
   step 6.

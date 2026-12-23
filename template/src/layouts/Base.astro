@@ -4,7 +4,7 @@ import "../styles/base.css";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { labels } from "../lib/labels.ts";
-import { absolute, direction, isPreview, type Page, site } from "../lib/site.ts";
+import { absolute, direction, isExample, isPreview, type Page, shareImage, site } from "../lib/site.ts";
 
 interface Props {
   page: Page;
@@ -39,6 +39,16 @@ const jsonLd = JSON.stringify({
     <meta property="og:title" content={page.title} />
     <meta property="og:description" content={page.description} />
     <meta property="og:url" content={canonical} />
+    {
+      shareImage && (
+        <>
+          <meta property="og:image" content={absolute(shareImage)} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
     {page.path === "/" && <script is:inline type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body>
@@ -48,5 +58,6 @@ const jsonLd = JSON.stringify({
       <slot />
     </main>
     <Footer />
+    {isExample && <p class="example-notice" data-example>{labels.example}</p>}
   </body>
 </html>

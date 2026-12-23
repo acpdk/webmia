@@ -15,7 +15,7 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D9 | The template pins `css-select` 7.0.0, `css-what` 8.1.0 and `domutils` 4.1.2 over the versions Astro's SVG tool asks for | The older ones have known advisories; remove the pins when `svgo` updates | low | continuous |
 | D10 | Wrangler is used although Cloudflare now recommends its newer `cf` command | Wrangler's report file is documented and stable | low | 0.3 |
 | D11 | Every SFTP plan and upload downloads the files WebmIA owns to compare them, one at a time, and folders left empty are not removed | It is the only sure way to notice a change made on the server; slow above a few hundred files | low | 0.3 |
-| D12 | Pages are English or Spanish out of the box; other languages need their six labels translated | The check blocks publishing until they are | low | 0.2 |
+| D12 | Pages are English or Spanish out of the box; other languages need their seven labels translated | The check blocks publishing until they are | low | 0.2 |
 | D13 | Laboratory speed (LCP, CLS) is not measured, only weight | It needs a stable measure in CI | medium | 0.2 |
 | D14 | Files put back over SFTP get the server's default permissions, not the ones they had | It matters only for files with unusual permissions | low | 0.2 |
 | D15 | No merge queue: two pull requests are tested together only when the second is brought up to date by hand | GitHub offers it only to organizations | low | when it moves to one |

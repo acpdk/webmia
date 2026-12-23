@@ -1,17 +1,18 @@
 ---
 name: web-start
 description: >
-  Starts a new website from a first idea and leads it to a published site: asks the few questions
-  that matter, writes site.yaml, creates the project and hands each stage to the right skill. Use
-  when the user says "make me a website", "I need a landing page", "a site for my business" or
-  arrives with only an idea, or when a WebmIA site exists and the next step is unclear. Not for
+  Turns one sentence into a complete website: understands what the user means, completes what they did
+  not say, writes site.yaml, creates the project and leads it to a finished site, real or an example.
+  Use when the user says "make me a website", "a landing page for a surf school", "a template for
+  restaurants", "a site for my business" or arrives with only an idea, or when a WebmIA site exists and the next step is unclear. Not for
   changing an existing page (use astro-build) or uploading a finished site (use deploy).
 ---
 
 # Web start
 
-Turn an idea into a valid `site.yaml`, a project that builds, and a clear next step. The site file
-is the contract every other skill reads: what is not in it gets invented twice.
+Turn a sentence into a complete site: understood, planned, written, designed, built and checked. A small
+request does not mean a small site. The site file is the contract every other skill reads: what is not
+in it gets invented twice.
 
 ## When to use
 
@@ -30,31 +31,35 @@ content managers are outside WebmIA today: say so before starting.
 
 ## Decision points
 
-Ask in the user's language, in one round, with the recommended option first. When the user asked
-for the whole site without questions, take the recommended option and list your choices at the end.
+Ask in the user's language, in one round of three questions at most, with the recommended option first and
+what you will do if they do not answer. For an example site, or when the user wants the result at once,
+ask nothing: decide, and list your choices at the end.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What should a visitor do? | Contact you (recommended for services) / visit you / read or download something | *Always*, step 1 |
-| Where is the business, and in which countries are its customers? | The user's answer; there is no default | *Always*, step 1 |
-| Where will it be published? | Cloudflare (recommended without a host: free plan, previews and rollback) / a host they already pay for, by SFTP | Step 1 |
-| Which address will it have? | A domain they own (recommended) / the free `workers.dev` address | Step 1 |
+| Where is the business, and in which countries are its customers? | The user's answer; there is no default | It is a real business and the country is not in what they said or have online |
+| Which email or telephone do customers use? | The user's answer | It is a real business and it is not in what they said or have online |
+| Is this how you see it? | Your brief, with what you assumed (recommended) / what they correct | *Always* for a real business, step 1; go on while they answer |
+| Where will it be published? | Cloudflare (recommended without a host: free plan, previews and rollback) / a host they already pay for, by SFTP | Step 8, unless they said it |
 
-Never guess the country from the language: Spanish, English, French or Arabic are spoken in many.
+Never guess the country of a real business from the language: Spanish, English, French or Arabic are
+spoken in many.
 
 ## Workflow
 
-1. **Ask.** Only the table above and facts nobody can infer: business name, contact email, what is
-   sold, and which photos they have. Do not ask about frameworks, folders or file formats.
+1. **Understand.** Follow [references/brief.md](references/brief.md): read what the sentence means, decide
+   if it is a real business or an example, complete the rest and show the brief in one message. Do not
+   ask about style, frameworks, folders or file formats.
 2. **Plan.** Use `site-strategy` to fill in `strategy`, `pages` and `design`. Write in `facts` what the
    user told you, one fact per line and in their words, and show them the list: it is all the site may
-   claim.
+   claim. For `content: example`, write there the business you invented.
 3. **Write the site file** outside the new folder, from the [example](references/site-file.md),
-   which explains each field. Unknown facts stay as questions for the user, never as inventions.
+   which explains each field. Of a real
+   business, what nobody knows is left out, never invented.
 4. **Create.** `webmia init <folder> --answers <file>`, then `npm ci` in the folder. The command
    refuses a folder with content.
-5. **Give it a look** with `art-direction`: references, pictures and `design.md`. Then build the pages
-   with `astro-build`.
+5. **Write it** with `copywriting`: the words of every page, in `copy.md`. Then **give it a look** with
+   `art-direction`: references, pictures and `design.md`. Then build **all** the pages with `astro-build`.
 6. **Check** with `verify`, first as a preview.
 7. **Show it.** Use `deploy` for a preview address, or show the screenshots. Apply what the user
    asks and check again.
@@ -65,7 +70,8 @@ passing `.webmia/verify.json` to step 6, no preview seen by the user to step 7.
 
 ## Defaults
 
-- Four to six pages, legal pages included. One main action, the same on every page.
+- The pages its kind needs, normally five to nine plus the legal ones, all finished. One main action, the
+  same on every page.
 - No cookies, no analytics, no content from other companies. It is faster, and the strictest
   privacy rules then ask for no consent banner.
 - `legal.reviewed_by_professional: false` until the user says a professional reviewed the texts.
@@ -73,11 +79,17 @@ passing `.webmia/verify.json` to step 6, no preview seen by the user to step 7.
 ## Review gate
 
 - `webmia validate` exits with 0.
-- Every fact in `site.yaml` came from the user or is marked as pending; none is made up.
-- The operator's country and the audience's countries were answered by the user.
+- With `content: real`, every fact in `site.yaml` came from the user or from what they already publish, and
+  so did the countries. With `content: example`, no review, prize or certificate is invented.
+- Every page of `site.yaml` is written, designed and passes `webmia verify --browser` without warnings of
+  `thin-page` or `share-image`.
 
 ## Gotchas
 
+- Only the home page is good → the effort went there → an inner page gets its own opening, picture and
+  composition, and its captures are looked at too.
+- An example becomes a real business → change `content` to `real`, and replace every fact, contact and
+  picture: what stays would be a lie.
 - "Unknown field" from `validate` → the file is strict so that typos do not pass → use the names in
   the reference.
 - The address is not decided yet → `site.url` sets canonical links and the sitemap → use the
@@ -87,4 +99,5 @@ passing `.webmia/verify.json` to step 6, no preview seen by the user to step 7.
 
 ## Resources
 
+- [references/brief.md](references/brief.md): how to read a short request. Read at step 1.
 - [references/site-file.md](references/site-file.md): every field with an example. Read at step 3.
