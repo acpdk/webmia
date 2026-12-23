@@ -5,8 +5,9 @@ import { buildSite } from "./build.js";
 import { deployCheck, deployRollback, deployUpload, deployVerify } from "./deploy/index.js";
 import { badInput, EXIT, failure, success, WebmiaError } from "./envelope.js";
 import { initSite } from "./init.js";
+import { legalReport, legalWarnings } from "./legal/index.js";
 import { packSite } from "./pack/index.js";
-import { legalWarnings, loadSite } from "./site-file.js";
+import { loadSite } from "./site-file.js";
 import { verifySite } from "./verify/index.js";
 
 const flag = { type: "boolean", default: false };
@@ -20,6 +21,7 @@ const COMMANDS = {
     run: init,
   },
   validate: { usage: "validate", options: {}, run: validate },
+  legal: { usage: "legal", options: {}, run: async (directory) => legalReport(await loadSite(directory)) },
   build: { usage: "build [--preview]", options: { preview: flag }, run: build },
   verify: { usage: "verify [--browser]", options: { browser: flag }, run: verify },
   pack: { usage: "pack <platform|all>", options: {}, positionals: 1, run: packSite },

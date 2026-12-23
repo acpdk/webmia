@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { legalWarnings, parseSite } from "../src/site-file.js";
+import { legalWarnings } from "../src/legal/index.js";
+import { parseSite } from "../src/site-file.js";
 import { exampleSite, sftpDeploy, siteSource } from "./support/site.js";
 
 async function problemsOf(change) {
@@ -107,4 +108,8 @@ test("the legal warning goes away only after a professional review", async () =>
   });
   assert.equal(legalWarnings(await exampleSite()).length, 1);
   assert.equal(legalWarnings(reviewed).length, 0);
+  const example = await exampleSite((data) => {
+    data.content = "example";
+  });
+  assert.equal(legalWarnings(example).length, 0);
 });

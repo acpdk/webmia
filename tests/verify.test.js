@@ -6,6 +6,8 @@ import { exampleSite } from "./support/site.js";
 
 const LEGAL = '<a href="/privacy/">Privacy</a> <a href="/legal-notice/">Legal notice</a>';
 
+const OPERATOR = "Example Studio, hello@example.com. Secretaría Anticorrupción y Buen Gobierno.";
+
 const WORDS = "word ".repeat(80);
 
 function html(page, { url, body = "", robots } = {}) {
@@ -14,12 +16,22 @@ function html(page, { url, body = "", robots } = {}) {
     <meta name="viewport" content="width=device-width">
     <meta property="og:image" content="${url}/share.jpg"><meta name="description" content="${page.description}">
     <meta name="robots" content="${index}"><link rel="canonical" href="${url}${page.path}">
-    </head><body><main><h1>${page.title}</h1>${body}${LEGAL}<p>${WORDS}</p></main></body></html>`;
+    </head><body><main><h1>${page.title}</h1>${body}${LEGAL}<p>${OPERATOR}</p><p>${WORDS}</p></main></body></html>`;
 }
 
 /** Checks a clean built site after `change` edits its files. */
-async function check({ body, change = () => undefined, preview = false, facts, content = "real" } = {}) {
-  const site = await exampleSite((data) => Object.assign(data, { content }, facts && { facts }));
+async function check({
+  body,
+  change = () => undefined,
+  preview = false,
+  facts,
+  content = "real",
+  legal = {},
+} = {}) {
+  const site = await exampleSite((data) => {
+    Object.assign(data, { content }, facts && { facts });
+    Object.assign(data.legal, legal);
+  });
   const { url } = site.site;
   const built = Object.fromEntries(
     site.pages.map((page) => [
@@ -318,4 +330,33 @@ test("a preview that can be indexed is an error", async () => {
     built["index.html"] = built["index.html"].replace('content="noindex"', 'content="index"');
   };
   assert.deepEqual(rulesOf(await check({ change, preview: true })), ["robots"]);
+});
+
+test("the legal pages name the operator and, for each country, where to complain", async () => {
+  const edit = (path, from, to) => (built) => {
+    built[path] = built[path].replace(from, to);
+  };
+  const anonymous = edit("legal-notice/index.html", "Example Studio, hello@example.com.", "");
+  assert.deepEqual(rulesOf(await check({ change: anonymous })), ["legal-operator"]);
+  const silent = edit("privacy/index.html", "Secretaría Anticorrupción y Buen Gobierno", "un médico");
+  const legal = { operator_country: "MX", audience: ["GB"] };
+  const problems = await check({ change: silent, legal });
+  assert.deepEqual(rulesOf(problems), ["legal-authority"]);
+  assert.equal(problems.length, 2);
+  assert.deepEqual(
+    [...new Set((await check({ change: silent, preview: true })).map(({ level }) => level))],
+    ["warning"],
+  );
+});
+
+test("one authority is enough for the European Economic Area, by its name or by its address", async () => {
+  const naming = (words) => (built) => {
+    built["privacy/index.html"] = built["privacy/index.html"].replace("</main>", `<p>${words}</p></main>`);
+  };
+  const from = (operator_country) => ({ operator_country, audience: ["ES", "FR", "DE"] });
+  const spanish = '<a href="https://www.aepd.es/">AEPD</a>';
+  const french = "La CNIL";
+  assert.deepEqual(await check({ legal: from("ES"), change: naming(spanish) }), []);
+  assert.deepEqual(rulesOf(await check({ legal: from("ES"), change: naming(french) })), ["legal-authority"]);
+  assert.deepEqual(await check({ legal: from("MX"), change: naming(french) }), []);
 });

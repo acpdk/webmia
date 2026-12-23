@@ -14,10 +14,10 @@ Version 0.1, the shortest complete path. What works:
 
 | Part | What it does |
 |---|---|
-| Skills | `web-start`, `site-strategy`, `copywriting`, `art-direction`, `astro-build`, `verify`, `deploy` |
+| Skills | `web-start`, `site-strategy`, `copywriting`, `art-direction`, `astro-build`, `privacy-legal`, `verify`, `deploy` |
 | Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered text at four widths, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
 | Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP. A package ready to upload for Cloudflare, Netlify, Vercel, GitHub Pages, Firebase, Azure, Apache (cPanel, Plesk), nginx and IIS |
-| Law | One strict baseline for every country; no rules per country yet |
+| Law | One strict baseline for any country, plus the law, authority and duties of 68 countries, with sources. `verify` refuses a privacy page that does not say where to complain. Not legal advice |
 
 What does not exist yet: shops, user accounts, contact forms, analytics, blogs, and uploading by itself
 to platforms other than Cloudflare and SFTP. **Publishing to a real Cloudflare account has not been tested yet**, only against a stand-in
@@ -56,6 +56,7 @@ webmia verify --browser                   # check files and pages; save the repo
 webmia deploy preview --yes               # upload it to a preview address
 webmia build && webmia verify --browser   # the real version
 webmia deploy publish                     # show the plan; add --yes to publish
+webmia legal                              # what each country of site.yaml asks for
 webmia pack netlify                       # or leave a package to upload by hand; "all" for every platform
 webmia deploy verify                      # check the live site from outside
 webmia deploy rollback                    # go back; shows the plan first

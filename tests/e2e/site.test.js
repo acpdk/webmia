@@ -60,12 +60,15 @@ async function writePendingTexts() {
     const path = join(site, "src/pages", page, "index.astro");
     await writeFile(
       path,
-      (await readFile(path, "utf8")).replace(/\[\[PENDING:.*?\]\]/g, "Written text. ".repeat(45)),
+      (await readFile(path, "utf8"))
+        .replace(/\[\[PENDING: where to complain.*?\]\]/g, "Secretaría Anticorrupción y Buen Gobierno")
+        .replace(/\[\[PENDING: heading.*?\]\]/g, "Written heading")
+        .replace(/\[\[PENDING:.*?\]\]/g, "Written text. ".repeat(45)),
     );
   }
 }
 
-const WARNED = ["draft", "first-screen", "placeholder", "share-image", "thin-page"];
+const WARNED = ["draft", "first-screen", "legal-authority", "placeholder", "share-image", "thin-page"];
 
 test("a new site passes as a preview with its texts pending, but not for production", async () => {
   await buildSite(site, { preview: true });

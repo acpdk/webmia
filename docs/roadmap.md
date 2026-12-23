@@ -7,10 +7,10 @@ both hosts.
 
 ## 0.2 Mandatory quality, design and words
 
-- Skills: `accessibility`, `performance`, `web-security`, `privacy-legal`, `visual-review`,
+- Skills: `accessibility`, `performance`, `web-security`, `visual-review`,
   `technical-seo`,
   `honest-persuasion`, `forms`, `web-orchestrator`.
-- Country packs: required notices, languages, rights and deadlines, with sources and a review date.
+- More countries, and the rules of each trade (health, finance, food).
 - FTPS, contact forms, an installer for other agents.
 - Trial: a local business, a professional and a digital product, with and without the skills.
 

@@ -59,7 +59,8 @@ spoken in many.
 4. **Create.** `webmia init <folder> --answers <file>`, then `npm ci` in the folder. The command
    refuses a folder with content.
 5. **Write it** with `copywriting`: the words of every page, in `copy.md`. Then **give it a look** with
-   `art-direction`: references, pictures and `design.md`. Then build **all** the pages with `astro-build`.
+   `art-direction`: references, pictures and `design.md`. Then build **all** the pages with `astro-build`, and
+   the legal ones with `privacy-legal`.
 6. **Check** with `verify`, first as a preview.
 7. **Show it.** Use `deploy` for a preview address, or show the screenshots. Apply what the user
    asks and check again.

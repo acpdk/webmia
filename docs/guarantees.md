@@ -111,3 +111,9 @@ from them could still pass.
 
 - Test: tests/pack.test.js::every platform but GitHub Pages is told to send every security header and to cache assets
 - Test: tests/pack.test.js::on GitHub Pages each page carries the policy, and the domain is only named when it is their own
+
+## G19. The legal pages say who answers for the site and where to complain in each known country
+
+- Test: tests/verify.test.js::the legal pages name the operator and, for each country, where to complain
+- Test: tests/verify.test.js::one authority is enough for the European Economic Area, by its name or by its address
+- Test: tests/legal.test.js::webmia legal lists each country once and says which ones nobody has looked up

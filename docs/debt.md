@@ -6,7 +6,7 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 |---|---|---|---|---|
 | D1 | Cloudflare publishing has run only against a stand-in for Wrangler, a dry run and its local server. Whether a preview can be uploaded before the first publication is not documented | It needs a real account and the owner's approval | high | 0.1 |
 | D2 | SFTP has run only against a test server in the same process, without `posix-rename`. `.htaccess` ran on an Apache of our own, not on a hosting company's | It needs a real host | high | 0.1 |
-| D3 | No rules per country: the command warns, and the skill tells the agent to look up each country | Each country needs sources and a review date | high | 0.2 |
+| D3 | 68 countries have rules; the rest are named in a warning, and the skill says how to look them up. What is known is a summary of guides and official pages, not a lawyer's reading, and nothing notices when a law changes. The meaning of the legal texts is not checked, only the operator and the authority | Laws change, and a program cannot judge a legal text | high | 0.2 |
 | D4 | The skills have not been compared with and without, on the same site | It needs several runs with a model | medium | 0.2 |
 | D5 | Windows is not supported: `npm` and `npx` cannot start there without a shell | Starting them safely needs its own code and CI | medium | 0.3 |
 | D6 | FTP and FTPS are not supported | Cheap hosts still offer only that; FTPS needs another library | medium | 0.2 |

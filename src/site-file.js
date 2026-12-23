@@ -213,14 +213,3 @@ export async function readSite(path) {
 }
 
 export const loadSite = (directory) => readSite(join(directory, SITE_FILE));
-
-/** What a person must still settle before the site is legally safe where it operates. */
-export function legalWarnings({ legal: rules }) {
-  if (rules.reviewed_by_professional) {
-    return [];
-  }
-  const audience = rules.audience === "worldwide" ? "any country" : rules.audience.join(", ");
-  return [
-    `Legal texts have not been reviewed by a professional for ${rules.operator_country} (operator) and ${audience} (audience). WebmIA has no country rules yet, only a strict common baseline.`,
-  ];
-}

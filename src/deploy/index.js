@@ -1,5 +1,6 @@
 import { badInput, WebmiaError } from "../envelope.js";
-import { legalWarnings, loadSite } from "../site-file.js";
+import { legalWarnings } from "../legal/index.js";
+import { loadSite } from "../site-file.js";
 import { requireVerified } from "../verify/index.js";
 import { liveProblems } from "../verify/live.js";
 import { cloudflare } from "./cloudflare.js";
