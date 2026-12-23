@@ -2,7 +2,7 @@
 
 ## 0.1 Shortest complete path (now)
 
-Seven skills, Cloudflare and SFTP. Done when a real site has been published, checked and rolled back on
+Eight skills, Cloudflare and SFTP. Done when a real site has been published, checked and rolled back on
 both hosts.
 
 ## 0.2 Mandatory quality, design and words
