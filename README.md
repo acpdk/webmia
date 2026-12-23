@@ -3,6 +3,9 @@
 Skills and a command line that take a website from a first idea to a published, verified site, with
 any AI agent.
 
+> **Almost all of WebmIA was written by language models**: its code, tests, skills and documents. Read
+> [what that means](#what-that-means-for-you) before you rely on it.
+
 You write one sentence. The agent works out what you mean, plans and writes every page, designs it, builds
 it in [Astro](https://astro.build), checks it in a real browser, and publishes it to Cloudflare or to your
 hosting over SFTP once you approve, or leaves it packed for any other platform. Inspired by [ForjIA](https://github.com/acpdk/forjia), which does
@@ -15,13 +18,41 @@ Version 0.1, the shortest complete path. What works:
 | Part | What it does |
 |---|---|
 | Skills | `web-start`, `site-strategy`, `copywriting`, `art-direction`, `astro-build`, `privacy-legal`, `verify`, `deploy` |
-| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered text at five widths, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
+| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered text at seven widths, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
 | Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP. A package ready to upload for Cloudflare, Netlify, Vercel, GitHub Pages, Firebase, Azure, Apache (cPanel, Plesk), nginx and IIS |
 | Law | One strict baseline for any country, plus the law, authority and duties of 68 countries, with sources. `verify` refuses a privacy page that does not say where to complain. Not legal advice |
 
 What does not exist yet: shops, user accounts, contact forms, analytics, blogs, and uploading by itself
 to platforms other than Cloudflare and SFTP. **Publishing to a real Cloudflare account has not been tested yet**, only against a stand-in
 and Cloudflare's local server. See [docs/debt.md](docs/debt.md) and [docs/roadmap.md](docs/roadmap.md).
+
+## Principles
+
+Four pillars, in this order. They are goals, not promises: what holds today is in the
+[guarantees](docs/FOUNDATIONS.md#what-is-guaranteed), each with its tests, and every gap in the
+[known debt](docs/debt.md).
+
+1. **Safe for the visitor and the owner.** Nothing goes online unverified or without approval, and it can be undone.
+2. **Private and accessible for anyone, anywhere.** No cookies, no trackers, no country taken for granted.
+3. **Honest.** No invented facts, and no claims about checks that did not run.
+4. **Distinctive and light.** Each site has its own idea and works on a modest phone.
+
+Solidity comes before features: every shortcut is written down, and the critical ones go first.
+
+## What that means for you
+
+- **Nobody outside the project has audited it**, and nobody has read every line by hand.
+- **Tools check what a review cannot.** Every change goes through tests against hostile servers and files, random
+  input, a browser, and code broken on purpose to see whether the tests notice.
+  [What each tool covers](docs/FOUNDATIONS.md#what-each-tool-covers), and what it does not, is listed.
+- **Its limits are public**: the [debt](docs/debt.md) and [how much it takes](docs/limits.md) of each thing.
+- **Look at your site before you publish it.** The command stops what a machine can see; you answer for the rest.
+
+## Help
+
+Try it and say what got in the way, publish to a real host, or break one of its guarantees:
+[CONTRIBUTING.md](CONTRIBUTING.md) says where to start. Security problems go in
+[private](SECURITY.md).
 
 ## Install
 
@@ -74,12 +105,22 @@ npm run ci:fast    # lint, repository checks and tests, without network
 npm run ci:full    # adds coverage, known vulnerabilities and a whole site in a browser
 ```
 
+| Checks | When |
+|---|---|
+| `ci-fast` | Every pull request: lint, repository checks, tests, packages and secrets |
+| `ci-full` | Every pull request and every night: a site in a browser, coverage, and each changed line broken on purpose |
+| `nightly` | Every night: long random tests, and all the code broken on purpose |
+
+Nothing reaches `main` without the first two. [docs/ci.md](docs/ci.md) explains them.
+
 | Folder | Content |
 |---|---|
 | `src/` | The command: `verify/` has the checks, `deploy/` the hosts |
 | `template/` | The Astro project that `webmia init` copies |
 | `skills/` | The skills |
-| `docs/` | [Foundations](docs/FOUNDATIONS.md), [guarantees](docs/guarantees.md), [debt](docs/debt.md), [roadmap](docs/roadmap.md), [dependencies](docs/dependencies.md), [how to write a skill](docs/AUTHORING.md), [checks and rules](docs/ci.md) |
+| `tests/` | Unit tests; `fuzz/` has the random ones and `e2e/` those in a browser |
+| `scripts/` | The checks of the repository |
+| `docs/` | [Foundations](docs/FOUNDATIONS.md) with the guarantees, [limits](docs/limits.md), [debt](docs/debt.md), [roadmap](docs/roadmap.md), [dependencies](docs/dependencies.md), [how to write a skill](docs/AUTHORING.md), [checks and rules](docs/ci.md) |
 
 ## License
 

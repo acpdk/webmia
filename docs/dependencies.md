@@ -4,7 +4,8 @@ Those used directly are pinned to an exact version, and the lock files pin the r
 the repository. `npm install -g` ignores lock files, so there the packages under them follow their own ranges.
 `npm run age` fails when a package, direct or not, was published less
 than 7 days before it is added, and `npm run check` when it does not come from the npm registry
-or its license is not on the list of `scripts/check-dependencies.js`.
+or its license is not on the list of `scripts/check-dependencies.js`. It also fails when a package that runs something on
+install is not on the list of `scripts/checks/packages.js`: there are three, and none needs to run.
 
 | Package | License | Why |
 |---|---|---|
@@ -15,6 +16,8 @@ or its license is not on the list of `scripts/check-dependencies.js`.
 | `axe-core` | MPL-2.0 | Accessibility rules; used unmodified |
 | `ssh2-sftp-client` (with `ssh2`) | Apache-2.0 (MIT) | SFTP; Node.js has none |
 | `@biomejs/biome` (development) | MIT OR Apache-2.0 | Lint and format |
+| `fast-check` (development) | MIT | Random cases, reduced to the smallest one that fails |
+| `@stryker-mutator/core`, `@stryker-mutator/tap-runner` (development) | Apache-2.0 | Breaks the code on purpose to see whether a test notices. It brings some 200 packages, all from the npm registry and none installed with WebmIA; three are pinned to newer versions, see D31 in [debt.md](debt.md). One of them, `caniuse-lite`, is data under CC-BY-4.0 |
 
 Run when needed, not installed: `wrangler` 4.173.1 (MIT OR Apache-2.0), to publish on Cloudflare.
 
