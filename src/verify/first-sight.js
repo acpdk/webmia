@@ -60,8 +60,8 @@ export async function scriptedTextProblems(address, page, { html, language }) {
   const sent = folded(html.elements.find(({ name }) => name === "body")?.text ?? "");
   const segments = new Intl.Segmenter(language, { granularity: "word" }).segment(shown);
   const words = [...segments].filter(({ isWordLike, segment }) => isWordLike && /\p{L}{2}/u.test(segment));
-  const added = [...new Set(words.map(({ segment }) => folded(segment)))].filter(
-    (word) => !sent.includes(word),
+  const added = [...new Set(words.map(({ segment }) => segment))].filter(
+    (word) => !sent.includes(folded(word)),
   );
   const detail = `${added.length} different words exist only once a script has run, such as: ${added.slice(0, SHOWN).join(", ")}`;
   return added.length > FEW_WORDS ? [{ rule: "scripted-text", level: "warning", page: address, detail }] : [];

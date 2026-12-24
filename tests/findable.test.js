@@ -141,6 +141,7 @@ test("finds a box that comes ticked in a form, and leaves other controls alone",
 
 test("a text says a phrase with other endings, accents and order, in any script", () => {
   assert.ok(says("Las PANADERIAS de Zamora", "panadería"));
+  assert.ok(says("GROSSE AUSWAHL", "große Auswahl"));
   assert.ok(says("Jamon", "jamón") && says("A shop of wine", "Wine shop"));
   assert.ok(says("Family matters: lawyers", "Lawyer for families"));
   assert.ok(!says("Family matters", "Family lawyer"));

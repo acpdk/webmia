@@ -66,12 +66,12 @@ export function accessibleName(element, document) {
   return [element.attrs["aria-label"] ?? "", ...fromIds, element.text, ...images, ...titles].join(" ").trim();
 }
 
-/** Letters without case, accents or spaces: how two texts are compared. */
+/** Letters without case, accents or spaces: how two texts are compared. In capitals, as ß has two there. */
 export const folded = (text) =>
   text
     .normalize("NFD")
     .replace(/[\p{M}\s\u00ad\u200b]/gu, "")
-    .toLowerCase();
+    .toUpperCase();
 
 /** Whether a text says `phrase`, in any order and with other endings: "lawyers" for "lawyer". */
 export function says(text, phrase) {
