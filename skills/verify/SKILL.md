@@ -57,7 +57,8 @@ There is no option to skip a check. If a check is wrong, report it as a bug in W
      `facts`. The command compares only numbers: "handmade", "family-run" or "the oldest in town" pass
      it. What has no entry is asked or removed.
 6. **Report** in the user's language: what passed, what you looked at yourself, what nobody has
-   checked (screen readers, real phones, legal texts).
+   checked (screen readers, real phones, legal texts), and the six decisions of `data.decisions`, a line
+   each. Read the page around the words that prove each one: the command only knows that they are there.
 
 ## Review gate
 
