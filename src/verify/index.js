@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { currentBuild, readState, STATE_DIRECTORY, writeState } from "../build.js";
+import { STRUCTURES } from "../draw.js";
 import { badInput, WebmiaError } from "../envelope.js";
 import { legalWarnings } from "../legal/index.js";
 import { loadSite } from "../site-file.js";
@@ -36,7 +37,9 @@ export function staticProblems({ site, files, contents, preview }) {
 }
 
 function pictureLevel(site, mode) {
-  if (site.design.imagery === "type") return undefined;
+  const { imagery, structure } = site.design;
+  const opensWithout = structure !== undefined && STRUCTURES[structure].opensWith !== "picture";
+  if (imagery === "type" || opensWithout) return undefined;
   return mode === "preview" ? "warning" : "error";
 }
 
@@ -81,7 +84,8 @@ export async function verifySite(directory, { browser = false, page } = {}) {
     passed,
     hash,
     site_file,
-    pages: addresses.length,
+    pages: page ? 1 : addresses.length,
+    not_opened: page ? addresses.length - 1 : 0,
     problems,
     screenshots,
   };

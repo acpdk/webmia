@@ -45,7 +45,8 @@ pages:                            # the home page and both legal pages are requi
     index: false
 design:
   idea: <Something true of this business and no other.>   # one sentence every visual choice follows
-  imagery: photos                 # photos, renders, illustration, or type for only letters
+  structure: <index>              # from the hand taken of `webmia draw`: how the home page is made
+  imagery: photos                 # photos; renders; illustration for any drawing, engraving, inks or plan; type for only letters
   avoid:
     - Identical cards in a row
 legal:

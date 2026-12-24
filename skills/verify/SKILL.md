@@ -46,7 +46,8 @@ There is no option to skip a check. If a check is wrong, report it as a bug in W
    fault in the layout. Then build and check again.
 4. **Look.** Open every screenshot in `.webmia/screenshots/screens/`, one per screen of each page. Look for text over images, cut words,
    lonely elements, empty areas and anything `design.avoid` lists. The first screens at
-   320, 720, 960, 1920 and 2560 px are there too. If the look review in `design.md` is older than this build,
+   320, 720, 960, 1920 and 2560 px are there too, and `-moved-first` and `-moved-last`, with every slider, option
+   and folded answer moved to each end: read there whether words and picture still agree. If the look review in `design.md` is older than this build,
    repeat it.
 5. **By hand**, because no tool sees it:
    - Tab through each page: the focus is visible, in reading order, and never trapped.

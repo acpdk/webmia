@@ -2,24 +2,28 @@
 
 Last verified: 2026-12-22. "Common practice" marks advice without a source.
 
-A page people remember lets them do something that belongs to its subject: turn the
-thing, compare before and after, go through a day or a place. Decide this together with the composition, not
-after it.
+A page people remember lets them do something that belongs to its subject. Decide it together with the structure, not
+after it: in many structures it is the structure itself, and nothing has to be added.
 
 ## Choose the signature
 
 Write in `design.md`, before any code: **what people do, what changes, and what they understand
 because of it.** If the third part is empty, it is decoration: choose another.
 
+Start from the "answer" of the hand. The table gives others for when it does not serve these visitors. A slider is one way
+among many, and the one a model takes every time: use it only for something that really has every value in between.
+
 | What the visitor wants to know | Signature | Built with |
 |---|---|---|
-| What is it like from every side? | It turns with a slider or with the scroll | `stage` with Three.js, or `frames` with a slider or the scroll |
+| What is it like from every side? | It turns with a drag, with buttons or with the scroll | `stage` with Three.js, or `frames` |
 | What is inside, how does it work? | It opens or comes apart with the scroll, and each part is named | `frames`, or `stage` |
-| What difference does it make? | Before and after with a slider | `range` and `clip-path` |
+| What difference does it make? | Before and after, held down or side by side | A button, `clip-path` |
 | What would mine be like? | Colour, size or parts to choose, and the picture and the price answer | Radio buttons, `stage` or pictures |
-| How much, how long, how many? | A calculator whose result is drawn, not only written | Fields and `<output>` |
-| What is a day, a season, a trip there like? | A line of time that changes light, picture and words | `range` |
-| Which one is for me? | A list that filters and rearranges itself | `document.startViewTransition` |
+| How much, how long, how many? | A calculator whose result is drawn, or a sentence with blanks to fill | Fields and `<output>` |
+| What is a day, a season, a trip there like? | The real hour of now chooses the picture and the words, and people can go to another | Links, `Intl.DateTimeFormat` |
+| Which one is for me? | Two or three questions, or a list that filters and rearranges itself | Radio buttons, `document.startViewTransition` |
+| Where is each thing? | A plan whose places open | Links over an SVG, `<dialog>` |
+| What is there that I did not expect? | Pieces to find over the site, and something in return | Buttons. It keeps nothing between visits |
 | Who are they, what have they done? | A reel to drag, whose piece opens and becomes its own page | `scroll-snap`, `view-transition-name` |
 | How does it feel? | Light, depth or material that answers the pointer | `pointer` |
 | What does it sound like? | Something to play, with sound only after a press | Web Audio |
@@ -28,26 +32,6 @@ The parts are in `astro-build`, folder `parts/`, with their use written in each 
 
 One signature, and two or three small answers around it: a menu that opens with character, a row that
 shows its picture, a form that confirms in the site's voice. Ten effects cancel each other.
-
-## Choose a direction, and change it
-
-Sites made one after another end up alike. Before deciding, look at the last sites made for this user,
-or in this session, if there are any, and take a direction that differs in **three or more columns**. The directions
-are starting points: the subject decides, and mixing two is fine.
-
-| Direction | Composition | Type | Light and colour | Signature | Suits |
-|---|---|---|---|---|---|
-| **Object in space** | One object, alone, fills the screen; words around it | Precise sans, few sizes | Studio light, one material colour | Turn, open, configure | Product, hardware, craft |
-| **Film** | Full pictures, slow, words over quiet areas | Wide or condensed, sparse | Natural light, graded alike | Scroll moves through a day or a place | Hotel, travel, food, cause |
-| **Editorial** | Uneven columns, captions, large initial pictures | Serif with character, three text sizes | Paper and ink, one ink more | Pictures that open, notes in the margin | Magazine, studio, museum, winery |
-| **Poster** | Letters are the picture, cut and overlapping | One display face, enormous | Two or three flat inks | Letters that react or rearrange | Event, festival, music, launch |
-| **Tool** | The useful thing is the first screen, already working | Neutral, tabular figures | Quiet, colour only for data | Change a value, see it drawn | Calculator, software, service with a price |
-| **Collage** | Cut-outs at different depths, crossing scenes | Mixed on purpose, by hand if licensed | Print colours, real shadows | Pieces to move, layers that part | Fashion, children, bar, culture |
-| **World** | A scene to explore, with places that are pages | Friendly, few words | A light of its own, a time of day | Move about; a plain list goes to the same places | Game, brand, education |
-| **Archive** | A dense grid or index of real pieces | Small, exact, one large size | Almost no colour: the pieces bring it | Filter, sort, preview on a row | Photographer, architect, shop, collection |
-| **Swiss** | Strict grid, large margins, numbers and rules that inform | One grotesque, sharp jumps in size | White or one full colour | Exact transitions of the grid | Company, architecture, report |
-
-Write the direction in `design.md`, and the three columns that change from the last site.
 
 ## Conditions for every interaction
 

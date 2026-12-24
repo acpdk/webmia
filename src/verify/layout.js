@@ -236,10 +236,13 @@ async function suspectsInPage(page, letters) {
   return { suspects: await reallyThere(suspects), faint: await reallyThere(faint) };
 }
 
-/** A bar fixed to the screen covers a letter only at one point of the scroll: looks again in the middle. */
-async function lettersCoveredAnywhere(page, suspects) {
+/**
+ * A bar fixed to the screen crosses a letter only at one point of the scroll: looks again in the middle, and keeps
+ * those that are still `unchanged` or `faint` there.
+ */
+async function stillInMiddle(page, suspects, kind) {
   const { height } = page.viewportSize();
-  const covered = [];
+  const kept = [];
   for (let rest = suspects; rest.length > 0; ) {
     const [first] = rest;
     const top = await page.evaluate((y) => {
@@ -249,12 +252,12 @@ async function lettersCoveredAnywhere(page, suspects) {
     const isInMiddle = (letter) =>
       letter === first ||
       (letter.y >= top + height / 3 && letter.y + letter.height <= top + (height * 2) / 3);
-    const { unchanged } = await compareInk(page, { top, letters: rest.filter(isInMiddle) });
-    covered.push(...unchanged);
+    const found = await compareInk(page, { top, letters: rest.filter(isInMiddle) });
+    kept.push(...found[kind]);
     rest = rest.filter((letter) => !isInMiddle(letter));
   }
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  return covered;
+  return kept;
 }
 
 /** Compares the page with and without its letters: where nothing changes, nobody can read them. */
@@ -268,9 +271,10 @@ async function unreadableWords(page, words) {
       needs: word.needs,
     })),
   );
-  const { suspects, faint } = await suspectsInPage(page, letters);
-  const covered = await lettersCoveredAnywhere(page, suspects);
-  const textOf = (found) => [...new Set(found.map((letter) => words[letter.word].text))];
+  const found = await suspectsInPage(page, letters);
+  const covered = await stillInMiddle(page, found.suspects, "unchanged");
+  const faint = await stillInMiddle(page, found.faint, "faint");
+  const textOf = (chosen) => [...new Set(chosen.map((letter) => words[letter.word].text))];
   const lost = textOf(faint.filter(({ middle, needs }) => middle < needs));
   return { covered: textOf(covered), lost, busy: textOf(faint).filter((text) => !lost.includes(text)) };
 }
@@ -294,6 +298,13 @@ function scrollsInside() {
 function coveredControls() {
   const controls = document.querySelectorAll("a[href], button, input, select, textarea, summary");
   const names = [];
+  /** Bringing a control into sight also moves the boxes that scroll, and the captures come later. */
+  const scrolled = [...document.body.querySelectorAll("*")]
+    .filter(
+      ({ scrollWidth, clientWidth, scrollHeight, clientHeight }) =>
+        scrollWidth > clientWidth || scrollHeight > clientHeight,
+    )
+    .map((box) => [box, box.scrollLeft, box.scrollTop]);
   /** The smallest target that WCAG 2.2 accepts. */
   const SMALLEST = 24;
   /** The centre of the part on the screen, or nothing when that part is too small to press. */
@@ -329,6 +340,7 @@ function coveredControls() {
       );
     }
   }
+  for (const [box, left, top] of scrolled) box.scrollTo({ left, top, behavior: "instant" });
   scrollTo({ top: 0, behavior: "instant" });
   return names;
 }

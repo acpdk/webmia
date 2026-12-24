@@ -43,10 +43,13 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 
 1. **Voice.** In `copy.md`, in the site's folder, write: who speaks, to whom, three features of how they
    speak, five words they use, five they never would, and formal or informal "you".
-2. **Opening of the home page.** Write ten headings by different routes: the result, the doubt, the
-   object, the place, the price, what it is not. Choose the one a competitor could not sign. Under it,
-   one or two sentences with what, for whom and where.
-3. **Every page, whole,** in `copy.md`, in the order of its scenes: heading, text, button, captions. Follow
+2. **Opening of the home page.** Its form is the "heading" of the hand taken from `webmia draw`: a sign, a name, a figure, a
+   question, an instruction, a caption, a list or a paragraph. Write ten of that form and choose the one a competitor could not sign.
+   What, for whom and where are in sight beside it. A heading that is clever before it is clear is the habit of a
+   machine: no aphorisms, no wordplay with the trade, no "X that Y" in two halves.
+3. **The skeleton of every page** in `copy.md`: its opening, whole, and the heading and the one thing each part has to
+   say. The home page is written whole, in the form of its structure: a list is written as rows, a document as clauses, a board as today. The text of the other parts is written in the page itself,
+   in the same voice, so that nothing is written twice. Follow
    [references/craft.md](references/craft.md). Each heading alone must tell the page to someone who only
    reads headings.
 4. **Small texts**: buttons, form labels, empty and error states, the 404 page, `alt` texts, and `title` and
@@ -69,12 +72,12 @@ Another language is written again from the voice and the facts, not translated l
 
 ## Review gate
 
-- `copy.md` holds the text of every page of `site.yaml` but the legal ones. Once the pages are built they are
-  the ones that count: small changes go there, and are not copied back.
+- `copy.md` holds the voice, the whole home page, and the opening and headings of every other page but the legal ones, and was written
+  before the layout. Once the pages are built they are the ones that count: changes are not copied back.
 - `webmia verify` gives no `thin-page`, `unconfirmed-number` or `placeholder`.
 - A search in `copy.md` for the empty phrases of [references/craft.md](references/craft.md) finds none.
 - With the name of the business covered, someone who did not write it says from the home page what it sells,
-  to whom and where. Write their answer in `copy.md`.
+  to whom and where. With nobody to ask, answer using only the words of the first screen, and say that it was you.
 
 ## Gotchas
 

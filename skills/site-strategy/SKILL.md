@@ -50,7 +50,7 @@ recommended option and record it in your final summary.
    trust you, how much, what do I do now. Group them into pages. Drop any page whose purpose
    repeats another's. For each page write a unique `title`, a `menu` label of one
    to three words if it goes in the menu, a `description` that says what the
-   visitor finds, and its `purpose`: the question it answers and its scenes in order.
+   visitor finds, and its `purpose`: the question it answers and the facts that answer it.
 4. **Visual idea.** Find something true of this business and no other: a gesture, a material, a
    tool, a place. Write it in `design.idea`. In `avoid`, list the looks this trade always uses and
    the ones a model produces by default (see Defaults).
@@ -86,5 +86,5 @@ recommended option and record it in your final summary.
 
 ## Resources
 
-- [references/site-types.md](references/site-types.md): pages and scenes for each kind of site. Read at step
+- [references/site-types.md](references/site-types.md): pages for each kind of site, and what each one answers. Read at step
   3.

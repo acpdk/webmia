@@ -18,7 +18,7 @@ Version 0.1, the shortest complete path. What works:
 | Part | What it does |
 |---|---|
 | Skills | `web-start`, `site-strategy`, `copywriting`, `art-direction`, `astro-build`, `privacy-legal`, `verify`, `deploy` |
-| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered text at seven widths, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
+| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered or crossed text at seven widths, large holes, sliders at both ends, pages made as every model makes them, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
 | Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP. A package ready to upload for Cloudflare, Netlify, Vercel, GitHub Pages, Firebase, Azure, Apache (cPanel, Plesk), nginx and IIS |
 | Law | One strict baseline for any country, plus the law, authority and duties of 68 countries, with sources. `verify` refuses a privacy page that does not say where to complain. Not legal advice |
 
@@ -80,6 +80,7 @@ The browser checks need Chromium. If you do not have it, run
 ## Commands
 
 ```sh
+webmia draw                               # three ways to build the home page, at random and with nothing in common
 webmia init my-site --answers site.yaml   # create the project from a filled-in site file
 cd my-site && npm ci
 webmia build --preview                    # build a version that search engines will not index

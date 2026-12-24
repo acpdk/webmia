@@ -9,7 +9,7 @@ import { EXIT } from "../../src/envelope.js";
 import { attack, hostileText } from "../support/fuzz.js";
 
 const WORDS =
-  "init validate legal build verify pack deploy check preview publish rollback help all constructor __proto__ " +
+  "draw init validate legal build verify pack deploy check preview publish rollback help all constructor __proto__ " +
   "--answers --preview --browser --page --yes --adopt --url --to --no-yes -- - -h --version --yes=1";
 
 let folder;

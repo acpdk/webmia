@@ -10,7 +10,9 @@ import { missingTool, WebmiaError } from "../envelope.js";
 import { SECURITY_HEADERS } from "../headers.js";
 import { layoutProblems } from "./layout.js";
 import { firstScreenProblems } from "./look.js";
+import { mouldProblems } from "./mould.js";
 import { pieceProblems, readingProblems } from "./reading.js";
+import { movedProblems, shapeProblems } from "./shape.js";
 import { addressOf } from "./site-rules.js";
 
 /** Each version of Playwright looks for its own build of Chromium. */
@@ -39,7 +41,7 @@ const OFFLINE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"];
 const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
 const QUIET_TIME = 500;
-const PAGE_TIMEOUT = 90_000;
+const PAGE_TIMEOUT = 150_000;
 const PICTURES_TIMEOUT = 2000;
 const MAX_SCREENS = 20;
 const PAGES_AT_ONCE = 2;
@@ -188,12 +190,14 @@ async function visit(page, url) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
-/** After a change of size, a picture can switch to another file: waits until that one can be drawn. */
+/** After a change of size or of a control, a picture can switch to another file: waits until it can be drawn. */
 async function picturesReady(page) {
   await page.evaluate(async (longest) => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     await Promise.race([
-      Promise.allSettled([...document.images].map((image) => image.decode())),
+      Promise.allSettled(
+        [...document.images].filter((image) => image.checkVisibility()).map((image) => image.decode()),
+      ),
       new Promise((done) => setTimeout(done, longest)),
     ]);
   }, PICTURES_TIMEOUT);
@@ -209,6 +213,7 @@ async function captureScreens(page, height, path) {
   const count = Math.min(Math.ceil(total / height), MAX_SCREENS);
   for (let screen = 0; screen < count; screen += 1) {
     await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), screen * height);
+    await picturesReady(page);
     await page.screenshot({ path: `${path}-${String(screen + 1).padStart(2, "0")}.png` });
   }
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -228,12 +233,15 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
       ...(await accessibilityProblems(address, page)),
       ...(await layoutProblems(address, page)),
       ...(await pieceProblems(address, page)),
+      ...(await shapeProblems(address, page)),
       ...(await readingProblems(address, page, { isPhone: name === "mobile" })),
+      ...(name === "desktop" && address === "/" ? await mouldProblems(address, page) : []),
       ...(pictureLevel && address === "/" ? await firstScreenProblems(address, page, pictureLevel) : []),
       ...(await privacyProblems(address, page, context, foreign)),
       ...weightProblems(address, received, viewport),
     );
     const screenshot = join(screenshots, `${screenshotName(address)}-${name}.png`);
+    await picturesReady(page);
     await page.screenshot({ path: screenshot, fullPage: true });
     const screens = join(screenshots, "screens", `${screenshotName(address)}-${name}`);
     await captureScreens(page, viewport.height, screens);
@@ -241,8 +249,19 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
       await page.setViewportSize(size);
       await picturesReady(page);
       await page.screenshot({ path: `${screens}-${size.width}.png` });
-      problems.push(...(await layoutProblems(address, page)), ...(await pieceProblems(address, page)));
+      problems.push(
+        ...(await layoutProblems(address, page)),
+        ...(await pieceProblems(address, page)),
+        ...(await shapeProblems(address, page)),
+      );
     }
+    await page.setViewportSize(viewport);
+    await picturesReady(page);
+    const look = async () => [
+      ...(await layoutProblems(address, page)),
+      ...(await shapeProblems(address, page)),
+    ];
+    problems.push(...(await movedProblems(page, { look, screens, known: problems, ready: picturesReady })));
     return { problems, screenshot };
   } catch (cause) {
     problems.push(error("page-failed", address, cause.message.split("\n")[0]));

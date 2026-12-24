@@ -37,6 +37,22 @@ test("broken YAML and unknown fields are bad input", async () => {
   assert.match((await problemsOf((data) => Object.assign(data, { extra: 1 }))).join(), /extra/);
 });
 
+test("a text that is too long is named by its start and its length", async () => {
+  const start = "A fact that begins with these very words";
+  const facts = async (text) =>
+    problemsOf((data) => {
+      data.facts = ["Short", text];
+    });
+  const [problem] = await facts(start + "x".repeat(300));
+  assert.match(problem, /^facts\.1: /);
+  assert.ok(problem.endsWith(` ("${start}…", 340 characters)`), problem);
+  const unknown = await problemsOf((data) => {
+    data.site.language = "x".repeat(40);
+  });
+  assert.ok(unknown.length > 0 && !unknown.join().includes("…"), unknown.join());
+  assert.doesNotMatch((await problemsOf((data) => delete data.site)).join(), /…/);
+});
+
 const cases = {
   "a path without a final slash": (data) => {
     data.pages[1].path = "/details";

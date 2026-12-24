@@ -1,6 +1,6 @@
 # Where to look, and what the best share
 
-Last verified: 2026-12-22. Look for level and principles. Layouts, code, texts and pictures belong to
+Last verified: 2026-12-24. Look for level and principles. Layouts, code, texts and pictures belong to
 their authors, and a template's licence does not allow copying it here.
 
 ## Galleries
@@ -32,21 +32,16 @@ in this site, and what is different here. If the difference is hard to write, it
 
 ## What the best share
 
-Seen in award winners and in templates for services on 2026-12-22, by a browser agent, and not measured:
+Read on their pages and in what their authors say, on 2026-12-22 and 2026-12-24; not measured:
 
-- **The first screen is filled**, edge to edge: a photograph, a film, or a drawing with people in it.
-  In the templates too. None opens with letters on an empty background.
-- **One thing dominates.** The name or the promise takes more than half the width; the rest is small.
-- **Seven to fourteen scenes,** each with its own layout: filled picture, fixed column beside moving
-  cards, reel, large figures, quote over a photograph, tabs, questions.
-- **Scenes are joined on purpose:** notches cut in the edge, a picture that enters the next one, a band
-  of clouds. Not a change of colour in a straight line.
-- **One accent colour,** kept for what can be pressed.
-- **The header lies over the first picture,** with the action always in sight. Once it passes over other
-  things, it has a background of its own. **The home page closes with a scene:** a photograph, a large
-  phone or a closing sentence. The other pages end with their own next step and a short footer.
-- **Something useful answers the visitor:** a calculator, a comparison by day and by night, an order
-  that writes itself.
+- **Each one is built its own way.** What they share is not a layout. [structures.md](structures.md) lists fifteen, with where each was read.
+- **One thing dominates** in each screen; the rest is small.
+- **The first screen is full**: of a picture, of a list, of a tool or of letters. Not of background.
+- **The parts are joined on purpose**: a picture that enters the next part, a rule that goes on, a cut that runs
+  through the whole site.
+- **One idea is carried to the end**: the same cut in the title, the menu icon and the footer; clause numbers on every page.
+- **Something useful answers the visitor**: a price at once, open or closed now, the right route, an order that writes itself.
+- **They say the uncomfortable facts early**: fees, cancelling, what is not included.
 
 A guide that measured twelve winners of 2025 and 2026 [1] adds: 3D in real time is optional (four have
 no WebGL), what weighs is film and pictures, not code, and usability and accessibility are where juries

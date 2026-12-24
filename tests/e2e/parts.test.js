@@ -172,6 +172,28 @@ test("a slider plays a sequence, also for people who asked for less motion", asy
   await page.close();
 });
 
+test("a sequence that blends mixes the two nearest pictures, and one that does not shows one", async () => {
+  const colourAt = async (blend) => {
+    const page = await open({
+      body: `<section ${blend} data-frames='${JSON.stringify(["/red.png", "/blue.png"])}'><canvas></canvas>
+        <input type="range" min="0" max="10" value="4" aria-label="Hour"></section>`,
+      script: 'import "/frames.ts";',
+      reducedMotion: "reduce",
+    });
+    await page.waitForLoadState("networkidle");
+    await page.waitForFunction(() => document.querySelector("section").dataset.frame === "0");
+    const pixel = await page.evaluate(() => [
+      ...document.querySelector("canvas").getContext("2d").getImageData(0, 0, 1, 1).data,
+    ]);
+    await page.close();
+    return pixel;
+  };
+  const [red, , blue] = await colourAt("data-blend");
+  assert.ok(red > 130 && red < 175 && blue > 80 && blue < 125, `red ${red}, blue ${blue}`);
+  const [alone, , none] = await colourAt("");
+  assert.ok(alone > 250 && none < 5, `red ${alone}, blue ${none}`);
+});
+
 const STAGE = {
   body: '<div class="gap"></div><div class="stage"><canvas></canvas></div><div class="gap"></div>',
   css: ".gap { height: 3000px; } .stage { height: 400px; }",

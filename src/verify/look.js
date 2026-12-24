@@ -68,13 +68,13 @@ function pictureShare() {
   return found / STEPS ** 2;
 }
 
-/** A home page opens with something to look at, unless site.yaml says that it is only letters. */
+/** A home page opens with something to look at, unless site.yaml says that it is only letters or opens with a use, a list or words. */
 export async function firstScreenProblems(page, browserPage, level) {
   const { width } = browserPage.viewportSize();
   const share = await browserPage.evaluate(pictureShare);
   if (share >= PICTURE_SHARE) {
     return [];
   }
-  const detail = `pictures fill ${Math.round(share * 100)} % of the first screen at ${width} px; it needs ${PICTURE_SHARE * 100} %, or design.imagery: type in site.yaml if the user asked for only letters`;
+  const detail = `pictures fill ${Math.round(share * 100)} % of the first screen at ${width} px; it needs ${PICTURE_SHARE * 100} %, or a design.structure in site.yaml that opens with something else, or design.imagery: type if the user asked for only letters`;
   return [{ rule: "first-screen", level, page, detail }];
 }

@@ -1,5 +1,5 @@
 ---
-// Design the header with the site's mark, then delete data-draft.
+// A place to begin: give the navigation the form design.md says, then delete data-draft.
 import { labels } from "../lib/labels.ts";
 import { site } from "../lib/site.ts";
 
@@ -8,7 +8,6 @@ interface Props {
 }
 
 const { current } = Astro.props;
-const action = site.strategy.primary_action;
 // A page inside a section marks the section too.
 const currentIn = (path: string) => (path === current ? "page" : current.startsWith(path) ? "true" : undefined);
 const links = site.pages.filter((page) => page.menu);
@@ -31,5 +30,4 @@ const links = site.pages.filter((page) => page.menu);
       </nav>
     )
   }
-  <a class="button" href={action.href}>{action.label}</a>
 </header>

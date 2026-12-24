@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { buildSite } from "./build.js";
 import { deployCheck, deployRollback, deployUpload, deployVerify } from "./deploy/index.js";
+import { drawReport } from "./draw.js";
 import { badInput, EXIT, failure, success, WebmiaError } from "./envelope.js";
 import { initSite } from "./init.js";
 import { legalReport, legalWarnings } from "./legal/index.js";
@@ -15,6 +16,7 @@ const flag = { type: "boolean", default: false };
 const text = { type: "string" };
 
 const COMMANDS = {
+  draw: { usage: "draw", options: {}, run: drawReport },
   init: {
     usage: "init <folder> --answers <site.yaml>",
     options: { answers: text },
@@ -96,8 +98,9 @@ async function verify(directory, options) {
   const publish = isByHand
     ? "webmia pack all"
     : `webmia deploy ${report.mode === "preview" ? "preview" : "publish"}`;
+  const rest = report.not_opened > 0 ? `; the other ${report.not_opened} were not looked at` : "";
   return {
-    summary: `${report.pages} page(s) passed the ${options.browser ? "file and browser" : "file"} checks`,
+    summary: `${report.pages} page(s) passed the ${options.browser ? "file and browser" : "file"} checks${rest}`,
     data: report,
     warnings,
     next: [options.browser && !options.page ? publish : "webmia verify --browser"],
@@ -109,7 +112,7 @@ const version = () => JSON.parse(readFileSync(new URL("../package.json", import.
 function help() {
   const commands = Object.values(COMMANDS).map((command) => `webmia ${command.usage}`);
   return {
-    summary: `WebmIA ${version()}. Run every command but init in the site's folder.`,
+    summary: `WebmIA ${version()}. Run every command but draw and init in the site's folder.`,
     data: { commands },
   };
 }
