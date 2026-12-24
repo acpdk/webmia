@@ -407,6 +407,26 @@ test("a name that several countries share needs its country, and typography does
   }
 });
 
+test("two pages with one title or one description are found, and so is a heavy picture", async () => {
+  const problems = await check({
+    change: (built, site) => {
+      const [home, details] = site.pages;
+      built["details/index.html"] = built["details/index.html"].replace(
+        details.description,
+        home.description,
+      );
+      built["a.jpg"] = "x".repeat(300 * 1024 + 1);
+      built["b.jpg"] = "x".repeat(300 * 1024);
+      built["c.txt"] = "x".repeat(400 * 1024);
+    },
+  });
+  assert.deepEqual(
+    problems.map(({ rule, page, level }) => `${rule} ${page} ${level}`),
+    ["unique-description /details/ error", "image-weight /a.jpg warning"],
+  );
+  assert.match(problems[1].detail, /weighs 301 KB; keep it under 300 KB/);
+});
+
 test("thousands apart are one number", async () => {
   const facts = ["It has 40 003 visitors, for 40 and for 003."];
   assert.deepEqual(await check({ facts, body: "<p>40\u202f003</p>" }), []);

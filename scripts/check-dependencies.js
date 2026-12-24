@@ -24,12 +24,15 @@ const PERMISSIVE = [
   "MPL-2.0",
   "Unlicense",
 ];
-/** Licenses accepted for one package only, with the reason. */
+/**
+ * Licenses accepted for one package only. The package.json of `ssh2` and those under it use the old
+ * `licenses` list, which npm leaves out of the lock file. `sharp`, Astro's image tool, loads libvips as a
+ * separate library, which no site contains. `caniuse-lite` is data that only the mutants load.
+ */
 const LICENSE_EXCEPTIONS = [
-  // Their package.json uses the old `licenses` list, which npm leaves out of the lock file.
   { name: /^(ssh2|cpu-features|buildcheck)$/, license: "missing", means: "MIT" },
-  // libvips, a separate library that Astro's image tool loads; the site does not contain it.
   { name: /^@img\/sharp-/, license: "LGPL-3.0-or-later", means: "LGPL-3.0-or-later" },
+  { name: /^caniuse-lite$/, license: "CC-BY-4.0", means: "CC-BY-4.0" },
 ];
 /** Versions held back on purpose; the reasons are in docs/dependencies.md. */
 const HELD = new Set(["typescript", "@types/node"]);
@@ -92,7 +95,7 @@ const isNewer = (one, other) => one.localeCompare(other, "en", { numeric: true }
 
 /** Why a package has been behind a newer stable version for too long, or null. */
 export function behindProblem({ name, version }, { latest, published }, now) {
-  // The first release that passed this one, or a package with a release each week would never be late.
+  /** The first release that passed this one, or a package with a release each week would never be late. */
   const [passed] = Object.entries(published)
     .filter(([other]) => /^\d+\.\d+\.\d+$/.test(other) && isNewer(other, version) && !isNewer(other, latest))
     .map(([, date]) => Date.parse(date))
@@ -143,6 +146,8 @@ function packagesAt(commit) {
 }
 
 const [WRANGLER_NAME, WRANGLER_VERSION] = WRANGLER.split("@");
+/** In no lock file: npx downloads it when someone publishes. */
+const DOWNLOADED_TO_PUBLISH = { name: WRANGLER_NAME, version: WRANGLER_VERSION };
 
 async function directPackages() {
   const manifests = await Promise.all(FOLDERS.map((folder) => readJson(`${folder}package.json`)));
@@ -172,8 +177,7 @@ const CHECKS = {
   age: async (base) => {
     if (!base) throw new Error("Usage: npm run age -- <commit to compare with>");
     const added = addedPackages(await currentPackages(), packagesAt(base));
-    // Not in a lock file: npx downloads it when someone publishes.
-    added.push({ name: WRANGLER_NAME, version: WRANGLER_VERSION });
+    added.push(DOWNLOADED_TO_PUBLISH);
     return problemsOf(added, (entry, { published }, now) => ageProblem(entry, published, now));
   },
   outdated: async () => problemsOf(await directPackages(), behindProblem),

@@ -27,7 +27,7 @@ const MAINTAINER_PERMISSIONS = new Set(["admin", "maintain", "write"]);
  * Files only the project changes, because they decide what CI checks, how the
  * code is built or which packages it trusts. A change from outside here could
  * weaken a check in the very pull request it lets through, or bring in a
- * package nobody chose. The two documents can excuse code from a check.
+ * package nobody chose. The documents can excuse code from a check.
  */
 export const MAINTAINER_ONLY = [
   /^\.github\//,
@@ -36,9 +36,10 @@ export const MAINTAINER_ONLY = [
   /^scripts\//,
   /(^|\/)(package(-lock)?|npm-shrinkwrap)\.json$/,
   /(^|\/)\.(npmrc|nvmrc|gitattributes|gitleaks\.toml|gitleaksignore)$/,
-  /(^|\/)\.?biome\.jsonc?$/,
+  /(^|\/)(\.?biome\.jsonc?|stryker\.config\.json)$/,
   /(^|\/)zizmor\.ya?ml$/,
-  /^docs\/(FOUNDATIONS|guarantees)\.md$/,
+  /^docs\/(FOUNDATIONS|limits)\.md$/,
+  /^docs\/guarantees\//,
 ];
 
 /** Whether only the project may change `path`. */

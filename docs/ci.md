@@ -6,16 +6,21 @@ also work on a computer.
 | Workflow | When | What it runs |
 |---|---|---|
 | `ci-fast` | Every pull request to `main` | `npm run ci:fast` without network, `npm run advisories`, `npm run age`, a search for secrets in every commit, and the sign-off of a person |
-| `ci-full` | Every pull request and every night at 03:37 UTC | `npm run e2e`, `npm run coverage`, `npm run advisories` and a security check of the workflows (zizmor) |
+| `ci-full` | Every pull request and every night at 03:37 UTC | `npm run e2e`, `npm run coverage`, `npm run advisories`, a security check of the workflows (zizmor) and, on pull requests, `npm run mutants:changed` |
+| `nightly` | Every night at 02:17 UTC | `npm run fuzz` and `npm run mutants`: a failed run is the notice |
+| `scorecard` | Every Monday at 05:11 UTC and after each merge | [OpenSSF Scorecard](https://scorecard.dev), which publishes a score of how the repository is protected |
 | `dependencies` | Every Monday at 04:41 UTC | `npm run outdated` |
 | `contribution-gate` | Every 15 minutes | The minimum for pull requests from outside, in [CONTRIBUTING.md](../CONTRIBUTING.md) |
 
 | Command | What fails |
 |---|---|
 | `npm run lint` | Format and lint |
-| `npm run check` | A skill without its sections, a broken link, a guarantee without a test, a file over 500 lines, a package that is not from the npm registry or whose license, as the lock file declares it, is not accepted |
-| `npm test` | Unit tests, those of the repository's own scripts included |
-| `npm run coverage` | Under 85 % of lines, branches or functions of `src/`, without counting the browser tests `verify/layout.js` or `verify/reading.js`, which run inside a page and only they reach |
+| `npm run check` | A skill without its sections, a broken link, a guarantee or a limit without a test, a source file without its attack, a plain comment, an error dropped without a reason, a hidden character, a file too long, a workflow with a right nobody approved, and a package that nobody uses, that runs something when installed, that is not from the npm registry or whose license, as the lock file declares it, is not accepted |
+| `npm test` | Unit tests, those of the repository's own scripts included, and a few hundred random cases for each thing that reads outside data |
+| `npm run fuzz` | The same random tests with 20,000 cases each. `WEBMIA_FUZZ_SEED` repeats the seed that a failure prints |
+| `npm run mutants` | Tests that notice fewer than 90 % of the breaks made on purpose in the code. It takes about 15 minutes with four processors |
+| `npm run mutants:changed -- <commit>` | A break in a line changed since `<commit>` that no test notices |
+| `npm run coverage` | Under 88 % of the lines, 92 % of the branches or 90 % of the functions of `src/`, without counting the browser tests `verify/layout.js` or `verify/reading.js`, which run inside a page and only they reach |
 | `npm run advisories` | A package with a known vulnerability, in the command or in the template |
 | `npm run age -- <commit>` | A locked package, direct or not, that is not in `<commit>` and is less than 7 days old, and Wrangler |
 | `npm run outdated` | A package used directly that is more than 30 days behind its latest stable version |

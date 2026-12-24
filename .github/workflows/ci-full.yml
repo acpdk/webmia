@@ -50,6 +50,22 @@ jobs:
       - uses: $/.github/actions/setup
       - run: npm run advisories
 
+  # Breaks each changed line on purpose: a break that no test notices fails.
+  mutants:
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every commit, to compare with the base.
+          fetch-depth: 0
+      - uses: $/.github/actions/setup
+      - run: .github/scripts/offline.sh npm run mutants:changed -- "$(git merge-base "$BASE" HEAD)"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+
   workflows:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -64,10 +80,13 @@ jobs:
 
   ci-full:
     if: always()
-    needs: [site, coverage, advisories, workflows]
+    needs: [site, coverage, advisories, mutants, workflows]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: jq -e 'all(.[]; .result == "success")' <<<"$NEEDS"
+      # Only the mutants may be skipped: without a pull request there are no changed lines.
+      - run: >-
+          jq -e 'to_entries | all(.value.result == "success" or (.key == "mutants" and .value.result == "skipped"
+          and $event != "pull_request"))' --arg event "$GITHUB_EVENT_NAME" <<<"$NEEDS"
         env:
           NEEDS: ${{ toJSON(needs) }}

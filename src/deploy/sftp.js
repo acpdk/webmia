@@ -1,3 +1,4 @@
+/** Attack: tests/sftp.test.js */
 import { readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
 import { sha256 } from "../dist.js";
@@ -169,6 +170,7 @@ async function pruneBackups(remote, place, current) {
         await remote.removeFolder(`${place.backups}/${id}`);
       }
     } catch {
+      // Discarded: the caller tells the person which backups are still there.
       failed.push(id);
     }
   }
@@ -196,6 +198,7 @@ const countChanges = (plan) => ({
   unchanged: plan.unchanged.length,
 });
 
+/** Uploads the plan. The record says "incomplete" until the end, so a cut is found and can be rolled back. */
 async function upload(directory, site, build, { preview, adopt }) {
   const place = locate(site, preview);
   return withRemote(place.settings, async (remote) => {
@@ -208,7 +211,6 @@ async function upload(directory, site, build, { preview, adopt }) {
     const record = { version: 1, release: id, root: place.root, files };
     await backUp(remote, place, { id, manifest, plan });
     await assertStill(remote, place, manifest?.release);
-    // Marked as incomplete first: a cut from here on is found, and undone with rollback.
     await writeRecord(remote, place.manifest, { ...record, complete: false });
     const created = new Set(plan.create);
     for (const path of uploadOrder([...plan.create, ...plan.replace])) {
@@ -219,6 +221,7 @@ async function upload(directory, site, build, { preview, adopt }) {
     }
     await assertStill(remote, place, id);
     await writeRecord(remote, place.manifest, { ...record, complete: true });
+    // Discarded: the site is already published, and the answer says that the old backups stay.
     const failed = await pruneBackups(remote, place, id).catch(() => ["the list of backups"]);
     const old = failed.length > 0 ? failed : undefined;
     return { url: place.url, release: id, ...countChanges(plan), old_backups_not_deleted: old };
@@ -263,7 +266,10 @@ async function prepareRollback(remote, place) {
   return { manifest, backup, edited: editedByHand({ manifest, backup, remote: current }) };
 }
 
-/** Puts aside what someone changed on the server after publishing, before the rollback replaces it. */
+/**
+ * Puts aside what someone changed on the server after publishing, before the rollback replaces it. Each
+ * copy is named by its content, so a repeated rollback never replaces an earlier one.
+ */
 async function saveEdited(remote, place, { backup, edited }) {
   if (edited.length === 0) {
     return;
@@ -272,7 +278,6 @@ async function saveEdited(remote, place, { backup, edited }) {
   await writeRecord(remote, `${folder}/backup.json`, { ...backup, keep: true });
   for (const path of edited) {
     const content = await remote.read(`${place.root}/${path}`);
-    // Named by its content, so a repeated rollback never replaces an earlier copy.
     await remote.write(`${folder}/edited/${sha256(content).slice(0, 16)}/${path}`, content);
   }
 }

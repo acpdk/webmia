@@ -1,3 +1,4 @@
+/** Attack: none, it packs a build that already passed its checks */
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { badInput } from "../envelope.js";

@@ -1,13 +1,14 @@
-const MAX_REPORTED = 5;
+/** Attack: tests/e2e/layout.test.js */
+const SHOWN_AT_ONCE = 5;
 
-const listed = (found) => [...new Set(found)].slice(0, MAX_REPORTED).join(", ");
+const listed = (found) => [...new Set(found)].slice(0, SHOWN_AT_ONCE).join(", ");
 
 /** Runs in the page. A figure apart from its unit, a word cut in two, and letters that touch each other. */
 function brokenPieces() {
   const FIGURE = /\p{Nd}\s(?:€|£|\$|%|°C|°F|mm|cm|km|kg|min|m|g|h|l)(?![\p{L}\p{Nd}])/gu;
   const LARGE = 32;
   const TIGHTEST = -0.045;
-  // These scripts put spaces between words, and do not break them at the end of a line.
+  /** These scripts put spaces between words, and do not break them at the end of a line. */
   const LETTERS = /[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]{2,}/gu;
   const ENDS_IN_LETTER = /[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]$/u;
   const STARTS_WITH_LETTER = /^[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]/u;
@@ -133,14 +134,13 @@ function mixedLetters() {
 
 const warning = (rule, page, detail) => ({ rule, level: "warning", page, detail });
 
-/** Words, figures and letters that break or touch at this width. */
+/** Words, figures and letters that break or touch at this width. What is the same at every width is said once. */
 export async function pieceProblems(address, page) {
   const { width } = page.viewportSize();
   const { split, tight, cut, glued } = await page.evaluate(brokenPieces);
   return [
     ["split-figure", split, `a figure and its unit are on two lines at ${width} px`],
     ["split-word", cut, `a large word is cut in two at ${width} px`],
-    // The same at every width: said once.
     ["tight-letters", tight, "letters under -0.045em apart touch"],
     ["glued-link", glued, "there is no space between a link and the word beside it"],
   ].flatMap(([rule, found, detail]) =>

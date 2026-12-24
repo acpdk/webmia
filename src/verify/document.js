@@ -1,4 +1,11 @@
+/** Attack: tests/fuzz/pages.test.js */
 import { parse } from "parse5";
+import { WebmiaError } from "../envelope.js";
+
+/** Browsers stop nesting at about this depth, so a deeper page would not look as written. */
+const MAX_DEPTH = 512;
+/** What they hold is not text of the page. */
+const SILENT = ["script", "style", "template"];
 
 /** As a browser shows it: one space where the source has several, or one that does not break. */
 export const oneLine = (text) => text.replace(/\s+/g, " ").trim();
@@ -8,7 +15,7 @@ export function readDocument(html) {
   const elements = [];
   collect(parse(html, { scriptingEnabled: false }), elements);
   const byName = (name) => elements.filter((element) => element.name === name);
-  // Networks that share pages write the name of their data in property.
+  /** Networks that share pages write the name of their data in property. */
   const meta = (name) =>
     byName("meta").find(({ attrs }) => attrs.name === name || attrs.property === name)?.attrs.content;
   const link = (rel) => byName("link").find((element) => element.attrs.rel === rel)?.attrs.href;
@@ -22,27 +29,24 @@ export function readDocument(html) {
   };
 }
 
+/** Lists the elements in the order of the page and returns the text of `node`. */
 function collect(node, elements, ancestors = []) {
-  if (node.tagName) {
-    const element = {
-      name: node.tagName,
-      attrs: Object.fromEntries(node.attrs.map((attribute) => [attribute.name, attribute.value])),
-      text: oneLine(textOf(node)),
-      ancestors,
-      node,
-    };
-    elements.push(element);
-    ancestors = [...ancestors, element];
-  }
-  for (const child of node.content?.childNodes ?? node.childNodes ?? []) {
-    collect(child, elements, ancestors);
-  }
-}
-
-function textOf(node) {
   if (node.nodeName === "#text") return node.value;
-  if (node.tagName === "script" || node.tagName === "style") return "";
-  return (node.childNodes ?? []).map(textOf).join("");
+  if (ancestors.length > MAX_DEPTH) {
+    throw new WebmiaError(`A page has more than ${MAX_DEPTH} elements inside each other`);
+  }
+  const element = node.tagName && {
+    name: node.tagName,
+    attrs: Object.fromEntries(node.attrs.map((attribute) => [attribute.name, attribute.value])),
+    ancestors,
+    node,
+  };
+  if (element) elements.push(element);
+  const inner = element ? [...ancestors, element] : ancestors;
+  const texts = (node.content ?? node).childNodes?.map((child) => collect(child, elements, inner)) ?? [];
+  const text = SILENT.includes(node.tagName) ? "" : texts.join("");
+  if (element) element.text = oneLine(text);
+  return text;
 }
 
 /** The words assistive technology can announce for an element, roughly. */

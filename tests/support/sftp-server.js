@@ -8,7 +8,10 @@ const { STATUS_CODE: STATUS } = utils.sftp;
 
 const statusOf = (cause) => (cause.code === "ENOENT" ? STATUS.NO_SUCH_FILE : STATUS.FAILURE);
 
-/** Answers SFTP requests with the files of `root`. `control` can fail or ignore operations. */
+/**
+ * Answers SFTP requests with the files of `root`. `control` can fail or ignore operations. It has no
+ * posix-rename@openssh.com, as on many shared hosts.
+ */
 function serveFiles(sftp, root, control) {
   const handles = new Map();
   let nextHandle = 0;
@@ -98,7 +101,6 @@ function serveFiles(sftp, root, control) {
     if (fs.existsSync(local(to))) throw new Error("the target exists");
     fs.renameSync(local(from), local(to));
   });
-  // Without posix-rename@openssh.com, as on many shared hosts.
   sftp.on("EXTENDED", (id) => sftp.status(id, STATUS.OP_UNSUPPORTED));
 }
 

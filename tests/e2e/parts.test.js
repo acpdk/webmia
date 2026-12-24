@@ -147,7 +147,6 @@ test("a sequence follows the scroll, and rests for people who asked for less mot
     .locator("canvas")
     .evaluate((canvas) => [...canvas.getContext("2d").getImageData(2, 2, 1, 1).data]);
   assert.deepEqual(colour, [0, 0, 255, 255]);
-  // The second frame never arrived, so the first stands in.
   await page.evaluate(() => scrollTo(0, 800));
   await shows("0");
   await page.close();

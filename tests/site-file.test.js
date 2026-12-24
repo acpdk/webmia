@@ -23,6 +23,15 @@ test("the example is valid and gets its defaults", async () => {
   assert.equal(site.deploy.sftp.port, 22);
 });
 
+test("a preview beside the live site, with its address, is valid", async () => {
+  const preview = { port: 65535, preview_path: "preview/", preview_url: "https://p.example.com/" };
+  const { deploy } = await exampleSite((data) => {
+    data.deploy = sftpDeploy(preview);
+  });
+  assert.equal(deploy.sftp.preview_path, "preview");
+  assert.equal(deploy.sftp.preview_url, "https://p.example.com");
+});
+
 test("broken YAML and unknown fields are bad input", async () => {
   assert.throws(() => parseSite("a: [1"), { exit: 2 });
   assert.match((await problemsOf((data) => Object.assign(data, { extra: 1 }))).join(), /extra/);
@@ -82,6 +91,36 @@ const cases = {
   },
   "a preview inside the live site": (data) => {
     data.deploy = sftpDeploy({ preview_path: "public/preview", preview_url: "https://p.example.com" });
+  },
+  "a site without a home page": (data) => {
+    data.pages[0].path = "/home/";
+  },
+  "a page in the place of the error page": (data) => {
+    data.pages[1].path = "/404/";
+  },
+  "the home page as a legal page": (data) => {
+    data.legal.privacy_page = "/";
+  },
+  "a title with only spaces": (data) => {
+    data.site.title = "  ";
+  },
+  "a port that does not exist": (data) => {
+    data.deploy = sftpDeploy({ port: 65536 });
+  },
+  "something that is not an address": (data) => {
+    data.site.url = "https:///";
+  },
+  "the free address of another Worker": (data) => {
+    data.deploy.custom_domain = false;
+    data.site.url = "https://other.someone.workers.dev";
+  },
+  "an address that only starts like the free one": (data) => {
+    data.deploy.custom_domain = false;
+    data.site.url = "https://test-site.example.com";
+  },
+  "a preview around the backups": (data) => {
+    const preview = { preview_path: "home", preview_url: "https://p.example.com" };
+    data.deploy = sftpDeploy({ state_path: "home/state", ...preview });
   },
   "a preview folder without its address": (data) => {
     data.deploy = sftpDeploy({ preview_path: "preview" });

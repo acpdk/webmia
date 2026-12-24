@@ -1,3 +1,4 @@
+/** Attack: tests/fuzz/pages.test.js */
 import { gzipSync } from "node:zlib";
 import { headersFile } from "../headers.js";
 import { legalPageProblems } from "../legal/index.js";
@@ -8,7 +9,7 @@ import { resourceUrls } from "./rules.js";
 
 const KB = 1024;
 const SCRIPT = /\.m?js$/;
-// Enough for a 3D library and its scene, once the page can already be read and used.
+/** Enough for a 3D library and its scene, once the page can already be read and used. */
 const LATER_SCRIPT = { kind: "JavaScript loaded later", limit: 200 * KB };
 const STATIC_IMPORT = /\b(?:import|from)\s*["']([^"']+)["']/g;
 const EARLY = /(?:^|\s)(?:module)?preload(?:\s|$)/i;
@@ -108,7 +109,7 @@ function linkProblems({ site, pages, files }) {
       return `links to ${target}, which does not exist`;
     }
     const anchor = decodePath(url.hash.slice(1));
-    // The standard keeps "top" for the start of the page.
+    /** The standard keeps "top" for the start of the page. */
     const exists = !anchor || /^top$/i.test(anchor) || !pages.has(path) || pages.get(path).ids.has(anchor);
     return exists ? undefined : `links to ${target}, but nothing there has that id`;
   };
@@ -140,6 +141,7 @@ function decodePath(path) {
   try {
     return decodeURIComponent(path);
   } catch {
+    // Discarded: a path that cannot be decoded leads nowhere, and the caller reports the link.
     return undefined;
   }
 }
@@ -198,7 +200,7 @@ function exampleProblems({ site, pages }) {
     : [];
 }
 
-// This project's own limit: a shorter page rarely answers the question it exists for.
+/** This project's own limit: a shorter page rarely answers the question it exists for. */
 const FEWEST_WORDS = 80;
 
 const wordsIn = (text, language) =>

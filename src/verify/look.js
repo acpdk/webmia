@@ -1,4 +1,5 @@
-// This project's own limit: below it, the first screen reads as a page of text.
+/** Attack: tests/fuzz/pages.test.js */
+/** This project's own limit: below it, the first screen reads as a page of text. */
 const PICTURE_SHARE = 0.2;
 
 const DRAFT_TOKENS = /--draft\s*:/;
@@ -37,14 +38,14 @@ function pictureShare() {
       .map((part) => getComputedStyle(element, part))
       .filter(({ content }, at) => at === 0 || content !== "none");
   const isFaint = (element) => !element.checkVisibility({ opacityProperty: true });
-  // A texture that repeats is a surface, not a picture.
+  /** A texture that repeats is a surface, not a picture. */
   const hasPicture = ({ backgroundImage, backgroundRepeat }) =>
     backgroundImage.includes("url(") && !/^(?:repeat|round|space)/.test(backgroundRepeat);
   const isPicture = (element) =>
     ["IMG", "VIDEO", "CANVAS"].includes(element.tagName) || styles(element).some(hasPicture);
   const isOpaque = (element) =>
     !/^rgba\(.*, 0(?:\.\d+)?\)$|\/ 0(?:\.\d+)?\)$/.test(getComputedStyle(element).backgroundColor);
-  // The empty parts of a drawing answer to no point, so the whole box of a large one counts.
+  /** The empty parts of a drawing answer to no point, so the whole box of a large one counts. */
   const drawings = [...document.querySelectorAll("svg:not(svg svg)")]
     .filter((drawing) => !isFaint(drawing))
     .map((drawing) => drawing.getBoundingClientRect())

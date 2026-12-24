@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -197,6 +197,16 @@ test("finds a page that downloads too much, late pictures included", async () =>
   assert.equal((await visit(900_000)).length, 0);
 });
 
+test("a page without end is captured only up to its limit", async () => {
+  const captures = async (screens) => {
+    await layoutOf({ body: "<p>Text</p>", css: `main { height: ${screens * 100 - 50}vh; }` });
+    const names = await readdir(join(base, `screenshots-${pages}`), { recursive: true });
+    return names.filter((name) => /mobile-\d{2}\.png$/.test(name)).length;
+  };
+  assert.equal(await captures(3), 3);
+  assert.equal(await captures(200), 20);
+});
+
 test("finds what happens only with motion, on any screen and at the end of a long page", async () => {
   const dist = join(base, "moving");
   await mkdir(dist);
@@ -319,7 +329,7 @@ test("finds a large word cut in two and a link stuck to a word, and accepts thos
 });
 
 test("a picture that changes with the width has arrived before each capture", async () => {
-  // Any picture that the browser has not decoded yet would leave its place empty.
+  /** Any picture that the browser has not decoded yet would leave its place empty. */
   const drawing = (colour) =>
     `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><path fill="${colour}" d="M0 0h9v9H0z"/></svg>`)}`;
   const body = `<picture><source media="(width > 1500px)" srcset="${drawing("black")}">

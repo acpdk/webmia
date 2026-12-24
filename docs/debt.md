@@ -1,5 +1,8 @@
 # Known debt
 
+What is missing, what is a shortcut and what has no test, each with its reason. A guarantee or a limit that is not
+tested names its row here.
+
 Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 
 | ID | What | Why | Severity | Phase |
@@ -19,9 +22,9 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D13 | Laboratory speed (LCP, CLS) is not measured, only weight | It needs a stable measure in CI | medium | 0.2 |
 | D14 | Files put back over SFTP get the server's default permissions, not the ones they had | It matters only for files with unusual permissions | low | 0.2 |
 | D15 | No merge queue: two pull requests are tested together only when the second is brought up to date by hand | GitHub offers it only to organizations | low | when it moves to one |
-| D16 | No mutation tests: a check that could be deleted without any test failing is not found | The tool for Node.js runs the whole suite for each change to the code; it needs a faster setup | medium | 0.2 |
-| D17 | What reads outside data (`site.yaml`, pages, a server's records) is tested with chosen cases, not with random ones | It needs generators for each format and a time limit | medium | 0.2 |
-| D18 | The packages are not archived: a version withdrawn from npm would break the build of old commits | npm rarely withdraws one | low | 0.3 |
+| D16 | Mutants (breaking the code on purpose to see whether a test notices) leave out what publishes over SFTP, starts programs, builds or works in the browser. Texts, regular expressions and the shape of data are not broken either | Those tests take seconds each, too long to repeat for every break; most breaks of a text change only a message | medium | 0.2 |
+| D17 | The checks that run in the browser are attacked with chosen pages, not with random ones | Each page takes seconds to open | low | 0.3 |
+| D18 | The packages are not archived: a version withdrawn from npm would break the build of old commits | npm rarely withdraws one, and republishing them means keeping the terms of each license (one is LGPL) | low | 0.3 |
 | D19 | Only numbers are compared with the confirmed facts. A claim in words, such as "handmade", is checked by the agent, and so is whether a fact really came from the user | A program cannot tell a claim from any other sentence | medium | 0.2 |
 | D20 | Whether a site looks good is scored by an agent that did not make it, not by the command, which only stops what is plainly unfinished | No program measures it; the trials compare the scores with what people think | medium | 0.2 |
 | D21 | `covered-text` finds what lies over the letters, not letters over letters nor a label squeezed into many lines | It compares the page with and without its letters | low | 0.2 |
@@ -33,3 +36,5 @@ Severity: critical (breaks a guarantee or a pillar), high, medium, low.
 | D27 | The check of numbers does not see those written by a script, in the `content` of a style, in the value of a field or by the `start` of a list | They are rare, and most numbers there are technical | low | 0.2 |
 | D28 | A rollback on Cloudflare does not give back the domain that a first publication took with `--adopt`; the plan shows the old records | Wrangler has no command for it | medium | 0.2 |
 | D29 | Text enlarged to 200 % without enlarging the page is not checked; the skill asks to look at the zoom of the page | Browsers do it each in their own way | low | 0.2 |
+| D30 | A package of more than 4 GB is refused, but no test makes one | It would need that much memory; the limit of files in a build and their usual size keep it far away | low | when it happens |
+| D31 | Stryker needs newer versions of three packages under it (`glob`, `minimatch`, `qs`) than it asks for | The ones it asks for have known advisories; remove the pins when it updates | low | continuous |

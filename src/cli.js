@@ -1,3 +1,4 @@
+/** Attack: tests/fuzz/cli.test.js */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";

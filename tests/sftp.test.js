@@ -337,6 +337,19 @@ test("a tampered manifest stops the upload", async () => {
   assert.equal(await online("index.html"), "one");
 });
 
+test("a record on the server is read up to its limit, and no further", async () => {
+  await publish(FIRST);
+  const path = join(root, "webmia-state", "production", "manifest.json");
+  const record = await readFile(path, "utf8");
+  await writeFile(path, record.padEnd(5_000_000));
+  await publish(SECOND);
+  for (const size of [5_000_001, 50_000_000]) {
+    await writeFile(path, record.padEnd(size));
+    await assert.rejects(publish(FIRST), /damaged/);
+  }
+  assert.equal(await online("index.html"), "two");
+});
+
 test("keeps the last five backups", async () => {
   for (let version = 0; version < 7; version++) {
     await publish({ "index.html": `version ${version}` });

@@ -1,3 +1,4 @@
+/** Attack: tests/fuzz/site-file.test.js */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
@@ -24,7 +25,8 @@ const remoteFolder = z
   })
   .transform((path) => path.replace(/\/$/, ""));
 
-const httpsUrl = z.url({ protocol: /^https$/ });
+/** What is not an address stops here: the checks after it read its parts. */
+const httpsUrl = z.url({ protocol: /^https$/, abort: true });
 const origin = httpsUrl
   .refine((url) => new URL(url).origin === url.replace(/\/$/, ""), "use only https:// and the domain")
   .refine((url) => /^[a-z0-9.-]+$/.test(new URL(url).hostname), "use letters, digits, dots and hyphens")
@@ -64,7 +66,7 @@ const page = z.strictObject({
 
 const design = z.strictObject({
   idea: text(500),
-  // `type` is for a site that is only letters by choice: its first screen needs no picture.
+  /** `type` is for a site that is only letters by choice: its first screen needs no picture. */
   imagery: z.enum(["photos", "renders", "illustration", "type"]).default("photos"),
   avoid: z.array(text(200)).max(20),
 });
@@ -112,14 +114,14 @@ const sftp = z
 const deploy = z.discriminatedUnion("target", [
   z.strictObject({ target: z.literal("cloudflare"), custom_domain: z.boolean() }),
   z.strictObject({ target: z.literal("sftp"), sftp }),
-  // Uploaded by hand: webmia pack leaves it ready for each platform.
+  /** Uploaded by hand: webmia pack leaves it ready for each platform. */
   z.strictObject({ target: z.literal("files") }),
 ]);
 
 const siteFile = z
   .strictObject({
     version: z.literal(1),
-    // An example has an invented business: every page says so, and its facts need nobody to confirm them.
+    /** An example has an invented business: every page says so, and its facts need nobody to confirm them. */
     content: z.enum(["real", "example"]).default("real"),
     site,
     facts: z.array(text(300)).max(500).default([]),
@@ -156,14 +158,14 @@ const siteFile = z
     }
   });
 
-// Codes that Intl names although no country has them.
+/** Codes that Intl names although no country has them. */
 const NOT_COUNTRIES = new Set(["EU", "EZ", "UN", "XA", "XB", "ZZ"]);
 
 function isCountry(code) {
   if (!/^[A-Z]{2}$/.test(code) || NOT_COUNTRIES.has(code)) {
     return false;
   }
-  // Current codes stay as they are; UK, for one, becomes GB.
+  /** Current codes stay as they are; UK, for one, becomes GB. */
   const isCurrent = new Intl.Locale(`und-${code}`).region === code;
   const names = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
   return isCurrent && names.of(code) !== undefined;
@@ -173,6 +175,7 @@ function isLanguageTag(tag) {
   try {
     return Intl.getCanonicalLocales(tag)[0] === tag;
   } catch {
+    // Discarded: it throws for whatever is not a language tag.
     return false;
   }
 }
@@ -186,7 +189,7 @@ const isSameOrNested = (left, right) => isInside(left, right) || isInside(right,
 export function parseSite(source, name = SITE_FILE) {
   let data;
   try {
-    data = parse(source);
+    data = parse(source, { logLevel: "error" });
   } catch (cause) {
     throw badInput(`${name} is not valid YAML: ${cause.message}`, { cause });
   }

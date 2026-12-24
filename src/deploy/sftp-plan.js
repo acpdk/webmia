@@ -1,9 +1,10 @@
+/** Attack: tests/fuzz/sftp-plan.test.js */
 import { z } from "zod";
 import { isSafeRelativePath } from "../paths.js";
 
 export const RELEASE_ID = /^\d{8}T\d{9}Z-[0-9a-f]{8}$/;
 
-// The server may have been tampered with, so its records are checked like any outside input.
+/** The server may have been tampered with, so its records are checked like any outside input. */
 const path = z.string().max(1_000).refine(isSafeRelativePath, "is not a safe relative path");
 const release = z.string().regex(RELEASE_ID);
 const hash = z.string().regex(/^[0-9a-f]{64}$/);
@@ -11,7 +12,7 @@ const hash = z.string().regex(/^[0-9a-f]{64}$/);
 export const manifestSchema = z.strictObject({
   version: z.literal(1),
   release,
-  // The public folder this record is about: another site may keep its records in the same place.
+  /** The public folder this record is about: another site may keep its records in the same place. */
   root: z.string().max(1_000),
   complete: z.boolean(),
   files: z.record(path, hash),
@@ -22,7 +23,7 @@ export const backupSchema = z.strictObject({
   release,
   created: z.array(path),
   saved: z.record(path, hash),
-  // Holds something WebmIA did not write, so it is never deleted.
+  /** Holds something WebmIA did not write, so it is never deleted. */
   keep: z.boolean(),
   previous: manifestSchema.nullable(),
 });
@@ -80,7 +81,7 @@ export const editedByHand = ({ manifest, backup, remote }) =>
     return current && current !== manifest.files[name] && current !== backup.saved[name];
   });
 
-// Pages go last, so a visitor never gets a page whose styles are not there yet.
+/** Pages go last, so a visitor never gets a page whose styles are not there yet. */
 const rank = (name) => (name.endsWith(".html") ? 1 : 0) + (name === ".htaccess" ? 2 : 0);
 
 export const uploadOrder = (paths) =>
