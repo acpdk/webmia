@@ -43,7 +43,7 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 ## Workflow
 
 1. **Tokens.** Rewrite all of `src/styles/tokens.css` from `design.md` and delete `--draft`. Change
-   `public/favicon.svg` to match.
+   `public/favicon.svg` to match. If the site's language is not in `src/lib/labels.ts`, add it.
 2. **Frame.** Redesign `Header.astro` and `Footer.astro` for this site and delete `data-draft`. Their form is the "navigation"
    and the "ending" of the hand: the row at the top and the footer of the template are only a place to begin, and neither has to stay. Keep the
    links to the legal pages, `aria-current` and the labels. On a phone every page stays reachable: two or
@@ -73,8 +73,7 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
    follow `privacy-legal`. A page added or removed changes `site.yaml` too.
 8. **Shared link.** Save `public/share.jpg`, 1200 by 630 px: the picture people see when they send the
    address. Capture a scene made for that size, with the name readable at the size of a thumb.
-9. **Labels.** If the site's language is not in `src/lib/labels.ts`, add it.
-10. **Look review.** Score it with `art-direction`'s [look review](../art-direction/references/look-review.md)
+9. **Look review.** Score it with `art-direction`'s [look review](../art-direction/references/look-review.md)
    and fix until it passes. Then `verify`.
 
 ## Defaults

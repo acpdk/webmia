@@ -9,7 +9,7 @@ Left to choose, a model makes one page again and again: a bar that ends in a but
 picture, text and image in turns, prices, questions that unfold, the action once more and a dark footer. The
 subject changes and the site does not. So the first step is not a choice:
 
-1. Run `webmia draw`. It deals three hands, with nothing in common between them: structure, navigation, kind of
+1. Run `webmia draw` and save what it prints beside the site, as `hands.json`: nothing else keeps it. It deals three hands, with nothing in common between them: structure, navigation, kind of
    picture, ground, type, heading, answer to the visitor, ending and density.
 2. Take the hand whose **structure** serves these visitors best: with it they find what they came for sooner than
    with the other two. That it is strange is no reason against it. Change one value at most, and only because this public could not use
@@ -18,13 +18,19 @@ subject changes and the site does not. So the first step is not a choice:
 4. Write one line for each value: what it becomes **in this trade**. "A board" in a clinic is not
    the board of a station.
 
-What the user asked for wins over the hand. Do not draw twice for one site.
+What the user asked for wins over the hand. Do not draw twice for one site. The hand is dealt at random, so two values can
+contradict each other: the structure wins, then the picture, and the ground takes its colours from the picture. When the structure
+already is an answer to the visitor (`tool`, `questions`), the "answer" of the hand may go, and that is not the one change.
+
+If the picture is a photograph and there is none, [imagery.md](imagery.md) says where it comes from: a render of a real scene with that
+light and that crop, never a drawing in its place. Printed inks on a strong flat colour are what a model falls back on
+once it has left the usual page: they are for the hand that says so, and for no other.
 
 ## The structures
 
 | Name | What it is, and where it was read | On a phone |
 |---|---|---|
-| `tool` | The calculator or the maker is the first screen. The Platter, catering: event, guests and menu give a price at once. Koyo, tea house: a drink that people compose | One question under another, and the result stays in sight |
+| `tool` | The calculator or the maker is the first screen. The Platter, catering: event, guests and menu give a price at once. Koyo, tea house: a drink that people compose | One question under another, and the result in a `sticky` strip at the foot: its figure and a link to the rest |
 | `questions` | What brings you? After Midnight, help at night: a finder of the right route, without an account. SIHA, skin care, and Furever, cat rescue: a few questions, and the answer is one of theirs | Large answers, one question per screen |
 | `index` | The list is the page. Royal Sites Ireland: a name, one sentence and six places. Casa Momo, apartments: nine rows with size, guests and parking | Rows of two lines, the fact that decides at the end |
 | `board` | Now rules. Dollop, café: open or closed according to the hour, and a board of what is coming. Brutalife, culture: a line of news and a table of all the past ones | Today first, the rest folded by day |
@@ -51,6 +57,8 @@ breathing on the first page (Stillroom Hearth).
 
 - The first screen says the trade, the place or for whom, and how to act, in words, whatever its structure.
 - One `h1`, headings in order, and an order of reading in the HTML that makes sense without the design.
+- What stays fixed, in a corner or at an edge, covers no words at any point of the scroll: give it a ground of its own and its
+  own room in the margin of the page.
 - What is dragged, turned or opened also has buttons, and works with the keyboard. A plain list goes to the same places as a map or
   a desk.
 - All pages are reached from any page. A menu that is not a bar at the top has its name written.

@@ -23,7 +23,7 @@ test("every structure can come out, and says what it is", () => {
   assert.deepEqual([...seen].toSorted(), Object.keys(STRUCTURES).toSorted());
   const { summary, data, next } = drawReport();
   assert.equal(data.hands.length, 3);
-  assert.equal(next.length, 3);
+  assert.equal(next.length, 4);
   for (const { structure, is } of data.hands) {
     assert.equal(is, STRUCTURES[structure].is);
     assert.ok(summary.includes(structure));

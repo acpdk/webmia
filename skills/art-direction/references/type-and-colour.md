@@ -20,7 +20,8 @@ What has no source here is common practice.
   0 for text. Wide or black faces, and large figures, start at 0: their letters touch first. Weight changes too: heavy at small sizes, often lighter at large ones. Arabic, Hebrew and
   the scripts of India keep spacing at 0 and need more line height: look at two
   lines of a heading together, because marks above and below the letters collide first.
-- Details that show care: `font-variant-numeric: tabular-nums` in tables, real quotation marks and
+- A face with one weight is set at that weight: `h1` and `h2` are bold by default, and the browser thickens the letters by itself.
+- Details that show care: `font-variant-numeric: tabular-nums` in tables (look at them first: in some faces those figures are thinner), real quotation marks and
   dashes of the language, `text-wrap: balance` in headings, no heading that ends in one lone word.
 
 ## Colour

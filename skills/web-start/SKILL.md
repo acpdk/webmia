@@ -53,13 +53,14 @@ spoken in many.
    ask about style, frameworks, folders or file formats.
 2. **Plan.** Use `site-strategy` to fill in `strategy`, `pages` and `design`. Write in `facts` what the
    user told you, one fact per line and in their words, and show them the list: it is all the site may
-   claim. For `content: example`, write there the business you invented.
+   claim. For `content: example`, write there the business you invented. Then **draw** its structure: `webmia draw`, and take
+   one hand as `art-direction` says. Its structure goes in `design.structure`, and the heading, the plan of the page and the pictures follow it.
 3. **Write the site file** outside the new folder, from the [reference](references/site-file.md),
    which explains each field. Of a real
    business, what nobody knows is left out, never invented.
 4. **Create.** `webmia init <folder> --answers <file>`, then `npm ci` in the folder. The command
    refuses a folder with content.
-5. **Draw** its structure: `webmia draw`, and take one hand as `art-direction` says. **Write it** with `copywriting`: the voice, the home page in that structure and the skeleton of the others, in `copy.md`. Then **give it a look** with
+5. **Write it** with `copywriting`: the voice, the home page in that structure and the skeleton of the others, in `copy.md`. Then **give it a look** with
    `art-direction`: references, pictures and `design.md`. Then build **all** the pages with `astro-build`, and
    the legal ones with `privacy-legal`.
 6. **Check** with `verify`, first as a preview.

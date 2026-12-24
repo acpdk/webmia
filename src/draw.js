@@ -61,6 +61,11 @@ const AXES = {
     "a plain line of words at the top, with no button in it",
   ],
   picture: [
+    "photographs to the edges, all in the light of one hour",
+    "photographs in black and white, cut hard",
+    "photographs of hands at work, very near",
+    "small photographs with a caption, on a lot of paper",
+    "cut-out photographs that overlap, each with its shadow",
     "a drawing in one line of ink",
     "cut paper, with the shadow of each piece",
     "two printed inks with their grain, out of register",
@@ -75,6 +80,9 @@ const AXES = {
     "large letters and figures, and no other picture",
   ],
   ground: [
+    "very light, almost the colour of the paper, and the pictures bring the rest",
+    "the pictures are the ground, and the words go in their quiet part",
+    "white in the page, and one part in full colour",
     "white, with black text and one colour that appears three times",
     "one strong colour over everything, and the text in one other",
     "dark all over, with light only where people look",
@@ -155,6 +163,7 @@ export function drawReport() {
     summary: `Drew ${HANDS} ways to make this site: ${hands.map(({ structure }) => structure).join(", ")}`,
     data: { hands },
     next: [
+      "Save this answer beside the site: it is not kept anywhere, and a second draw gives other hands.",
       "Take the one whose structure serves these visitors best, change one value at most, and write it in design.md.",
       "Write its structure in design.structure of site.yaml.",
       "Do not draw again for the same site: the idea that comes instead is the one every site has.",

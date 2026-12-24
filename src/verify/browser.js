@@ -190,12 +190,14 @@ async function visit(page, url) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
-/** After a change of size, a picture can switch to another file: waits until that one can be drawn. */
+/** After a change of size or of a control, a picture can switch to another file: waits until it can be drawn. */
 async function picturesReady(page) {
   await page.evaluate(async (longest) => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     await Promise.race([
-      Promise.allSettled([...document.images].map((image) => image.decode())),
+      Promise.allSettled(
+        [...document.images].filter((image) => image.checkVisibility()).map((image) => image.decode()),
+      ),
       new Promise((done) => setTimeout(done, longest)),
     ]);
   }, PICTURES_TIMEOUT);
@@ -211,6 +213,7 @@ async function captureScreens(page, height, path) {
   const count = Math.min(Math.ceil(total / height), MAX_SCREENS);
   for (let screen = 0; screen < count; screen += 1) {
     await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), screen * height);
+    await picturesReady(page);
     await page.screenshot({ path: `${path}-${String(screen + 1).padStart(2, "0")}.png` });
   }
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -238,6 +241,7 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
       ...weightProblems(address, received, viewport),
     );
     const screenshot = join(screenshots, `${screenshotName(address)}-${name}.png`);
+    await picturesReady(page);
     await page.screenshot({ path: screenshot, fullPage: true });
     const screens = join(screenshots, "screens", `${screenshotName(address)}-${name}`);
     await captureScreens(page, viewport.height, screens);
@@ -257,7 +261,7 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
       ...(await layoutProblems(address, page)),
       ...(await shapeProblems(address, page)),
     ];
-    problems.push(...(await movedProblems(page, { look, screens, known: problems })));
+    problems.push(...(await movedProblems(page, { look, screens, known: problems, ready: picturesReady })));
     return { problems, screenshot };
   } catch (cause) {
     problems.push(error("page-failed", address, cause.message.split("\n")[0]));

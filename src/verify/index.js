@@ -84,7 +84,8 @@ export async function verifySite(directory, { browser = false, page } = {}) {
     passed,
     hash,
     site_file,
-    pages: addresses.length,
+    pages: page ? 1 : addresses.length,
+    not_opened: page ? addresses.length - 1 : 0,
     problems,
     screenshots,
   };

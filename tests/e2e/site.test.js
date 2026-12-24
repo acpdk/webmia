@@ -103,6 +103,8 @@ test("a finished site can be published", async () => {
 
 test("one page can be checked while it is designed, but that does not allow publishing", async () => {
   const { report } = await verifySite(site, { browser: true, page: "/details/" });
+  assert.equal(report.pages, 1);
+  assert.ok(report.not_opened > 0);
   assert.deepEqual([report.passed, report.screenshots.length], [true, 2]);
   await assert.rejects(requireVerified(site, "production"));
   await assert.rejects(verifySite(site, { browser: true, page: "/other/" }), /not a page/);

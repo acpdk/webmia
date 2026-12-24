@@ -312,3 +312,13 @@ test("a picture that changes with the width has arrived before each capture", as
   const found = await layoutOf({ body, css, rules: ["weak-contrast", "covered-text"] });
   assert.ok(found.every((problem) => /1920|2560/.test(problem)) && found.length > 0, found.join());
 });
+
+test("words that a fixed piece crosses at one point of the scroll are not taken for faint", async () => {
+  const css = `.corner { position: fixed; right: 0; bottom: 0; width: 60%; height: 47px; background: #123; }
+    p { font-size: 20px; line-height: 30px; margin: 0; }`;
+  const body = `${"<p>Words from one side of the page to the other side of it, on and on</p>".repeat(60)}<div class="corner"></div>`;
+  assert.deepEqual(
+    await layoutOf({ body, css, rules: ["weak-contrast", "busy-background", "covered-text"] }),
+    [],
+  );
+});

@@ -98,8 +98,9 @@ async function verify(directory, options) {
   const publish = isByHand
     ? "webmia pack all"
     : `webmia deploy ${report.mode === "preview" ? "preview" : "publish"}`;
+  const rest = report.not_opened > 0 ? `; the other ${report.not_opened} were not looked at` : "";
   return {
-    summary: `${report.pages} page(s) passed the ${options.browser ? "file and browser" : "file"} checks`,
+    summary: `${report.pages} page(s) passed the ${options.browser ? "file and browser" : "file"} checks${rest}`,
     data: report,
     warnings,
     next: [options.browser && !options.page ? publish : "webmia verify --browser"],

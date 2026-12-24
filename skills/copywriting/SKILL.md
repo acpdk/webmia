@@ -43,7 +43,7 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 
 1. **Voice.** In `copy.md`, in the site's folder, write: who speaks, to whom, three features of how they
    speak, five words they use, five they never would, and formal or informal "you".
-2. **Opening of the home page.** Its form is the "heading" of the hand in `design.md` or of `webmia draw`: a sign, a name, a figure, a
+2. **Opening of the home page.** Its form is the "heading" of the hand taken from `webmia draw`: a sign, a name, a figure, a
    question, an instruction, a caption, a list or a paragraph. Write ten of that form and choose the one a competitor could not sign.
    What, for whom and where are in sight beside it. A heading that is clever before it is clear is the habit of a
    machine: no aphorisms, no wordplay with the trade, no "X that Y" in two halves.

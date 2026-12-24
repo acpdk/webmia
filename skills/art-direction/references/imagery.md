@@ -42,7 +42,7 @@ no filters, both orientations.
 
 ## Treatment
 
-- **A lead picture for each page.** The home page and every content page open with their own. If there are
+- **A lead picture for each page,** unless the hand asks for small ones or none. The home page and every content page open with their own. If there are
   not enough, join pages: the same picture twice says that there was nothing to show.
 - **Crop hard.** Closer than feels comfortable; let the subject leave the frame. Different crops for
   phone and desktop, with `<picture>` or `object-position`.
@@ -97,6 +97,10 @@ stand beside a photograph if they are made with the patience of one:
   waver, layers and one shadow. A print has grain and inks that do not quite meet. Generate them with a fixed seed.
 - **One scale and one stroke** in all the site, and a level of detail that rewards coming close.
 - **Isometric blocks** repeat a few pieces, and the drawing says a quantity or a place: a warehouse, a street, a day.
+- **From a render to lines or inks.** Render once at 10 to 16 samples, with the passes of position, normal and shadow. Lines that follow position
+  and thicken with the shadow make an engraving; two thresholds of light, each with its own screen of dots, make two inks. One to two minutes.
+- A drawing in lines is saved without loss (WebP lossless or PNG with few colours) and shown with a plain `<img>`, with `width` and `height`: `<Image>` makes it
+  heavier and blurs it.
 - Heavy drawings are saved as pictures; what people press stays as SVG, with links that have names.
 - Circles, rectangles and waves in flat colours are not illustration. Neither is a person made of ovals.
 
