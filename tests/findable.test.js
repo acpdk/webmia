@@ -4,7 +4,7 @@ import { readDocument, says } from "../src/verify/document.js";
 import { findableProblems } from "../src/verify/findable.js";
 import { exampleSite } from "./support/site.js";
 
-const DATA = { "@graph": [{ "@type": ["Bakery"] }] };
+const DATA = { "@context": null, "@graph": [{ "@type": ["Bakery"] }] };
 const script = (data) => `<script type="application/ld+json">${data}</script>`;
 
 /** The problems of a site whose home page is right except for `parts`. */
@@ -84,6 +84,12 @@ test("finds a title that says neither what it is nor where", async () => {
   ]);
 });
 
+test("the description may say where", async () => {
+  const header =
+    '<meta name="description" content="Bread in Testville"><header><a href="/">Test Site</a></header>';
+  assert.deepEqual(await found({ title: "Bakery", header }), []);
+});
+
 test("finds a page that leads nowhere, and accepts the one where the action happens", async () => {
   const deadEnd =
     "warning no-way-on /details/: its content links neither to the main action nor to another page";
@@ -127,11 +133,15 @@ test("finds a box that comes ticked in a form, and leaves other controls alone",
     await found({ text: undefined, links: `<a href="/details/">x</a><form action="/">${box}</form>` }),
     ["error ticked-box /: a form comes with a box already ticked: news"],
   );
-  assert.deepEqual(await found({ links: `<a href="/details/">x</a>${box}<form>${box}</form>` }), []);
+  const others = '<form action="/"><input type="checkbox"><input type="radio" checked><input checked></form>';
+  const way = '<a href="/details/">x</a>';
+  assert.deepEqual(await found({ links: `${way}${box}<form>${box}</form>${others}` }), []);
+  assert.deepEqual(await found({ links: `${way}<fieldset action="/">${box}</fieldset>` }), []);
 });
 
 test("a text says a phrase with other endings, accents and order, in any script", () => {
   assert.ok(says("Las PANADERIAS de Zamora", "panadería"));
+  assert.ok(says("Jamon", "jamón") && says("A shop of wine", "Wine shop"));
   assert.ok(says("Family matters: lawyers", "Lawyer for families"));
   assert.ok(!says("Family matters", "Family lawyer"));
   assert.ok(says("東京のパン屋です", "パン屋"));

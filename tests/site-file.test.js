@@ -58,6 +58,9 @@ const cases = {
     data.business.type = "Bakary";
   },
   "a place without an address or a region": (data) => delete data.business.serves,
+  "a shop that is also online, without a place": (data) => {
+    data.business = { trade: "x", type: ["OnlineStore", "Bakery"] };
+  },
   "an hour that no clock shows": (data) => {
     data.business.hours = [{ days: ["Monday"], opens: "24:10", closes: "08:00" }];
   },
@@ -185,6 +188,8 @@ test("the kind of business is one or several, and an online one needs no place",
     (await exampleSite((data) => Object.assign(data, { business: { trade: "x", ...business } }))).business
       .type;
   assert.deepEqual(await typeOf({ type: "OnlineStore" }), ["OnlineStore"]);
+  const day = { days: ["Monday", "Tuesday"], opens: "08:00", closes: "14:00" };
+  assert.ok(await typeOf({ type: "Bakery", serves: ["x", "y"], hours: [day, { ...day, opens: "15:00" }] }));
   assert.deepEqual(await typeOf({ type: ["Bakery", "CafeOrCoffeeShop"], serves: ["x"] }), [
     "Bakery",
     "CafeOrCoffeeShop",

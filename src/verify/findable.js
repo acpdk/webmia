@@ -18,7 +18,7 @@ function structuredData(document) {
   const broken = [];
   const walk = (value) => {
     if (value === null || typeof value !== "object") return;
-    if (!Array.isArray(value)) objects.push(value);
+    objects.push(value);
     Object.values(value).forEach(walk);
   };
   for (const { attrs, node } of document.byName("script").filter(({ attrs }) => attrs.type === JSON_LD)) {
