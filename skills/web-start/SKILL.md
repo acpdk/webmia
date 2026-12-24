@@ -59,7 +59,7 @@ spoken in many.
    business, what nobody knows is left out, never invented.
 4. **Create.** `webmia init <folder> --answers <file>`, then `npm ci` in the folder. The command
    refuses a folder with content.
-5. **Write it** with `copywriting`: the words of every page, in `copy.md`. Then **give it a look** with
+5. **Write it** with `copywriting`: the voice, the home page and the skeleton of the others, in `copy.md`. Then **give it a look** with
    `art-direction`: references, pictures and `design.md`. Then build **all** the pages with `astro-build`, and
    the legal ones with `privacy-legal`.
 6. **Check** with `verify`, first as a preview.
@@ -72,7 +72,8 @@ passing `.webmia/verify.json` to step 6, no preview seen by the user to step 7.
 
 ## Defaults
 
-- The pages its kind needs, normally five to nine plus the legal ones, all finished. One main action, the
+- The pages its kind needs, normally five to nine plus the legal ones, all finished. Who asks for a landing page or for a single page gets
+  one, long and complete, plus the legal ones. One main action, the
   same on every page.
 - No cookies, no analytics, no content from other companies. It is faster, and the strictest
   privacy rules then ask for no consent banner.
@@ -84,7 +85,7 @@ passing `.webmia/verify.json` to step 6, no preview seen by the user to step 7.
 - With `content: real`, every fact in `site.yaml` came from the user or from what they already publish, and
   so did the countries. With `content: example`, no review, prize or certificate is invented.
 - Every page of `site.yaml` is written, designed and passes `webmia verify --browser` without warnings of
-  `thin-page` or `share-image`.
+  `thin-page`, `share-image`, `image-weight`, `empty-area`, `late-heading`, `broken-label` or `busy-background`, or each one left has its reason in `design.md`.
 
 ## Gotchas
 

@@ -11,6 +11,7 @@ import { SECURITY_HEADERS } from "../headers.js";
 import { layoutProblems } from "./layout.js";
 import { firstScreenProblems } from "./look.js";
 import { pieceProblems, readingProblems } from "./reading.js";
+import { movedProblems, shapeProblems } from "./shape.js";
 import { addressOf } from "./site-rules.js";
 
 /** Each version of Playwright looks for its own build of Chromium. */
@@ -39,7 +40,7 @@ const OFFLINE = ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"];
 const LOAD_TIMEOUT = 30_000;
 const QUIET_TIMEOUT = 3_000;
 const QUIET_TIME = 500;
-const PAGE_TIMEOUT = 90_000;
+const PAGE_TIMEOUT = 150_000;
 const PICTURES_TIMEOUT = 2000;
 const MAX_SCREENS = 20;
 const PAGES_AT_ONCE = 2;
@@ -228,6 +229,7 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
       ...(await accessibilityProblems(address, page)),
       ...(await layoutProblems(address, page)),
       ...(await pieceProblems(address, page)),
+      ...(await shapeProblems(address, page)),
       ...(await readingProblems(address, page, { isPhone: name === "mobile" })),
       ...(pictureLevel && address === "/" ? await firstScreenProblems(address, page, pictureLevel) : []),
       ...(await privacyProblems(address, page, context, foreign)),
@@ -241,8 +243,23 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
       await page.setViewportSize(size);
       await picturesReady(page);
       await page.screenshot({ path: `${screens}-${size.width}.png` });
-      problems.push(...(await layoutProblems(address, page)), ...(await pieceProblems(address, page)));
+      problems.push(
+        ...(await layoutProblems(address, page)),
+        ...(await pieceProblems(address, page)),
+        ...(await shapeProblems(address, page)),
+      );
     }
+    await page.setViewportSize(viewport);
+    await picturesReady(page);
+    const known = new Set(problems.map(({ rule, detail }) => rule + detail));
+    const moved = await movedProblems(page, {
+      look: async () => {
+        const found = [...(await layoutProblems(address, page)), ...(await shapeProblems(address, page))];
+        return found.filter(({ rule, detail }) => !known.has(rule + detail) && rule !== "empty-area");
+      },
+      capture: (end) => page.screenshot({ path: `${screens}-moved-${end}.png` }),
+    });
+    problems.push(...moved);
     return { problems, screenshot };
   } catch (cause) {
     problems.push(error("page-failed", address, cause.message.split("\n")[0]));

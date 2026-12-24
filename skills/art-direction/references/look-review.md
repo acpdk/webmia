@@ -12,7 +12,7 @@ screen at 320, 720, 960, 1920 and 2560 px. `webmia verify --browser` leaves them
 long page shrunk to one picture hides everything this review looks for.
 
 Before scoring, read each caption and label while looking at its picture, in every position of every control:
-both say the same thing. Then write the five worst things of each page. All of them are fixed, whatever the
+both say the same thing, hour, quantity and light included. `-moved-first` and `-moved-last` show each page with its controls at both ends. Then write the five worst things of each page. All of them are fixed, whatever the
 total.
 
 Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
@@ -30,7 +30,8 @@ Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 | **Response** | Links change colour and little more | One interaction that belongs to the subject, tried with mouse, keyboard and touch, and states in every control |
 | **Content** | Three thin blocks | It answers the visitor's questions with confirmed facts |
 
-- No command finds these, so look for them on purpose: a paragraph over someone's legs or face, a label against its neighbour, a heading out of the margin, an
+- No command finds these, so look for them on purpose: a paragraph over someone's legs or face, a label against its neighbour, a
+  column that ends half a screen before the one beside it, words that peep over or beside a floating header, a heading out of the margin, an
   email broken in two lines, a header over words that scroll.
 - Less than 16 (15 when nobody else could look), or any 0: not finished. Fix the lowest line first and score again with new captures.
 - When the user asked for only letters, "Pictures" is scored on the letters themselves, and "Depth" on

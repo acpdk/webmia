@@ -20,7 +20,7 @@ also work on a computer.
 | `npm run fuzz` | The same random tests with 20,000 cases each. `WEBMIA_FUZZ_SEED` repeats the seed that a failure prints |
 | `npm run mutants` | Tests that notice fewer than 90 % of the breaks made on purpose in the code. It takes about 15 minutes with four processors |
 | `npm run mutants:changed -- <commit>` | A break in a line changed since `<commit>` that no test notices |
-| `npm run coverage` | Under 88 % of the lines, 92 % of the branches or 90 % of the functions of `src/`, without counting the browser tests `verify/layout.js` or `verify/reading.js`, which run inside a page and only they reach |
+| `npm run coverage` | Under 88 % of the lines, 92 % of the branches or 90 % of the functions of `src/`, without counting the browser tests `verify/layout.js`, `verify/reading.js` or `verify/shape.js`, which run inside a page and only they reach |
 | `npm run advisories` | A package with a known vulnerability, in the command or in the template |
 | `npm run age -- <commit>` | A locked package, direct or not, that is not in `<commit>` and is less than 7 days old, and Wrangler |
 | `npm run outdated` | A package used directly that is more than 30 days behind its latest stable version |

@@ -48,7 +48,9 @@ having any.
    trades with the right mood. Name each one: "a modern look" is not a reference. Capture them at 1440 and 360 px. For each, write one line on how
    it composes, what it shows, how its type behaves and what moves. Take principles, never a layout or
    an asset. If pages can be read but not opened in a browser, use the gallery's
-   own pictures, and say in `design.md` which references were read and not seen.
+   own pictures, and say in `design.md` which references were read and not seen. If no gallery can be reached,
+   do not look for another way in: write that none was seen, and give the time to a third round of the style
+   frame, judged with [what the best share](references/galleries.md).
 2. **Get the pictures.** Follow [references/imagery.md](references/imagery.md) before any layout.
    Pictures decide the composition, so a layout made without them ends as text with holes. Aim for one
    lead picture strong enough to fill a screen for the home page, one of its own for each content page, and
@@ -62,7 +64,7 @@ having any.
    - typefaces, six sizes and where each is used;
    - a storyboard: every section of every page with its content, its picture and its composition from
      [references/composition.md](references/composition.md). Neighbours never share one, and none
-     serves more than twice in the site;
+     serves more than twice in the site, openings included;
    - where light comes from and which things are in front of others;
    - motion: one main moment, and the states of every control, from
      [references/motion.md](references/motion.md);
@@ -90,8 +92,8 @@ having any.
 
 ## Review gate
 
-- `design.md` exists, names the references seen, and no two neighbouring scenes share a composition
-  and none is used more than twice.
+- `design.md` exists, names the references seen or says that none could be, and no two neighbouring scenes share a composition
+  and none is used more than twice, openings included.
 - `src/images/SOURCES.md` has a line, with licence, for every file in `src/images/`.
 - `design.md` says what people do on the page, what changes and what they understand because of it.
 - The style frame has captures at both widths, and its [look review](references/look-review.md) is

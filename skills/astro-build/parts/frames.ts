@@ -16,6 +16,10 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
  * explains the object, show it to those who asked for less motion:
  *
  *     <picture><source srcset={last} media="(prefers-reduced-motion: reduce)"><img …></picture>
+ *
+ * With `data-blend`, each picture melts into the next one. It is for a few pictures of the same view, such as
+ * the hours of a day; something that turns or opens would leave a ghost. `data-frame` on the section says which
+ * one is shown, for the styles or a script that change the words with it.
  */
 export function playFrames(section: HTMLElement) {
   const canvas = section.querySelector("canvas");
@@ -28,7 +32,8 @@ export function playFrames(section: HTMLElement) {
   let shown = 0;
   const draw = (progress: number) => {
     shown = progress;
-    const wanted = Math.round(progress * (urls.length - 1));
+    const position = progress * (urls.length - 1);
+    const wanted = Math.round(position);
     // Until all have arrived, the nearest earlier one stands in.
     const frame = frames.slice(0, wanted + 1).findLast(Boolean);
     if (frame) {
@@ -36,6 +41,13 @@ export function playFrames(section: HTMLElement) {
       canvas.height = frame.height;
       context.drawImage(frame, 0, 0);
       section.dataset.frame = String(frames.indexOf(frame));
+      const before = Math.floor(position);
+      const [under, over] = [frames[before], frames[before + 1]];
+      if (section.dataset.blend !== undefined && under && over) {
+        context.drawImage(under, 0, 0);
+        context.globalAlpha = position - before;
+        context.drawImage(over, 0, 0);
+      }
     }
   };
   const slider = section.querySelector<HTMLInputElement>('input[type="range"]');

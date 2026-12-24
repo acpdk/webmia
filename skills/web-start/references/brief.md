@@ -29,7 +29,7 @@ person would answer "of course", or would not mind.
   for it), a place, people with names and jobs, products or services with prices, hours, conditions, a
   story with one concrete detail, and questions customers ask. Write it all in `facts`, so that every page
   says the same. Contact data that belongs to nobody: an address of `example.com`, and a telephone
-  only if the regulator of its country publishes numbers reserved for fiction; if not, none. A tax or
+  only if the regulator of its country publishes numbers reserved for fiction, read now on its page and not remembered; if not, none. A tax or
   register number is all zeros and followed by the word "invented". Host and email provider: say that a real
   site names them there. Reviews, prizes, certificates and logos of other
   companies are never invented, not even here: they get copied into real sites.

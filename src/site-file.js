@@ -183,7 +183,17 @@ function isLanguageTag(tag) {
 const isWorkersAddress = (host, name) =>
   host.startsWith(`${name}.`) && /^[^.]+\.[^.]+\.workers\.dev$/.test(host);
 
+const SHOWN_START = 40;
+
 const isSameOrNested = (left, right) => isInside(left, right) || isInside(right, left);
+
+/** The start of a text that is wrong, so that nobody has to count the lines of a list to find it. */
+function startOf(data, path) {
+  const value = path.reduce((inside, key) => inside?.[key], data);
+  return typeof value === "string" && value.length > SHOWN_START
+    ? ` ("${value.slice(0, SHOWN_START)}…", ${value.length} characters)`
+    : "";
+}
 
 /** Checks the text of a site file and returns its data, with defaults filled in. */
 export function parseSite(source, name = SITE_FILE) {
@@ -196,7 +206,7 @@ export function parseSite(source, name = SITE_FILE) {
   const result = siteFile.safeParse(data);
   if (!result.success) {
     const problems = result.error.issues.map(
-      (issue) => `${issue.path.join(".") || "file"}: ${issue.message}`,
+      (issue) => `${issue.path.join(".") || "file"}: ${issue.message}${startOf(data, issue.path)}`,
     );
     throw badInput(`${name} has ${problems.length} problem(s)`, {
       data: { problems },

@@ -29,7 +29,7 @@ uses, or to mail and telephone.
 
 - One question, one page. A subject that people search for by its name earns a page; three lines do not.
 - Most sites end with five to nine, plus the legal ones. A single long page suits one event, one object or
-  one person.
+  one person, and whoever asked for a landing page: it answers every question of the row, in order, with links to its own scenes as menu.
 - **Each page is finished**: its own opening, picture, order and ending. An inner page that is a title and
   two paragraphs is worse than none: join it to another.
 

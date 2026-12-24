@@ -1,38 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { after, before, test } from "node:test";
+import { test } from "node:test";
 import { browserProblems } from "../../src/verify/browser.js";
-
-let base;
-before(async () => {
-  base = await mkdtemp(join(tmpdir(), "webmia-layout-"));
-});
-after(() => rm(base, { recursive: true }));
+import { pageChecker } from "../support/page.js";
 
 const LAYOUT = ["overflow", "covered-text", "reversed-number", "inner-scroll", "covered-control"];
-let pages = 0;
-
-/** Opens one page with these styles and returns what the layout checks say about it. */
-async function layoutOf({ body, css = "", direction = "ltr", rules = LAYOUT }) {
-  pages += 1;
-  const dist = join(base, String(pages));
-  await mkdir(dist);
-  const html = `<!doctype html><html lang="en" dir="${direction}"><head><title>Test</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/page.css"></head><body><main><h1>Title</h1>${body}</main></body></html>`;
-  await writeFile(join(dist, "index.html"), html);
-  await writeFile(join(dist, "page.css"), `body { margin: 0; background: #fff; color: #111; } ${css}`);
-  const { problems } = await browserProblems({
-    origin: "https://example.com",
-    dist,
-    files: [{ path: "index.html" }, { path: "page.css" }],
-    addresses: ["/"],
-    screenshots: join(base, `screenshots-${pages}`),
-  });
-  return problems.filter(({ rule }) => rules.includes(rule)).map(({ rule, detail }) => `${rule}: ${detail}`);
-}
+const { layoutOf, base, lastScreenshots } = await pageChecker(LAYOUT);
 
 const DRAWING =
   '<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h10v10H0z" fill="#c33"/></svg>';
@@ -200,7 +174,7 @@ test("finds a page that downloads too much, late pictures included", async () =>
 test("a page without end is captured only up to its limit", async () => {
   const captures = async (screens) => {
     await layoutOf({ body: "<p>Text</p>", css: `main { height: ${screens * 100 - 50}vh; }` });
-    const names = await readdir(join(base, `screenshots-${pages}`), { recursive: true });
+    const names = await readdir(lastScreenshots(), { recursive: true });
     return names.filter((name) => /mobile-\d{2}\.png$/.test(name)).length;
   };
   assert.equal(await captures(3), 3);

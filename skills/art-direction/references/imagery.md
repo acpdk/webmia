@@ -17,6 +17,8 @@ trades and one country, so read it as a direction, not as a figure to quote.
    gesture, the tool, where the light comes from), not the name of the trade.
 3. **Renders** of a real object or a place. Never people as portraits or as a team: they look like dolls. See
    [below](#renders). Tell the user that they show an object like theirs, not theirs.
+   When people are what is sold (portraits, weddings, hairdressing), show the place, the tools and what is left
+   after them, mark on the shot list the pictures that only the user can give, and say it in your summary.
 4. **Generated images**, for mood and material only, if the user agrees. Never people, places, work or
    products that visitors would take for real. Look at hands, letters and repeated patterns at 100 %.
 5. **Drawings**, when drawing is the idea: one hand, one stroke, texture and overlaps. Circles and
@@ -56,6 +58,11 @@ Blender runs without a screen or a graphics card, from Python: `uv venv --python
 `uv pip install bpy` in a folder outside the site (about 430 MB). Use Cycles with its noise reduction, at about 30 samples with an adaptive threshold near 0.045: from half a
 minute to two for most pictures and up to four for one of 2400 px, on four cores. Build one set of objects
 and materials, and take every page's picture from it. Render while you write.
+
+Those times are for four free cores. With less, or shared, begin at 12 to 16 samples and 1800 px, which noise
+reduction leaves clean, and time the first one: a picture that goes over five minutes is too heavy a scene, not a
+reason to wait. Set the view transform to `Khronos PBR Neutral`: the default one turns whites grey and
+shifts the colours that must match the page.
 
 1. **Compose around the words.** Leave the quiet area where the heading goes, and put the camera again
    for the phone: a second scene, not a crop.

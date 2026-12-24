@@ -48,6 +48,8 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
    links to the legal pages, `aria-current` and the labels. On a phone every page stays reachable: two or
    three links in a row, or a button with its name written that opens the menu, a `<nav popover id="menu">`
    with `<button popovertarget="menu">`, which needs no script.
+   With class `site-header` on the header, `base.css` shows that menu in the row again from 48rem up. At 360 px the name and the button each hold in one line: shorten the label before
+   breaking it. A bar that stays has a solid background from edge to edge; a floating one lets words peep around it.
 3. **First screen, then look.** Start from the style frame of `design.md`, not again from nothing. Run `webmia build --preview`
    and `webmia verify --browser --page /`, open the captures at full size beside the references, and correct
    before going on. What does not hold up here will not improve below.
@@ -60,7 +62,7 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 6. **Interaction, states and motion** as `design.md` says. Build the signature interaction first, because
    it can change the layout. Copy the parts it needs from [parts/](parts/) to `src/parts/`, with
    `glide.ts`, which three of them use: `range` (a slider moves something), `pointer` (light and depth
-   follow the mouse), `frames` (a sequence plays with the scroll or with a slider) and `stage` (a 3D scene in real time).
+   follow the mouse), `frames` (a sequence plays with the scroll or with a slider, and can melt from one picture to the next) and `stage` (a 3D scene in real time).
    A message that the page writes for the visitor can also be copied, with the address beside it as text
    that can be selected, and the telephone if there is one: many have no mail program set up.
    Try it with the keyboard, on a phone's width and with less motion.
@@ -108,6 +110,14 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 - `weak-contrast` or `busy-background` → the picture behind the words is too close to their colour, or too
   busy → another crop with a quiet area; then a gradient in the picture's own dark colour.
 - `lost-menu` → the menu is hidden on a phone and nothing opens it → step 2.
+- `crossed-text` → two texts share the same place → give each its own columns or row, or `position: relative` and a gap.
+- `lost-picture` → a picture inside a grid or a box without height → give it a height or a ratio.
+- `late-heading` → the picture before the heading fills a low screen → limit it with `svh`, or put the heading over it.
+- `empty-area` → one column ends long before its neighbour → see Holes in `art-direction`'s
+  [compositions](../art-direction/references/composition.md). Fix it, unless you can say what the space frames.
+- `broken-label` → the name or a button of the header takes two lines → a shorter label or a smaller mark.
+- "controls at the first position" or "last" → the fault shows only after moving a slider or choosing an option → check
+  every position, not only the first.
 - `split-word` → a large word does not fit its column → smaller letters, a wider column, or `&shy;` where the
   language allows it.
 - `glued-link` → the space at the end of a line of code is lost before a tag → write `{" "}` there.

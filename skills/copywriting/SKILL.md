@@ -46,7 +46,9 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 2. **Opening of the home page.** Write ten headings by different routes: the result, the doubt, the
    object, the place, the price, what it is not. Choose the one a competitor could not sign. Under it,
    one or two sentences with what, for whom and where.
-3. **Every page, whole,** in `copy.md`, in the order of its scenes: heading, text, button, captions. Follow
+3. **The skeleton of every page** in `copy.md`: its opening, whole, and the heading and the one thing each scene has to
+   say. The home page is written whole. The text of the other scenes is written in the page itself,
+   in the same voice, so that nothing is written twice. Follow
    [references/craft.md](references/craft.md). Each heading alone must tell the page to someone who only
    reads headings.
 4. **Small texts**: buttons, form labels, empty and error states, the 404 page, `alt` texts, and `title` and
@@ -69,12 +71,12 @@ Another language is written again from the voice and the facts, not translated l
 
 ## Review gate
 
-- `copy.md` holds the text of every page of `site.yaml` but the legal ones. Once the pages are built they are
-  the ones that count: small changes go there, and are not copied back.
+- `copy.md` holds the voice, the whole home page, and the opening and headings of every other page but the legal ones, and was written
+  before the layout. Once the pages are built they are the ones that count: changes are not copied back.
 - `webmia verify` gives no `thin-page`, `unconfirmed-number` or `placeholder`.
 - A search in `copy.md` for the empty phrases of [references/craft.md](references/craft.md) finds none.
 - With the name of the business covered, someone who did not write it says from the home page what it sells,
-  to whom and where. Write their answer in `copy.md`.
+  to whom and where. With nobody to ask, answer using only the words of the first screen, and say that it was you.
 
 ## Gotchas
 

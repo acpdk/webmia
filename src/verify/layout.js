@@ -294,6 +294,13 @@ function scrollsInside() {
 function coveredControls() {
   const controls = document.querySelectorAll("a[href], button, input, select, textarea, summary");
   const names = [];
+  /** Bringing a control into sight also moves the boxes that scroll, and the captures come later. */
+  const scrolled = [...document.body.querySelectorAll("*")]
+    .filter(
+      ({ scrollWidth, clientWidth, scrollHeight, clientHeight }) =>
+        scrollWidth > clientWidth || scrollHeight > clientHeight,
+    )
+    .map((box) => [box, box.scrollLeft, box.scrollTop]);
   /** The smallest target that WCAG 2.2 accepts. */
   const SMALLEST = 24;
   /** The centre of the part on the screen, or nothing when that part is too small to press. */
@@ -329,6 +336,7 @@ function coveredControls() {
       );
     }
   }
+  for (const [box, left, top] of scrolled) box.scrollTo({ left, top, behavior: "instant" });
   scrollTo({ top: 0, behavior: "instant" });
   return names;
 }

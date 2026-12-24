@@ -84,6 +84,11 @@
     height: auto;
   }
 
+  /* In a <picture> laid out as part of a grid, each source would take a cell. */
+  source {
+    display: none;
+  }
+
   figure {
     margin: 0;
   }
@@ -166,8 +171,7 @@
     gap: var(--space-1) var(--space-4);
     align-items: center;
     padding: var(--space-2) var(--page-edge);
-    background: color-mix(in oklch, var(--color-background) 88%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
+    background: var(--color-background);
   }
 
   .site-header nav {
@@ -201,6 +205,28 @@
   .site-header .button {
     padding: 0.65rem 1.1rem;
     font-size: var(--text-small);
+    white-space: nowrap;
+  }
+
+  /* A menu that a phone opens with a button goes back to the row where there is room. */
+  @media (width >= 48rem) {
+    .site-header nav[popover] {
+      display: block;
+      position: static;
+      width: auto;
+      height: auto;
+      margin-block: 0;
+      margin-inline-end: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      overflow: visible;
+    }
+
+    .site-header [popovertarget] {
+      display: none;
+    }
   }
 
   .brand {
