@@ -4,6 +4,7 @@ import "../styles/base.css";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { labels } from "../lib/labels.ts";
+import { searchData } from "../lib/search-data.ts";
 import { absolute, acceptsTightLetters, direction, isExample, isPreview, type Page, shareImage, site } from "../lib/site.ts";
 
 interface Props {
@@ -13,15 +14,6 @@ interface Props {
 const { page } = Astro.props;
 const indexable = !isPreview && page.index !== false;
 const canonical = absolute(page.path);
-// "<" is escaped so that no text can close the script element.
-const jsonLd = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: site.site.title,
-  url: absolute("/"),
-  inLanguage: site.site.language,
-  publisher: { "@type": "Organization", name: site.site.owner.name },
-}).replaceAll("<", "\\u003c");
 ---
 
 <!doctype html>
@@ -49,7 +41,7 @@ const jsonLd = JSON.stringify({
         </>
       )
     }
-    {page.path === "/" && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    {page.path === "/" && <script is:inline type="application/ld+json" set:html={searchData} />}
   </head>
   <body>
     <a class="skip-link" href="#main">{labels.skip}</a>

@@ -26,6 +26,7 @@ come before the layout: a composition made for "Title" and two lines of filler b
 ## Inputs
 
 - `site.yaml`: `strategy`, `pages[].purpose`, `facts`, `content`.
+- The voice and the name from `brand`, and the table of doubts from `honest-persuasion`, if they were used.
 - What customers say in their words: messages, reviews, questions. For an example site, imagine three of
   them, with name, situation and doubt.
 - Texts the user already has. Keep what is good and theirs.
@@ -44,7 +45,7 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 1. **Voice.** In `copy.md`, in the site's folder, write: who speaks, to whom, three features of how they
    speak, five words they use, five they never would, and formal or informal "you".
 2. **Opening of the home page.** Its form is the "heading" of the hand taken from `webmia draw`: a sign, a name, a figure, a
-   question, an instruction, a caption, a list or a paragraph. Write ten of that form and choose the one a competitor could not sign.
+   question, an instruction, a caption, a list or a paragraph. Write ten of that form and choose the one a competitor could not sign; a sign or a name is one, so try ten ways of saying what surrounds it.
    What, for whom and where are in sight beside it. A heading that is clever before it is clear is the habit of a
    machine: no aphorisms, no wordplay with the trade, no "X that Y" in two halves.
 3. **The skeleton of every page** in `copy.md`: its opening, whole, and the heading and the one thing each part has to

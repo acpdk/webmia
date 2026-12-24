@@ -17,8 +17,8 @@ Version 0.1, the shortest complete path. What works:
 
 | Part | What it does |
 |---|---|
-| Skills | `web-start`, `site-strategy`, `copywriting`, `art-direction`, `astro-build`, `privacy-legal`, `verify`, `deploy` |
-| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered or crossed text at seven widths, large holes, sliders at both ends, pages made as every model makes them, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
+| Skills | `web-start`, `site-strategy`, `brand`, `honest-persuasion`, `search-and-answers`, `copywriting`, `art-direction`, `astro-build`, `privacy-legal`, `verify`, `deploy` |
+| Checks | Structure, links, accessibility (axe), privacy, security, weight, numbers nobody confirmed, covered or crossed text at seven widths, large holes, sliders at both ends, pages made as every model makes them, a first screen that does not say what, where and what to do, what search engines are told, the name on every page, text that only a script writes, the decisions of each discipline, parts of the template left undesigned, pages with hardly any text, phone and desktop captures |
 | Publishing | Preview, publish, check live and roll back on Cloudflare Workers and SFTP. A package ready to upload for Cloudflare, Netlify, Vercel, GitHub Pages, Firebase, Azure, Apache (cPanel, Plesk), nginx and IIS |
 | Law | One strict baseline for any country, plus the law, authority and duties of 68 countries, with sources. `verify` refuses a privacy page that does not say where to complain. Not legal advice |
 

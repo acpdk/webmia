@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
+import { DAYS, DISCIPLINES, KINDS, PLACES } from "./business.js";
 import { STRUCTURES } from "./draw.js";
 import { badInput } from "./envelope.js";
 import { isInside, isSafeRelativePath } from "./paths.js";
@@ -44,6 +45,47 @@ const site = z.strictObject({
   language: z.string().refine(isLanguageTag, "use a BCP 47 tag such as en, es-MX or ar"),
   owner: z.strictObject({ name: text(120), email: z.email(), phone: text(40).optional() }),
 });
+
+const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, 'use 24 hours and quotes, such as "08:30"');
+
+/** What search engines are told about the business. The pages must say the same. */
+const business = z
+  .strictObject({
+    /** The words a customer would type to find it. */
+    trade: text(60),
+    type: z.union([z.enum(KINDS).transform((kind) => [kind]), z.array(z.enum(KINDS)).min(1).max(3)]),
+    address: z
+      .strictObject({
+        street: text(120),
+        locality: text(80),
+        region: text(80).optional(),
+        postal_code: text(20).optional(),
+        country,
+      })
+      .optional(),
+    serves: z.array(text(80)).min(1).max(20).optional(),
+    hours: z
+      .array(z.strictObject({ days: z.array(z.enum(DAYS)).min(1).max(7), opens: time, closes: time }))
+      .min(1)
+      .max(30)
+      .optional(),
+    profiles: z.array(httpsUrl).max(10).default([]),
+  })
+  .refine(
+    ({ type, address, serves }) => address || serves || !type.some((kind) => PLACES.includes(kind)),
+    "this type of business needs its address, or in serves the places it goes to",
+  );
+
+/** What was decided in each discipline, and the page where it can be seen. */
+const decision = ({ inWords }) =>
+  z.strictObject({
+    decision: text(300),
+    page: pagePath,
+    words: inWords ? text(200) : text(200).optional(),
+  });
+const decisions = z.strictObject(
+  Object.fromEntries(Object.entries(DISCIPLINES).map(([name, options]) => [name, decision(options)])),
+);
 
 const strategy = z.strictObject({
   audience: text(500),
@@ -127,8 +169,10 @@ const siteFile = z
     /** An example has an invented business: every page says so, and its facts need nobody to confirm them. */
     content: z.enum(["real", "example"]).default("real"),
     site,
+    business: business.optional(),
     facts: z.array(text(300)).max(500).default([]),
     strategy,
+    decisions: decisions.optional(),
     pages: z.array(page).min(1).max(200),
     design,
     legal,
@@ -149,6 +193,11 @@ const siteFile = z
     for (const key of ["privacy_page", "notice_page"]) {
       if (!paths.includes(value.legal[key]) || value.legal[key] === "/") {
         complain(["legal", key], "must be one of the pages, other than the home page");
+      }
+    }
+    for (const [name, { page: shownOn }] of Object.entries(value.decisions ?? {})) {
+      if (!paths.includes(shownOn)) {
+        complain(["decisions", name, "page"], "must be one of the pages");
       }
     }
     const { host } = new URL(value.site.url);

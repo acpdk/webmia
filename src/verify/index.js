@@ -73,6 +73,11 @@ export async function verifySite(directory, { browser = false, page } = {}) {
       addresses: chosen(addresses, page),
       screenshots: folder,
       pictureLevel: pictureLevel(site, mode),
+      about: {
+        business: site.business,
+        action: site.strategy.primary_action.href,
+        language: site.site.language,
+      },
     });
     problems.push(...seen.problems);
     screenshots = seen.screenshots.map((path) => relative(directory, path));
@@ -90,7 +95,15 @@ export async function verifySite(directory, { browser = false, page } = {}) {
     screenshots,
   };
   await writeState(directory, REPORT, report);
-  return { report, warnings: legalWarnings(site), isByHand: site.deploy.target === "files" };
+  const decided = Object.entries(site.decisions ?? {}).map(
+    ([discipline, { decision, page: shownOn, words }]) => ({
+      discipline,
+      decision,
+      page: shownOn,
+      proof: words ?? "only the look review can tell",
+    }),
+  );
+  return { report, decided, warnings: legalWarnings(site), isByHand: site.deploy.target === "files" };
 }
 
 /** Refuses to continue unless this exact build passed every check for the given mode. */

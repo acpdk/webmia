@@ -25,6 +25,7 @@ idea behind them.
 ## Inputs
 
 - `copy.md`, from `copywriting`: compose for the real words, not for "Title".
+- What `brand` wrote at the top of `design.md`: the mark and the two pieces that come back on every page.
 - `site.yaml`, with `strategy`, `pages`, `facts` and `design.idea`.
 - Everything visual the user has: photos, logo, packaging, premises, a printed menu, a uniform.
 - Sites the user likes. Ask for two or three, and what they like in each.
@@ -101,7 +102,7 @@ having any.
 - `src/images/SOURCES.md` has a line, with licence, for every file in `src/images/`.
 - `design.md` says what people do on the page, what changes and what they understand because of it.
 - The style frame has captures at both widths, and its [look review](references/look-review.md) is
-  written in `design.md` with at least 16 of 20, or 15 if nobody else could look, and no zero.
+  written in `design.md` with at least 18 of 22, or 16 if nobody else could look, and no zero.
 
 ## Gotchas
 

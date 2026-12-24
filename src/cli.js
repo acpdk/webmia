@@ -90,7 +90,7 @@ async function verify(directory, options) {
   if (options.page && !options.browser) {
     throw badInput("--page goes with --browser");
   }
-  const { report, warnings, isByHand } = await verifySite(directory, options);
+  const { report, decided, warnings, isByHand } = await verifySite(directory, options);
   const errors = report.problems.filter((problem) => problem.level === "error");
   if (errors.length > 0) {
     throw new WebmiaError(`${errors.length} problem(s) must be fixed`, { data: report });
@@ -101,7 +101,7 @@ async function verify(directory, options) {
   const rest = report.not_opened > 0 ? `; the other ${report.not_opened} were not looked at` : "";
   return {
     summary: `${report.pages} page(s) passed the ${options.browser ? "file and browser" : "file"} checks${rest}`,
-    data: report,
+    data: { ...report, decisions: decided },
     warnings,
     next: [options.browser && !options.page ? publish : "webmia verify --browser"],
   };
@@ -124,6 +124,9 @@ function readCommand(argv) {
   }
   const command = COMMANDS[name];
   const args = argv.slice(name.split(" ").length);
+  if (args.includes("--help")) {
+    return { command: { run: () => ({ summary: `webmia ${command.usage}` }) } };
+  }
   const wanted = command.positionals ?? 0;
   try {
     const { values, positionals } = parseArgs({ args, options: command.options, allowPositionals: true });
