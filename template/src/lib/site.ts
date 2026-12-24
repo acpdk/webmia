@@ -10,6 +10,15 @@ export interface Page {
   index?: boolean;
 }
 
+export interface Business {
+  trade: string;
+  type: string | string[];
+  address?: { street: string; locality: string; region?: string; postal_code?: string; country: string };
+  serves?: string[];
+  hours?: { days: string[]; opens: string; closes: string }[];
+  profiles?: string[];
+}
+
 export interface Site {
   content?: "real" | "example";
   site: {
@@ -19,6 +28,7 @@ export interface Site {
     language: string;
     owner: { name: string; email: string; phone?: string };
   };
+  business?: Business;
   strategy: { primary_action: { label: string; href: string } };
   pages: Page[];
   legal: { operator_country: string; privacy_page: string; notice_page: string };

@@ -5,7 +5,7 @@ The question is not "is it different?" but "would a good studio publish it this 
 **Who:** someone who did not make it. With subagents, open a new one and give it only the captures, the
 address of the preview to use it, the references, the user's request in their words and this page: not your reasons. Without them,
 finish something else first and score each line by pointing at a place in a capture. Nobody else has
-looked, so the most it can reach is 15: that passes, and you tell the user that it was not reviewed.
+looked, so the most it can reach is 16: that passes, and you tell the user that it was not reviewed.
 
 **With what:** captures of each screen of the page on a phone and a desktop, at real size, and the first
 screen at 320, 720, 960, 1920 and 2560 px. `webmia verify --browser` leaves them in `.webmia/screenshots/screens/`. A
@@ -26,6 +26,7 @@ Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 | **Depth** | Stacked flat bands | A clear light, layers, things that cross |
 | **Type** | Two sizes, default spacing | Six sizes with a job, tight display, cared-for details |
 | **Colour** | A strong colour per band, or default black and white | Taken from the subject, in proportion |
+| **Brand** | The name at the top, and pages that could be of several sites | With the name covered, an inner page and the 404 page are of this site and of no competitor |
 | **Frame** | Header with a name, footer with links | Both drawn for this site |
 | **Response** | Links change colour and little more | One interaction that belongs to the subject, tried with mouse, keyboard and touch, and states in every control |
 | **Content** | Three thin blocks | It answers the visitor's questions with confirmed facts |
@@ -33,7 +34,7 @@ Score each line 0, 1 or 2. A 2 needs a place in the captures that proves it.
 - No command finds these, so look for them on purpose: a paragraph over someone's legs or face, a label against its neighbour, a
   column that ends half a screen before the one beside it, words that peep over or beside a floating header, a heading out of the margin, an
   email broken in two lines, a header over words that scroll.
-- Less than 16 (15 when nobody else could look), or any 0: not finished. Fix the lowest line first and score again with new captures.
+- Less than 18 (16 when nobody else could look), or any 0: not finished. Fix the lowest line first and score again with new captures.
 - When the user asked for only letters, "Pictures" is scored on the letters themselves, and "Depth" on
   the hierarchy of the page.
 - "Response" is scored on the page in use, not on still captures: use it, and capture it before, during

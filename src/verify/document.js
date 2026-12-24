@@ -65,3 +65,20 @@ export function accessibleName(element, document) {
     .map((title) => title.text);
   return [element.attrs["aria-label"] ?? "", ...fromIds, element.text, ...images, ...titles].join(" ").trim();
 }
+
+/** Letters without case, accents or spaces: how two texts are compared. */
+export const folded = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/[\p{M}\s\u00ad\u200b]/gu, "")
+    .toLowerCase();
+
+/** Whether a text says `phrase`, in any order and with other endings: "lawyers" for "lawyer". */
+export function says(text, phrase) {
+  const ROOT = 5;
+  const SHORT = 4;
+  const words = phrase.split(/[^\p{L}\p{M}\p{Nd}]+/u).map(folded);
+  const roots = words.filter((word) => word.length >= SHORT).map((word) => word.slice(0, ROOT));
+  const where = folded(text);
+  return roots.length > 0 ? roots.every((root) => where.includes(root)) : where.includes(folded(phrase));
+}

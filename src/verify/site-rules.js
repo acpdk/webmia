@@ -4,6 +4,7 @@ import { headersFile } from "../headers.js";
 import { legalPageProblems } from "../legal/index.js";
 import { oneLine } from "./document.js";
 import { factProblems } from "./facts.js";
+import { findableProblems } from "./findable.js";
 import { draftProblems } from "./look.js";
 import { resourceUrls } from "./rules.js";
 
@@ -278,6 +279,7 @@ const RULES = [
   draftProblems,
   exampleProblems,
   completenessProblems,
+  findableProblems,
   linkProblems,
   formProblems,
   weightProblems,

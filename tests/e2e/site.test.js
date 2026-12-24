@@ -54,7 +54,7 @@ async function finishDesign() {
 }
 
 /** Nobody composes the pages of this test, so what only a composition can avoid is left out. */
-const UNCOMPOSED = ["empty-area", "late-heading"];
+const UNCOMPOSED = ["empty-area", "late-heading", "first-sight", "no-way-on"];
 const composed = (report) => report.problems.filter(({ rule }) => !UNCOMPOSED.includes(rule));
 
 const rules = (report) => [...new Set(composed(report).map((problem) => problem.rule))];

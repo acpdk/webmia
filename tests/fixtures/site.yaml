@@ -8,6 +8,10 @@ site:
   owner:
     name: Test Site
     email: hello@example.com
+business:
+  trade: test page
+  type: ProfessionalService
+  serves: [Browsers]
 facts:
   - It lasts 3 hours and costs 40 USD.
 strategy:
@@ -16,9 +20,16 @@ strategy:
   primary_action:
     label: Write to us
     href: mailto:hello@example.com
+decisions:
+  psychology: { decision: It names who answers., page: /, words: Test Site }
+  search: { decision: The title says what it is., page: /, words: Test page for browsers }
+  answers: { decision: The page opens with the answer., page: /details/, words: Details }
+  brand: { decision: The name is on every page., page: /, words: Test Site }
+  colour: { decision: Dark on light., page: / }
+  layout: { decision: One column., page: / }
 pages:
   - path: /
-    title: Home page of the tests
+    title: Test page for browsers
     description: What the home page says.
     purpose: Lead to the action.
   - path: /details/

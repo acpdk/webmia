@@ -8,6 +8,8 @@ import { chromium } from "playwright-core";
 import { within } from "../deadline.js";
 import { missingTool, WebmiaError } from "../envelope.js";
 import { SECURITY_HEADERS } from "../headers.js";
+import { readDocument } from "./document.js";
+import { firstSightProblems, scriptedTextProblems } from "./first-sight.js";
 import { layoutProblems } from "./layout.js";
 import { firstScreenProblems } from "./look.js";
 import { mouldProblems } from "./mould.js";
@@ -190,14 +192,18 @@ async function visit(page, url) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
-/** After a change of size or of a control, a picture can switch to another file: waits until it can be drawn. */
+/** After a change of size or of a control, waits until its pictures can be drawn and its transitions end. */
 async function picturesReady(page) {
   await page.evaluate(async (longest) => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     await Promise.race([
-      Promise.allSettled(
-        [...document.images].filter((image) => image.checkVisibility()).map((image) => image.decode()),
-      ),
+      Promise.allSettled([
+        ...[...document.images].filter((image) => image.checkVisibility()).map((image) => image.decode()),
+        ...document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition)
+          .map(({ finished }) => finished),
+      ]),
       new Promise((done) => setTimeout(done, longest)),
     ]);
   }, PICTURES_TIMEOUT);
@@ -219,7 +225,20 @@ async function captureScreens(page, height, path) {
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 }
 
-async function checkPage(browser, { address, viewport, others, name, screenshots, pictureLevel, ...source }) {
+/** What a page says to who has just arrived, and to who reads it without running its scripts. */
+async function meaningProblems(address, page, { about, dist, files }) {
+  const file = files.find(({ path }) => addressOf(path) === address);
+  const html = readDocument(await readFile(join(dist, file.path), "utf8"));
+  return [
+    ...(address === "/" ? await firstSightProblems(address, page, about) : []),
+    ...(await scriptedTextProblems(address, page, { html, language: about.language })),
+  ];
+}
+
+async function checkPage(
+  browser,
+  { address, viewport, others, name, screenshots, pictureLevel, about, ...source },
+) {
   const context = await browser.newContext({ viewport, reducedMotion: "reduce", serviceWorkers: "block" });
   const foreign = new Set();
   const received = new Map();
@@ -237,6 +256,7 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
       ...(await readingProblems(address, page, { isPhone: name === "mobile" })),
       ...(name === "desktop" && address === "/" ? await mouldProblems(address, page) : []),
       ...(pictureLevel && address === "/" ? await firstScreenProblems(address, page, pictureLevel) : []),
+      ...(about && name === "mobile" ? await meaningProblems(address, page, { ...source, about }) : []),
       ...(await privacyProblems(address, page, context, foreign)),
       ...weightProblems(address, received, viewport),
     );
@@ -302,6 +322,7 @@ export async function browserProblems({
   addresses,
   screenshots,
   pictureLevel,
+  about,
   pageTimeout = PAGE_TIMEOUT,
 }) {
   const browser = await launch();
@@ -314,7 +335,7 @@ export async function browserProblems({
       for (let next = waiting.shift(); next; next = waiting.shift()) {
         const [order, address] = next;
         const sizes = VIEWPORTS.map((size) =>
-          checkPage(browser, { ...size, address, screenshots, pictureLevel, origin, dist, files }),
+          checkPage(browser, { ...size, address, screenshots, pictureLevel, about, origin, dist, files }),
         );
         const moving = VIEWPORTS.map(({ viewport }) =>
           movingProblems(browser, { viewport, address, origin, dist, files }),

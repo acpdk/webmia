@@ -4,9 +4,14 @@ import { test } from "node:test";
 import { staticProblems } from "../src/verify/index.js";
 import { exampleSite } from "./support/site.js";
 
-const LEGAL = '<a href="/privacy/">Privacy</a> <a href="/legal-notice/">Legal notice</a>';
+const LEGAL =
+  '<a href="mailto:hello@example.com">Write to us</a> <a href="/privacy/">Privacy</a> <a href="/legal-notice/">Legal notice</a>';
 
 const OPERATOR = "Test Site, hello@example.com. Secretaría Anticorrupción y Buen Gobierno.";
+
+const MARK = '<header><a href="/">Test Site</a></header>';
+
+const DATA = '<script type="application/ld+json">{"@type":["ProfessionalService"]}</script>';
 
 const WORDS = "word ".repeat(80);
 
@@ -16,7 +21,7 @@ function html(page, { url, body = "", robots } = {}) {
     <meta name="viewport" content="width=device-width">
     <meta property="og:image" content="${url}/share.jpg"><meta name="description" content="${page.description}">
     <meta name="robots" content="${index}"><link rel="canonical" href="${url}${page.path}">
-    </head><body><main><h1>${page.title}</h1>${body}${LEGAL}<p>${OPERATOR}</p><p>${WORDS}</p></main></body></html>`;
+    </head><body>${MARK}${page.path === "/" ? DATA : ""}<main><h1>${page.title}</h1>${body}${LEGAL}<p>${OPERATOR}</p><p>${WORDS}</p></main></body></html>`;
 }
 
 /** Checks a clean built site after `change` edits its files. */

@@ -95,7 +95,7 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 
 - No `[[PENDING` left: `grep -r "\[\[PENDING" src/pages` prints nothing.
 - `webmia verify --browser` passes for the production build.
-- The look review in `design.md` was made on the last build, has at least 16 of 20, or 15 if nobody else could look,
+- The look review in `design.md` was made on the last build, has at least 18 of 22, or 16 if nobody else could look,
   and no zero.
 - Every sentence that states something about the business has its entry in `facts`.
 

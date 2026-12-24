@@ -45,7 +45,7 @@ in the [debt](debt.md), or when this document does not link to it. A new guarant
 | Publishing | [Only a checked build is uploaded](guarantees/only-a-checked-build-is-uploaded.md) · [nothing changes without yes](guarantees/nothing-changes-without-yes.md) · [nothing is taken over](guarantees/nothing-is-taken-over.md) · [publishing works on a real Cloudflare account](guarantees/publishing-works-on-a-real-cloudflare-account.md) (not tested yet) |
 | Your files | [No foreign file is lost over SFTP](guarantees/no-foreign-file-is-lost-over-sftp.md) · [a cut can be put right](guarantees/a-cut-can-be-put-right.md) · [no folder with content is written](guarantees/no-folder-with-content-is-written.md) |
 | Privacy | [No cookies, storage or other companies](guarantees/no-cookies-storage-or-other-companies.md) · [the legal pages name who answers](guarantees/the-legal-pages-name-who-answers.md) · [no country is assumed](guarantees/no-country-is-assumed.md) |
-| Honesty | [No unconfirmed number is uploaded](guarantees/no-unconfirmed-number-is-uploaded.md) · [an invented business says so](guarantees/an-invented-business-says-so.md) |
+| Honesty | [No unconfirmed number is uploaded](guarantees/no-unconfirmed-number-is-uploaded.md) · [an invented business says so](guarantees/an-invented-business-says-so.md) · [what search engines are told is on the site](guarantees/what-search-engines-are-told-is-on-the-site.md) · [a decision is on the page that proves it](guarantees/a-decision-is-on-the-page-that-proves-it.md) |
 | Design and access | [No covered text](guarantees/no-covered-text.md) · [words and menus work on a phone](guarantees/words-and-menus-work-on-a-phone.md) · [interactive parts work for everyone](guarantees/interactive-parts-work-for-everyone.md) · [the template's own look never goes online](guarantees/the-templates-own-look-never-goes-online.md) |
 | The command | [One answer and a documented exit code](guarantees/one-answer-and-a-documented-exit-code.md) · [a silent server cannot hang the command](guarantees/a-silent-server-cannot-hang-the-command.md) |
 
@@ -56,8 +56,8 @@ in the [debt](debt.md), or when this document does not link to it. A new guarant
 
 | Module | Knows about |
 |---|---|
-| `site-file.js`, `draw.js`, `paths.js`, `headers.js`, `legal/`, `verify/document.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `deploy/sftp-plan.js`, `pack/platforms.js`, `pack/zip.js` | Data only |
-| `build.js`, `init.js`, `pack/index.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/reading.js`, `verify/shape.js`, `verify/mould.js`, `verify/look.js`, `verify/live.js`, `verify/index.js`, `process.js`, `deploy/remote.js` | Files, browser, network |
+| `site-file.js`, `business.js`, `draw.js`, `paths.js`, `headers.js`, `legal/`, `verify/document.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `verify/findable.js`, `deploy/sftp-plan.js`, `pack/platforms.js`, `pack/zip.js` | Data only |
+| `build.js`, `init.js`, `pack/index.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/reading.js`, `verify/shape.js`, `verify/mould.js`, `verify/look.js`, `verify/first-sight.js`, `verify/live.js`, `verify/index.js`, `process.js`, `deploy/remote.js` | Files, browser, network |
 | `deploy/index.js` | What is the same in every host: the plan, the approval and the gate |
 | `deploy/cloudflare.js`, `deploy/sftp.js` | One host each, with the same six operations |
 | `cli.js`, `envelope.js` | Arguments and answers |

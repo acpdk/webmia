@@ -9,7 +9,7 @@ function brokenPieces() {
   const LARGE = 32;
   const TIGHTEST = -0.045;
   /** These scripts put spaces between words, and do not break them at the end of a line. */
-  const LETTERS = /[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]{2,}/gu;
+  const LETTERS = /[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]{2,}|\p{Nd}[\p{Nd}.,:]*\p{Nd}/gu;
   const ENDS_IN_LETTER = /[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]$/u;
   const STARTS_WITH_LETTER = /^[\p{Script=Latn}\p{Script=Grek}\p{Script=Cyrl}]/u;
   const range = document.createRange();
@@ -140,7 +140,7 @@ export async function pieceProblems(address, page) {
   const { split, tight, cut, glued } = await page.evaluate(brokenPieces);
   return [
     ["split-figure", split, `a figure and its unit are on two lines at ${width} px`],
-    ["split-word", cut, `a large word is cut in two at ${width} px`],
+    ["split-word", cut, `a large word or figure is cut in two at ${width} px`],
     ["tight-letters", tight, "letters under -0.045em apart touch"],
     ["glued-link", glued, "there is no space between a link and the word beside it"],
   ].flatMap(([rule, found, detail]) =>

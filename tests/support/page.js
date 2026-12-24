@@ -12,7 +12,15 @@ export async function pageChecker(defaultRules) {
   return {
     base,
     lastScreenshots: () => join(base, `screenshots-${pages}`),
-    async layoutOf({ body, css = "", header = "", direction = "ltr", files = {}, rules = defaultRules }) {
+    async layoutOf({
+      body,
+      css = "",
+      header = "",
+      direction = "ltr",
+      files = {},
+      about,
+      rules = defaultRules,
+    }) {
       pages += 1;
       const dist = join(base, String(pages));
       await mkdir(dist);
@@ -30,6 +38,7 @@ export async function pageChecker(defaultRules) {
         dist,
         files: Object.keys(written).map((path) => ({ path })),
         addresses: ["/"],
+        about,
         screenshots: join(base, `screenshots-${pages}`),
       });
       return problems

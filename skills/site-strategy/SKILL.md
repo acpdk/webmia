@@ -54,7 +54,7 @@ recommended option and record it in your final summary.
 4. **Visual idea.** Find something true of this business and no other: a gesture, a material, a
    tool, a place. Write it in `design.idea`. In `avoid`, list the looks this trade always uses and
    the ones a model produces by default (see Defaults).
-5. **Proof.** Collect real proof: names, figures, photos, certificates. No proof means saying less,
+5. **Proof.** `honest-persuasion` decides which doubt each one resolves. Collect real proof: names, figures, photos, certificates. No proof means saying less,
    never inventing it. Invented reviews, counters and "only 2 left" are not persuasion, and many
    countries punish them.
 6. **Law.** Write in `legal` the operator's country and every country the business really addresses.

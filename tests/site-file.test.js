@@ -54,6 +54,17 @@ test("a text that is too long is named by its start and its length", async () =>
 });
 
 const cases = {
+  "a kind of business that schema.org does not have": (data) => {
+    data.business.type = "Bakary";
+  },
+  "a place without an address or a region": (data) => delete data.business.serves,
+  "an hour that no clock shows": (data) => {
+    data.business.hours = [{ days: ["Monday"], opens: "24:10", closes: "08:00" }];
+  },
+  "a decision on a page that does not exist": (data) => {
+    data.decisions.colour.page = "/colours/";
+  },
+  "a decision of psychology without its proof": (data) => delete data.decisions.psychology.words,
   "a path without a final slash": (data) => {
     data.pages[1].path = "/details";
   },
@@ -167,4 +178,15 @@ test("the legal warning goes away only after a professional review", async () =>
     data.content = "example";
   });
   assert.equal(legalWarnings(example).length, 0);
+});
+
+test("the kind of business is one or several, and an online one needs no place", async () => {
+  const typeOf = async (business) =>
+    (await exampleSite((data) => Object.assign(data, { business: { trade: "x", ...business } }))).business
+      .type;
+  assert.deepEqual(await typeOf({ type: "OnlineStore" }), ["OnlineStore"]);
+  assert.deepEqual(await typeOf({ type: ["Bakery", "CafeOrCoffeeShop"], serves: ["x"] }), [
+    "Bakery",
+    "CafeOrCoffeeShop",
+  ]);
 });
