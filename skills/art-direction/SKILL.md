@@ -36,64 +36,68 @@ recommended option and say so at the end.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Which pictures can we use? | Your own photos, taken with my shot list if there are none (recommended) / licensed photos that do not claim to be you / rendered objects / drawings / only letters | *Always*, step 2 |
+| Which pictures can we use? | Your own photos, taken with my shot list if there are none (recommended) / licensed photos that do not claim to be you / rendered objects / drawings / only letters | *Always*, step 3 |
 
 `design.imagery: type` is only for a user who asked for no pictures. It is never the way out of not
 having any.
 
 ## Workflow
 
-1. **Look at good work first.** Open four to six current sites from Awwwards and siteInspire, as
+1. **Draw the structure.** Run `webmia draw` and take one hand, as [references/structures.md](references/structures.md)
+   says. It comes before looking and before thinking of a look: the first idea of a model is the page every site has.
+2. **Look at good work.** Open four to six current sites from Awwwards and siteInspire, as
    [references/galleries.md](references/galleries.md) says: the best of this trade and two of other
    trades with the right mood. Name each one: "a modern look" is not a reference. Capture them at 1440 and 360 px. For each, write one line on how
    it composes, what it shows, how its type behaves and what moves. Take principles, never a layout or
    an asset. If pages can be read but not opened in a browser, use the gallery's
    own pictures, and say in `design.md` which references were read and not seen. If no gallery can be reached,
    do not look for another way in: write that none was seen, and give the time to a third round of the style
-   frame, judged with [what the best share](references/galleries.md).
-2. **Get the pictures.** Follow [references/imagery.md](references/imagery.md) before any layout.
-   Pictures decide the composition, so a layout made without them ends as text with holes. Aim for one
-   lead picture strong enough to fill a screen for the home page, one of its own for each content page, and
-   some details. Record each in
+   frame. Look for sites built like the hand, whatever their trade.
+3. **Get the pictures,** of the kind the hand says. Follow [references/imagery.md](references/imagery.md) before any layout.
+   Pictures decide the composition, so a layout made without them ends as text with holes. Aim for
+   the pictures the structure needs on the home page, one of its own for each content page, and some details. Record each in
    `src/images/SOURCES.md`, and set `design.imagery`.
-3. **Write `design.md`** in the site's folder, never in `public/`:
-   - the direction and the signature interaction, from
-     [references/interaction.md](references/interaction.md), and how they differ from the last sites made, if there are any;
+4. **Write `design.md`** in the site's folder, never in `public/`:
+   - the hand, value by value, with what each becomes in this trade, and which one was changed and why;
+   - the signature interaction, from [references/interaction.md](references/interaction.md);
    - the idea, and the references with what each one teaches;
    - colours with their job, from [references/type-and-colour.md](references/type-and-colour.md);
    - typefaces, six sizes and where each is used;
-   - a storyboard: every section of every page with its content, its picture and its composition from
-     [references/composition.md](references/composition.md). Neighbours never share one, and none
-     serves more than twice in the site, openings included;
+   - a storyboard: a drawing in text of the home page, whole, on a desktop and on a phone, showing how the structure holds all
+     its content; and for the other pages each part with its content, its picture and its composition from
+     [references/composition.md](references/composition.md). None serves more than twice in the site;
    - where light comes from and which things are in front of others;
    - motion: one main moment, and the states of every control, from
      [references/motion.md](references/motion.md);
    - header, footer and favicon, drawn for this site.
-4. **Argue with the plan.** Cover the business's name: whose site is it? Cross out what any
-   competitor could use, and what a model writes by default (see Defaults). Replace it.
-5. **Style frame.** Build only the first screen, one inner section and the signature interaction in rough, with real pictures and words,
+5. **Argue with the plan.** Cover the business's name: whose site is it? Cross out what any
+   competitor could use, and what a model makes by default (see Defaults). If the home page can be told as "a
+   heading and a picture, then a section, then another", the structure was lost on the way: go back to it.
+6. **Style frame.** Build only the first screen, one inner section and the signature interaction in rough, with real pictures and words,
    at both widths. Put the captures beside the references and correct until they hold up. Do two
    rounds at least: the first one never does.
-6. **Hand over** to `astro-build` with `design.md`. Come back for the look review before `verify`.
+7. **Hand over** to `astro-build` with `design.md`. Come back for the look review before `verify`.
 
 ## Defaults
 
-- A home page tells its story in five to nine scenes, as far as confirmed facts go. Two real facts
+- The hand decides the shape of the home page, its length included. A short page that answers everything is finished. Two real facts
   shown large beat six vague paragraphs.
-- The first screen shows the product, the place or the people, large. It shows part of what follows,
-  so that people scroll.
-- At 1440 px every scene uses the width: no column of text at the left with half a screen empty by
+- The first screen is full of what its structure opens with: the tool working, the list with its facts, the words well
+  set, or a picture. Never a heading on an empty background.
+- At 1440 px everything uses the width: no column of text at the left with half a screen empty by
   accident. Emptiness is fine when it frames something.
-- Boldness goes to one or two scenes. The others are quiet, but composed: quiet is not unfinished.
-- Avoid what gives a page away as made by default: flat full-width bands; three equal cards with
+- Boldness goes to one or two places. The rest is quiet, but composed: quiet is not unfinished.
+- Avoid what gives a page away as made by default. The page: a bar that ends in a button and follows people down; heading,
+  paragraph and button beside a picture; text and image in turns; a slider because something had to move; questions that unfold; a last
+  scene that repeats the action; a dark footer under a light page. `verify` counts these and warns with `usual-page`. The look: flat full-width bands; three equal cards with
   icons; geometric SVG drawings in place of photos; a cream background with serif and terracotta;
   near-black with one acid colour; a purple gradient; a small label in capitals above every heading;
   one word of the heading in another colour; everything fading up as it appears.
 
 ## Review gate
 
-- `design.md` exists, names the references seen or says that none could be, and no two neighbouring scenes share a composition
-  and none is used more than twice, openings included.
+- `design.md` exists, names the references seen or says that none could be, holds the hand, and the home page as built has the structure of the hand from its first screen to its
+  last; no composition is used more than twice.
 - `src/images/SOURCES.md` has a line, with licence, for every file in `src/images/`.
 - `design.md` says what people do on the page, what changes and what they understand because of it.
 - The style frame has captures at both widths, and its [look review](references/look-review.md) is
@@ -107,19 +111,21 @@ having any.
 - Everything is large → nothing leads → keep one dominant thing per screen and shrink the rest.
 - It looks empty → more decoration does not help → give the scene a picture, a fact or a better
   crop, or join it with its neighbour.
-- The site looks like the last one → the direction was not changed → take another from the table in
-  `interaction.md`, different in three columns.
+- `usual-page`, or the site looks like the last one → the hand stayed in `design.md`, or only in the first screen → rebuild
+  the home page from its structure, not its colours.
+- The structure is there and people cannot find the price or the telephone → it became a game → the facts go in sight, in words, inside
+  the same structure.
 - A trend copied from a reference → it dates the site to that year → keep it only if the idea needs it.
 
 ## Resources
 
-- [references/galleries.md](references/galleries.md): where to look and what the best share. Read at
-  step 1.
-- [references/imagery.md](references/imagery.md): getting, making and treating pictures. Read at step 2.
-- [references/composition.md](references/composition.md): compositions with their CSS. Read at step 3.
+- [references/structures.md](references/structures.md): the hands of `webmia draw`, and sites built like each structure. Read at step 1.
+- [references/galleries.md](references/galleries.md): where to look. Read at step 2.
+- [references/imagery.md](references/imagery.md): getting, making and treating pictures. Read at step 3.
+- [references/composition.md](references/composition.md): compositions with their CSS. Read at step 4.
 - [references/type-and-colour.md](references/type-and-colour.md): sizes, spacing, palettes and depth.
-  Read at step 3.
-- [references/interaction.md](references/interaction.md): directions, signature interactions and 3D. Read
-  before step 3.
-- [references/motion.md](references/motion.md): states, scroll and page changes. Read at step 3.
-- [references/look-review.md](references/look-review.md): the score. Read at steps 5 and 6.
+  Read at step 4.
+- [references/interaction.md](references/interaction.md): signature interactions and 3D. Read
+  before step 4.
+- [references/motion.md](references/motion.md): states, scroll and page changes. Read at step 4.
+- [references/look-review.md](references/look-review.md): the score. Read at steps 6 and 7.

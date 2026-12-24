@@ -30,23 +30,20 @@ uses, or to mail and telephone.
 - One question, one page. A subject that people search for by its name earns a page; three lines do not.
 - Most sites end with five to nine, plus the legal ones. A single long page suits one event, one object or
   one person, and whoever asked for a landing page: it answers every question of the row, in order, with links to its own scenes as menu.
-- **Each page is finished**: its own opening, picture, order and ending. An inner page that is a title and
+- **Each page is finished**: its own opening, order and ending. An inner page that is a title and
   two paragraphs is worse than none: join it to another.
 
 ## The home page
 
-It answers, in this order, what a visitor wonders: what is this, is it for me, what do I get, can I trust
-it, how much, what now. Choose the scenes this site needs; do not use them all:
+It answers what a visitor wonders: what is this, is it for me, what do I get, can I trust it, how much, what now. **These are
+questions, not sections.** One screen can answer four of them, a table two more, and the order is the one this visitor
+has: who arrives with an emergency wants the telephone, who compares wants the price.
 
-1. **Opening**: what it is, for whom, where, and the action.
-2. **The offer**: the two to five things on sale, each leading to its page.
-3. **The difference**: the one thing others do not do, shown and not claimed.
-4. **How it works**: steps from the first contact to the end, with times.
-5. **Proof**: finished work, figures, people. Reviews only if they are real, with name and source.
-6. **Price**: or how it is worked out, with an example.
-7. **The people** or the place, with names.
-8. **Doubts**: four to eight real questions, with direct answers.
-9. **Closing**: the action again, with what happens after pressing it.
+Which form it takes is not decided here: `webmia draw` deals it, and `art-direction` builds it. Write in `purpose` the questions
+and the facts that answer them, not a list of scenes.
+
+Nothing of this goes in by habit: questions that unfold, a table of prices, three steps, a last call to act. Each one is there if a
+visitor of this site misses it, and in the page where they would look for it. Reviews only if they are real, with name and source.
 
 ## The inner pages
 

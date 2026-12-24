@@ -6,6 +6,9 @@ In a test with the same page and only the main picture changed, a real photo of 
 most trust (46 %), a generic picture less (33 %) and no picture the least (21 %) [1]. It covered two
 trades and one country, so read it as a direction, not as a figure to quote.
 
+The hand says the **kind** of picture; this page says how to get it. Things on a table seen from a corner, with a soft light at one side, is
+what every render ends up being when nobody decides: make it only if the hand asks for one object.
+
 ## Where to get them, in this order
 
 1. **The user's own.** Ask for originals, not the ones sent by a chat app, which shrinks them. If there
@@ -21,8 +24,7 @@ trades and one country, so read it as a direction, not as a figure to quote.
    after them, mark on the shot list the pictures that only the user can give, and say it in your summary.
 4. **Generated images**, for mood and material only, if the user agrees. Never people, places, work or
    products that visitors would take for real. Look at hands, letters and repeated patterns at 100 %.
-5. **Drawings**, when drawing is the idea: one hand, one stroke, texture and overlaps. Circles and
-   rectangles in flat colours are diagrams, not illustration.
+5. **Drawings**, when the hand asks for one. See [below](#drawn-by-code).
 
 Do not download a picture from a search page or from another site: without a licence it is not usable.
 
@@ -83,6 +85,20 @@ shifts the colours that must match the page.
 10. Water and glass must let light through for shadow rays, or what is behind them turns black.
 
 A render without texture and soft shadows looks older than no picture.
+
+## Drawn by code
+
+A line of ink, cut paper, two inks, an engraving, a plan or isometric blocks can be made with SVG, with Python or with Blender's lines, and
+stand beside a photograph if they are made with the patience of one:
+
+- **From something real.** Trace proportions from facts: the plan of a real kind of building, the parts of the real tool, the map
+  data of a public source with its licence. Invented geometry is what looks like a diagram of nothing.
+- **Many marks, none alike.** An engraving has hundreds of lines whose thickness follows the light. Cut paper has edges that
+  waver, layers and one shadow. A print has grain and inks that do not quite meet. Generate them with a fixed seed.
+- **One scale and one stroke** in all the site, and a level of detail that rewards coming close.
+- **Isometric blocks** repeat a few pieces, and the drawing says a quantity or a place: a warehouse, a street, a day.
+- Heavy drawings are saved as pictures; what people press stays as SVG, with links that have names.
+- Circles, rectangles and waves in flat colours are not illustration. Neither is a person made of ovals.
 
 ## Files
 

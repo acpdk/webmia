@@ -59,7 +59,7 @@ spoken in many.
    business, what nobody knows is left out, never invented.
 4. **Create.** `webmia init <folder> --answers <file>`, then `npm ci` in the folder. The command
    refuses a folder with content.
-5. **Write it** with `copywriting`: the voice, the home page and the skeleton of the others, in `copy.md`. Then **give it a look** with
+5. **Draw** its structure: `webmia draw`, and take one hand as `art-direction` says. **Write it** with `copywriting`: the voice, the home page in that structure and the skeleton of the others, in `copy.md`. Then **give it a look** with
    `art-direction`: references, pictures and `design.md`. Then build **all** the pages with `astro-build`, and
    the legal ones with `privacy-legal`.
 6. **Check** with `verify`, first as a preview.
@@ -85,7 +85,7 @@ passing `.webmia/verify.json` to step 6, no preview seen by the user to step 7.
 - With `content: real`, every fact in `site.yaml` came from the user or from what they already publish, and
   so did the countries. With `content: example`, no review, prize or certificate is invented.
 - Every page of `site.yaml` is written, designed and passes `webmia verify --browser` without warnings of
-  `thin-page`, `share-image`, `image-weight`, `empty-area`, `late-heading`, `broken-label` or `busy-background`, or each one left has its reason in `design.md`.
+  `thin-page`, `usual-page`, `share-image`, `image-weight`, `empty-area`, `late-heading`, `broken-label` or `busy-background`, or each one left has its reason in `design.md`.
 
 ## Gotchas
 

@@ -249,23 +249,21 @@ function moveControls(end) {
 
 /**
  * Looks again with the controls at each end: a page is seen in every position, not only in the first one.
- * `look` answers with the problems of the page as it is, and `capture` saves what people see.
+ * `look` answers with the problems of the page as it is, and `known` has those already found.
  */
-export async function movedProblems(page, { look, capture }) {
+export async function movedProblems(page, { look, screens, known }) {
+  const seen = new Set(known.map(({ rule, detail }) => rule + detail));
+  const isNew = ({ rule, detail }) => rule !== "empty-area" && !seen.has(rule + detail);
   const problems = [];
   for (const end of ["first", "last"]) {
     if (!(await page.evaluate(moveControls, end))) break;
     await page.waitForTimeout(SETTLE);
-    await capture(end);
+    await page.screenshot({ path: `${screens}-moved-${end}.png` });
     /** A bar that stays would be measured over whatever is under it here. */
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    const found = await look();
-    problems.push(
-      ...found.map((problem) => ({
-        ...problem,
-        detail: `${problem.detail} (controls at the ${end} position)`,
-      })),
-    );
+    const at = `(controls at the ${end} position)`;
+    const found = (await look()).filter(isNew);
+    problems.push(...found.map((problem) => ({ ...problem, detail: `${problem.detail} ${at}` })));
   }
   return problems;
 }

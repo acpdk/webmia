@@ -10,6 +10,7 @@ import { missingTool, WebmiaError } from "../envelope.js";
 import { SECURITY_HEADERS } from "../headers.js";
 import { layoutProblems } from "./layout.js";
 import { firstScreenProblems } from "./look.js";
+import { mouldProblems } from "./mould.js";
 import { pieceProblems, readingProblems } from "./reading.js";
 import { movedProblems, shapeProblems } from "./shape.js";
 import { addressOf } from "./site-rules.js";
@@ -231,6 +232,7 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
       ...(await pieceProblems(address, page)),
       ...(await shapeProblems(address, page)),
       ...(await readingProblems(address, page, { isPhone: name === "mobile" })),
+      ...(name === "desktop" && address === "/" ? await mouldProblems(address, page) : []),
       ...(pictureLevel && address === "/" ? await firstScreenProblems(address, page, pictureLevel) : []),
       ...(await privacyProblems(address, page, context, foreign)),
       ...weightProblems(address, received, viewport),
@@ -251,15 +253,11 @@ async function checkPage(browser, { address, viewport, others, name, screenshots
     }
     await page.setViewportSize(viewport);
     await picturesReady(page);
-    const known = new Set(problems.map(({ rule, detail }) => rule + detail));
-    const moved = await movedProblems(page, {
-      look: async () => {
-        const found = [...(await layoutProblems(address, page)), ...(await shapeProblems(address, page))];
-        return found.filter(({ rule, detail }) => !known.has(rule + detail) && rule !== "empty-area");
-      },
-      capture: (end) => page.screenshot({ path: `${screens}-moved-${end}.png` }),
-    });
-    problems.push(...moved);
+    const look = async () => [
+      ...(await layoutProblems(address, page)),
+      ...(await shapeProblems(address, page)),
+    ];
+    problems.push(...(await movedProblems(page, { look, screens, known: problems })));
     return { problems, screenshot };
   } catch (cause) {
     problems.push(error("page-failed", address, cause.message.split("\n")[0]));

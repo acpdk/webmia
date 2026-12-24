@@ -7,13 +7,14 @@ up with it through `padding-inline: var(--page-edge)`, only on something as wide
 its percentages measure the column. If every scene goes to the edges of the screen, set
 `--page-edge: var(--page-margin)` for the header and the footer too, or they stay behind on a wide screen.
 
-Choose by content. Never use the same one twice in a row, nor more than twice in the site: count them in
+These are pieces to use inside the structure of the hand, for what it leaves open and for the other pages. A home page is not
+a pile of them. Choose by content. Never use the same one twice in a row, nor more than twice in the site: count them in
 `design.md`. Change at least one of these from scene
 to scene: side of the weight, scale of the main thing, background, density.
 
 | Composition | Good for | Turns bad when |
 |---|---|---|
-| **Filled screen**: a picture to the edges, few words in its quiet area | Opening, one pause in the middle | The words need a veil to be read |
+| **Filled screen**: a picture to the edges, few words in its quiet area | An opening that shows a place, one pause in the middle | The words need a veil to be read |
 | **Uneven halves**: picture in 7 columns that leaves by one edge, words in 4 | A service, a person | The halves are equal, or alternate left and right down the page |
 | **Overlap**: a second picture, a figure or a card crosses the edge of the first | Depth, a detail with its context | It covers a face or a word |
 | **Letters as picture**: one or two words from edge to edge, cropped or behind a cut-out | A name, a price, a phone | Several scenes do it |
@@ -22,7 +23,7 @@ to scene: side of the weight, scale of the main thing, background, density.
 | **Reel**: pictures that leave the screen, with `scroll-snap-type: x proximity` | Work done, varieties | It hides what people must see |
 | **Rich table**: real rows with large figures, generous height and a state on hover | Prices, dates, sizes | It is squeezed into cards |
 | **Quote alone**: one real sentence, large, with its author | Proof | Nobody said it |
-| **Closing scene**: picture or colour, the action again, the contact, the map as a link | The end of the home page | It is repeated on every page |
+| **Closing scene**: picture or colour, the action again, the contact, the map as a link | A page that ends in a decision | It is the end of every page, or repeats what the page already said |
 
 ## Bases
 

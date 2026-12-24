@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
+import { STRUCTURES } from "./draw.js";
 import { badInput } from "./envelope.js";
 import { isInside, isSafeRelativePath } from "./paths.js";
 
@@ -66,6 +67,8 @@ const page = z.strictObject({
 
 const design = z.strictObject({
   idea: text(500),
+  /** How the home page is made, from the hand of `webmia draw` that was taken. */
+  structure: z.enum(Object.keys(STRUCTURES)).optional(),
   /** `type` is for a site that is only letters by choice: its first screen needs no picture. */
   imagery: z.enum(["photos", "renders", "illustration", "type"]).default("photos"),
   avoid: z.array(text(200)).max(20),
@@ -189,7 +192,7 @@ const isSameOrNested = (left, right) => isInside(left, right) || isInside(right,
 
 /** The start of a text that is wrong, so that nobody has to count the lines of a list to find it. */
 function startOf(data, path) {
-  const value = path.reduce((inside, key) => inside?.[key], data);
+  const value = path.reduce((inside, key) => inside[key], data);
   return typeof value === "string" && value.length > SHOWN_START
     ? ` ("${value.slice(0, SHOWN_START)}…", ${value.length} characters)`
     : "";

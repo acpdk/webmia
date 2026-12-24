@@ -7,9 +7,10 @@ const action = site.strategy.primary_action;
 ---
 
 <Base page={page}>
-  <section class="section">
-    <h1>[[PENDING: what the visitor gets, in one sentence]]</h1>
-    <p>[[PENDING: who it is for and why they can trust it]]</p>
-    <a class="button" href={action.href}>{action.label}</a>
-  </section>
+  <!-- Build the structure of design.md here, whole: this is only what it has to hold. -->
+  <div class="section">
+    <h1>[[PENDING: the heading, in the form of the hand]]</h1>
+    <p>[[PENDING: what, for whom and where]]</p>
+    <p><a href={action.href}>{action.label}</a></p>
+  </div>
 </Base>

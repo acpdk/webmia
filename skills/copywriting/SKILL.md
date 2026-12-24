@@ -43,11 +43,12 @@ Only when this skill is used alone; inside `web-start` the brief has settled the
 
 1. **Voice.** In `copy.md`, in the site's folder, write: who speaks, to whom, three features of how they
    speak, five words they use, five they never would, and formal or informal "you".
-2. **Opening of the home page.** Write ten headings by different routes: the result, the doubt, the
-   object, the place, the price, what it is not. Choose the one a competitor could not sign. Under it,
-   one or two sentences with what, for whom and where.
-3. **The skeleton of every page** in `copy.md`: its opening, whole, and the heading and the one thing each scene has to
-   say. The home page is written whole. The text of the other scenes is written in the page itself,
+2. **Opening of the home page.** Its form is the "heading" of the hand in `design.md` or of `webmia draw`: a sign, a name, a figure, a
+   question, an instruction, a caption, a list or a paragraph. Write ten of that form and choose the one a competitor could not sign.
+   What, for whom and where are in sight beside it. A heading that is clever before it is clear is the habit of a
+   machine: no aphorisms, no wordplay with the trade, no "X that Y" in two halves.
+3. **The skeleton of every page** in `copy.md`: its opening, whole, and the heading and the one thing each part has to
+   say. The home page is written whole, in the form of its structure: a list is written as rows, a document as clauses, a board as today. The text of the other parts is written in the page itself,
    in the same voice, so that nothing is written twice. Follow
    [references/craft.md](references/craft.md). Each heading alone must tell the page to someone who only
    reads headings.

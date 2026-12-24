@@ -163,9 +163,6 @@
   }
 
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-4);
@@ -238,9 +235,7 @@
   .site-footer {
     display: grid;
     gap: var(--space-5) var(--space-4);
-    padding: var(--space-6) var(--page-edge) var(--space-4);
-    background: var(--color-text);
-    color: var(--color-background);
+    padding: var(--space-5) var(--page-edge) var(--space-4);
   }
 
   .site-footer a {

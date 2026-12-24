@@ -56,8 +56,8 @@ in the [debt](debt.md), or when this document does not link to it. A new guarant
 
 | Module | Knows about |
 |---|---|
-| `site-file.js`, `paths.js`, `headers.js`, `legal/`, `verify/document.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `deploy/sftp-plan.js`, `pack/platforms.js`, `pack/zip.js` | Data only |
-| `build.js`, `init.js`, `pack/index.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/reading.js`, `verify/shape.js`, `verify/look.js`, `verify/live.js`, `verify/index.js`, `process.js`, `deploy/remote.js` | Files, browser, network |
+| `site-file.js`, `draw.js`, `paths.js`, `headers.js`, `legal/`, `verify/document.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `deploy/sftp-plan.js`, `pack/platforms.js`, `pack/zip.js` | Data only |
+| `build.js`, `init.js`, `pack/index.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/reading.js`, `verify/shape.js`, `verify/mould.js`, `verify/look.js`, `verify/live.js`, `verify/index.js`, `process.js`, `deploy/remote.js` | Files, browser, network |
 | `deploy/index.js` | What is the same in every host: the plan, the approval and the gate |
 | `deploy/cloudflare.js`, `deploy/sftp.js` | One host each, with the same six operations |
 | `cli.js`, `envelope.js` | Arguments and answers |
