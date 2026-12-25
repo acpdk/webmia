@@ -45,7 +45,8 @@ computer. The shared setup (Node.js and the locked packages) is in `.github/acti
 
 A test that fails once and passes when repeated is a failure: its cause is looked for, and it is not just run again. More
 time or another try is not a fix. `weekly-count` lists the runs that passed only when repeated and the ones that failed on
-`main`, by job, in the summary of its run. It never fails on what it counts.
+`main`, by job, in the summary of its run. It never fails on what it counts. A random test prints its seed, and `WEBMIA_FUZZ_SEED`
+repeats it.
 
 ## Security
 
