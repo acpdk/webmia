@@ -3,12 +3,13 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { isMaintainerOnly } from "../.github/scripts/contribution-gate.mjs";
 import { attacks, failOpen, plainComments, silentErrors } from "../scripts/checks/code.js";
-import { brokenLinks, guarantees, limits } from "../scripts/checks/documents.js";
+import { brokenLinks, guarantees, limitRows, limits } from "../scripts/checks/documents.js";
 import { repositoryFiles } from "../scripts/checks/files.js";
-import { installScripts, shrinkwraps, unusedPackages } from "../scripts/checks/packages.js";
+import { installScripts, shrinkwraps, unusedPackages, versions } from "../scripts/checks/packages.js";
 import { skills } from "../scripts/checks/skills.js";
 import { conflictMarkers, hiddenCharacters, longFiles } from "../scripts/checks/text.js";
 import { workflows } from "../scripts/checks/workflows.js";
+import { doubled } from "../scripts/limits.js";
 import { changedRanges } from "../scripts/mutants.js";
 
 const filesOf = (files) => new Map(Object.entries(files));
@@ -107,7 +108,7 @@ test("finds links to files and headings that do not exist", () => {
 const DEBT = "| ID | What |\n|---|---|\n| D1 | x |";
 const TESTS = 'test("works", () => {});';
 
-test("a guarantee needs a test or a debt row, its heading as a name, and a link from the foundations", () => {
+test("a guarantee needs a test or a debt row, its heading as a name, and a place in the table", () => {
   const found = ({
     claim = "- Test: tests/a.test.js::works",
     path = "it-holds",
@@ -116,6 +117,7 @@ test("a guarantee needs a test or a debt row, its heading as a name, and a link 
     guarantees(
       filesOf({
         "docs/FOUNDATIONS.md": `## Security model\n\n| Threat | Guarantee |\n|---|---|\n| x | [y](${link}) |\n\n## Next`,
+        "docs/guarantees.md": `| Safe | [y](${link}) |`,
         "docs/debt.md": DEBT,
         "tests/a.test.js": TESTS,
         [`docs/guarantees/${path}.md`]: `# It holds\n\n${claim}\n`,
@@ -198,6 +200,30 @@ test("finds packages that nobody uses, that run something when installed, or loc
   const lock = { packages: { "node_modules/a/node_modules/evil": { hasInstallScript: true } } };
   assert.equal(installScripts(files({ "package-lock.json": JSON.stringify(lock) })).length, 1);
   assert.equal(shrinkwraps(files({ "template/npm-shrinkwrap.json": "{}" })).length, 1);
+});
+
+test("the plugin and the command say the same version", () => {
+  const found = (version) =>
+    versions(
+      filesOf({
+        "package.json": '{"version":"1.0.0"}',
+        ".claude-plugin/plugin.json": JSON.stringify({ version }),
+      }),
+    ).length;
+  assert.equal(found("1.0.0"), 0);
+  assert.equal(found("1.0.1"), 1);
+});
+
+test("a limit is doubled whatever it is made of, and only that one", () => {
+  const code = "const MAX_A = 5;\nexport const MAX_AB = 2 * KB;\n";
+  assert.equal(doubled(code, "MAX_A"), "const MAX_A = 2 * (5);\nexport const MAX_AB = 2 * KB;\n");
+  assert.equal(doubled(code, "MAX_AB"), "const MAX_A = 5;\nexport const MAX_AB = 2 * (2 * KB);\n");
+  assert.throws(() => doubled(code, "MAX_B"), /not on a line of its own/);
+  const table =
+    "| Limit | Where | Value | Tests |\n|---|---|---|---|\n| `MAX_A` | `src/a.js` | 5 | a::b<br>c::d |";
+  assert.deepEqual(limitRows(filesOf({ "docs/limits.md": table })), [
+    { id: "src/a.js MAX_A", constant: "MAX_A", file: "src/a.js", tests: ["a::b", "c::d"] },
+  ]);
 });
 
 test("every skill is in the list that installs them, and the list has no other", () => {

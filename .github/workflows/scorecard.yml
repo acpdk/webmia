@@ -1,6 +1,6 @@
 # OpenSSF Scorecard: rates how the repository protects what it publishes (pinned actions, rights of the
 # token, protection of main, random tests, review) each week and after each push to main, shows the findings
-# in code scanning and publishes the score. See docs/ci.md.
+# in code scanning and publishes the score. See docs/runner.md.
 name: scorecard
 
 on:

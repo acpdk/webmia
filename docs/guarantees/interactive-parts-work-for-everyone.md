@@ -1,5 +1,7 @@
 # Interactive parts work for everyone
 
+Part of the [guarantees](../guarantees.md).
+
 The interactive parts work with the keyboard, with less motion and when their scene fails.
 
 - Test: tests/e2e/parts.test.js::a range moves its scene with the keyboard, smoothly or at once

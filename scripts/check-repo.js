@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { attacks, failOpen, plainComments, silentErrors } from "./checks/code.js";
 import { brokenLinks, guarantees, limits } from "./checks/documents.js";
 import { repositoryFiles } from "./checks/files.js";
-import { installScripts, shrinkwraps, unusedPackages } from "./checks/packages.js";
+import { installScripts, shrinkwraps, unusedPackages, versions } from "./checks/packages.js";
 import { skills } from "./checks/skills.js";
 import { conflictMarkers, hiddenCharacters, longFiles } from "./checks/text.js";
 import { workflows } from "./checks/workflows.js";
@@ -23,6 +23,7 @@ const CHECKS = [
   shrinkwraps,
   installScripts,
   unusedPackages,
+  versions,
 ];
 
 const files = repositoryFiles(fileURLToPath(new URL("..", import.meta.url)));

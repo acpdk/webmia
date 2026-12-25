@@ -1,4 +1,4 @@
-# Fast tier: every pull request to main. See docs/ci.md.
+# Fast tier: every pull request to main. See docs/runner.md.
 name: ci-fast
 
 on:
@@ -39,15 +39,8 @@ jobs:
           # Every commit, for the search for secrets and the age of new packages.
           fetch-depth: 0
       - uses: $/.github/actions/setup
-      - name: offline.sh blocks the network
-        run: |
-          .github/scripts/offline.sh true
-          status=0
-          .github/scripts/offline.sh curl -sS --max-time 5 https://registry.npmjs.org > /dev/null || status=$?
-          case $status in
-            6 | 7) ;;
-            *) echo "::error::offline.sh: curl exited with $status, not 6 or 7"; exit 1 ;;
-          esac
+      - name: offline.sh isolates what it runs
+        run: .github/scripts/offline-test.sh
       - run: .github/scripts/offline.sh npm run ci:fast
       - run: npm run advisories
       - name: new packages are at least 7 days old

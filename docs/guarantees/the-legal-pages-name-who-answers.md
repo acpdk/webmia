@@ -1,5 +1,7 @@
 # The legal pages name who answers
 
+Part of the [guarantees](../guarantees.md).
+
 The legal pages say who answers for the site and where to complain in each known country.
 
 - Test: tests/verify.test.js::the legal pages name the operator and, for each country, where to complain

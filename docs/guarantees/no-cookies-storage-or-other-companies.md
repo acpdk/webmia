@@ -1,5 +1,7 @@
 # No cookies, storage or other companies
 
+Part of the [guarantees](../guarantees.md).
+
 A site that uses cookies, browser storage or other companies' servers does not pass.
 
 The checks look for the known ways, in the pages, in the scripts and in a browser. Code written to hide

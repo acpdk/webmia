@@ -1,4 +1,4 @@
-# Long passes that a pull request cannot wait for. A failed run is the notice. See docs/ci.md.
+# Long passes that a pull request cannot wait for. A failed run is the notice. See docs/runner.md.
 name: nightly
 
 on:

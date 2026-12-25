@@ -1,5 +1,5 @@
 # Full tier: every pull request to main, and every night so new advisories are found without changes.
-# The `ci-full` job sums up and always reports, so it can stay a required check. See docs/ci.md.
+# The `ci-full` job sums up and always reports, so it can stay a required check. See docs/runner.md.
 name: ci-full
 
 on:
@@ -29,6 +29,8 @@ jobs:
       - uses: $/.github/actions/setup
       - run: .github/scripts/retry.sh npx playwright-core install --with-deps chromium
       - run: npm run e2e
+      # Doubles each limit in a copy of the code: a test must notice.
+      - run: npm run limits
 
   coverage:
     runs-on: ubuntu-24.04
@@ -49,6 +51,8 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup
       - run: npm run advisories
+      - run: .github/scripts/retry.sh npm ci --prefix template --ignore-scripts --no-audit --no-fund
+      - run: .github/scripts/retry.sh npm run signatures
 
   # Breaks each changed line on purpose: a break that no test notices fails.
   mutants:

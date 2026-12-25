@@ -6,6 +6,8 @@ const WORKFLOW = /^\.github\/workflows\/.*\.ya?ml$/;
 const PERMISSIONS = new Map([
   ["ci-fast ci-fast issues: read", "sees whether main is frozen"],
   ["contribution-gate gate pull-requests: write", "closes and comments on pull requests"],
+  ["sources archive contents: write", "uploads the packages to the releases"],
+  ["weekly-count count actions: read", "reads the runs and their jobs"],
   ["scorecard analysis security-events: write", "shows the findings in code scanning"],
   ["scorecard analysis id-token: write", "proves which repository publishes the score"],
 ]);

@@ -1,6 +1,6 @@
-name: Idea
-description: A skill, a host, a check or a change in how WebmIA works.
-labels: [enhancement]
+name: Idea or design feedback
+description: A skill, a host or a check, or criticism of the design, the code or the skills.
+labels: [design]
 body:
   - type: textarea
     id: problem
@@ -12,7 +12,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: What you propose
+      label: What you propose or would change
   - type: markdown
     attributes:
       value: For a new dependency, say who maintains it, its age, its license and what it replaces.

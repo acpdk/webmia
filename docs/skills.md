@@ -1,4 +1,6 @@
-# How to write a skill
+# Writing a skill
+
+Part of the [foundations](FOUNDATIONS.md).
 
 The same standard as [ForjIA](https://github.com/acpdk/forjia/blob/main/docs/AUTHORING.md), based on the
 [Agent Skills specification](https://agentskills.io/specification). `scripts/check-repo.js` enforces

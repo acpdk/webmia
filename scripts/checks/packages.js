@@ -50,3 +50,11 @@ export const unusedPackages = (files) =>
       .filter((name) => !NAMED_ELSEWHERE.has(name) && !new RegExp(`["']${name}["'/]`).test(sources))
       .map((name) => `${folder}package.json: nothing uses ${name}`);
   });
+
+/** The plugin says the same version as the command. */
+export function versions(files) {
+  const [command, plugin] = ["package.json", ".claude-plugin/plugin.json"].map(
+    (path) => JSON.parse(files.get(path)).version,
+  );
+  return command === plugin ? [] : [`.claude-plugin/plugin.json says ${plugin} and package.json ${command}`];
+}

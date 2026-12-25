@@ -1,5 +1,7 @@
 # No value becomes a command
 
+Part of the [guarantees](../guarantees.md).
+
 What comes from `site.yaml`, an argument or Cloudflare's answer cannot become a command or an option of another program.
 
 - Test: tests/deploy.test.js::a rollback target must be a version id, never an option

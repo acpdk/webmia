@@ -1,5 +1,7 @@
 # Limits
 
+Part of the [foundations](FOUNDATIONS.md).
+
 What WebmIA takes at most of each thing, so that no input can make it work without end. Over a limit it
 does not have to work, but it must fail cleanly: an error that says so, and nothing half done.
 
@@ -7,6 +9,9 @@ does not have to work, but it must fail cleanly: an error that says so, and noth
 table, when one listed here does not exist, or when a named test does not exist. One without a test says
 `Not tested` and the row of [debt.md](debt.md) that explains it. A limit under another name is added by hand to the
 text below.
+
+`npm run limits`, part of `ci-full`, checks that those tests see the limit being broken: in a copy of the code it doubles
+each one in turn, and fails unless its tests then fail.
 
 | Limit | Where | Value | Tests |
 |---|---|---|---|

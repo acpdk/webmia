@@ -1,5 +1,7 @@
 # One answer and a documented exit code
 
+Part of the [guarantees](../guarantees.md).
+
 Every command answers with one envelope and a documented exit code.
 
 - Test: tests/cli.test.js::every answer is one envelope with the same keys

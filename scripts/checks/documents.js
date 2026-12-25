@@ -3,6 +3,7 @@ import { matching, tableRows } from "./files.js";
 
 const DEBT = "docs/debt.md";
 const FOUNDATIONS = "docs/FOUNDATIONS.md";
+const INDEX = "docs/guarantees.md";
 const GUARANTEES = /^docs\/guarantees\/[^/]+\.md$/;
 const LIMITS = "docs/limits.md";
 /** A constant with one of these words in its name is a limit of what WebmIA takes. */
@@ -48,7 +49,7 @@ const isDebt = (files, text) => {
 
 /**
  * Each guarantee is a file named after its heading, with tests that exist or a debt row that says why
- * there is none, and the foundations link to it from the security model or from the pillars.
+ * there is none, and is in the table of all of them. Each threat of the security model links to one.
  */
 export function guarantees(files) {
   const foundations = files.get(FOUNDATIONS);
@@ -62,9 +63,9 @@ export function guarantees(files) {
       const claims = [...text.matchAll(/^- (Test|Not tested): (.+)$/gm)];
       return [
         ...(posix.basename(path, ".md") === slug(heading) ? [] : ["is not named after its heading"]),
-        ...(foundations.includes(`](guarantees/${posix.basename(path)})`)
+        ...(files.get(INDEX).includes(`](guarantees/${posix.basename(path)})`)
           ? []
-          : [`is not linked from ${FOUNDATIONS}`]),
+          : [`is not linked from ${INDEX}`]),
         ...(claims.length > 0 ? [] : ["has no test"]),
         ...claims
           .filter(([, kind, value]) => !(kind === "Test" ? isTest(files, value) : isDebt(files, value)))
@@ -74,12 +75,21 @@ export function guarantees(files) {
   ];
 }
 
+/** The rows of the table of limits, with the constant, its file and the tests that go over it. */
+export const limitRows = (files) =>
+  tableRows(files.get(LIMITS)).map(([name, path, , tests]) => {
+    const [constant, file] = [name, path].map((cell) => cell.replaceAll("`", ""));
+    return {
+      id: `${file} ${constant}`,
+      constant,
+      file,
+      tests: tests.split("<br>").map((test) => test.trim()),
+    };
+  });
+
 /** Every limit in the code is listed with the tests that go over it, or with the debt row that says why not. */
 export function limits(files) {
-  const rows = tableRows(files.get(LIMITS)).map(([name, path, , tests]) => ({
-    id: `${path.replaceAll("`", "")} ${name.replaceAll("`", "")}`,
-    tests: tests.split("<br>").map((test) => test.trim()),
-  }));
+  const rows = limitRows(files);
   const inCode = matching(files, /^src\/.*\.js$/).flatMap(([path, text]) =>
     [...text.matchAll(LIMIT)].map(([, name]) => `${path} ${name}`),
   );

@@ -38,7 +38,7 @@ export const MAINTAINER_ONLY = [
   /(^|\/)\.(npmrc|nvmrc|gitattributes|gitleaks\.toml|gitleaksignore)$/,
   /(^|\/)(\.?biome\.jsonc?|stryker\.config\.json)$/,
   /(^|\/)zizmor\.ya?ml$/,
-  /^docs\/(FOUNDATIONS|limits)\.md$/,
+  /^docs\/(FOUNDATIONS|guarantees|limits|naming)\.md$/,
   /^docs\/guarantees\//,
 ];
 

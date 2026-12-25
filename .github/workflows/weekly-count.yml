@@ -1,0 +1,38 @@
+# Once a week: how many runs passed only when they were repeated, and how many failed on main, in the log and
+# in the summary of the run. See docs/runner.md.
+#
+# It only reads, through the API, the runs and their jobs; it checks out the scripts and runs no other code.
+name: weekly-count
+
+on:
+  schedule:
+    # Off the hour: GitHub delays or drops scheduled runs at busy times.
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-count
+
+jobs:
+  count:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # reads the runs and their jobs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      # `shell: bash` makes a failed count fail the step despite the pipe.
+      - shell: bash
+        run: >-
+          node --input-type=module -e
+          'import { main } from "./.github/scripts/weekly-count.mjs"; await main();'
+          | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
