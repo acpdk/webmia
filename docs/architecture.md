@@ -19,8 +19,8 @@ Its rules are in `src/site-file.js`, and [the site file](../skills/web-start/ref
 
 | Module | Knows about |
 |---|---|
-| `site-file.js`, `business.js`, `draw.js`, `paths.js`, `headers.js`, `legal/`, `verify/document.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `verify/findable.js`, `deploy/sftp-plan.js`, `pack/platforms.js`, `pack/zip.js` | Data only |
-| `build.js`, `init.js`, `pack/index.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/reading.js`, `verify/shape.js`, `verify/mould.js`, `verify/look.js`, `verify/first-sight.js`, `verify/live.js`, `verify/index.js`, `process.js`, `deploy/remote.js` | Files, browser, network |
+| `business.js`, `draw.js`, `paths.js`, `headers.js`, `legal/`, `verify/document.js`, `verify/rules.js`, `verify/site-rules.js`, `verify/facts.js`, `verify/findable.js`, `deploy/sftp-plan.js`, `pack/platforms.js`, `pack/zip.js` | Data only |
+| `site-file.js`, `build.js`, `init.js`, `pack/index.js`, `dist.js`, `verify/browser.js`, `verify/layout.js`, `verify/reading.js`, `verify/shape.js`, `verify/mould.js`, `verify/look.js`, `verify/first-sight.js`, `verify/live.js`, `verify/index.js`, `process.js`, `deadline.js`, `deploy/remote.js` | Files, browser, network, time |
 | `deploy/index.js` | What is the same in every host: the plan, the approval and the gate |
 | `deploy/cloudflare.js`, `deploy/sftp.js` | One host each, with the same six operations |
 | `cli.js`, `envelope.js` | Arguments and answers |

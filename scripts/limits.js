@@ -17,20 +17,26 @@ export function doubled(code, constant) {
   return code.replace(line, "$12 * ($2);");
 }
 
-/** Whether every test passes in `folder`. One that takes too long does not. */
-async function pass(folder, tests) {
+/** What the first test of `tests` that fails in `folder` prints, or undefined. One that takes too long fails. */
+async function failureOf(folder, tests) {
   for (const test of tests) {
     const [path, title] = test.split("::");
     const pattern = `^${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
     const child = spawn(process.execPath, ["--test", `--test-name-pattern=${pattern}`, path], {
       cwd: folder,
-      stdio: "ignore",
+      stdio: ["ignore", "pipe", "pipe"],
       timeout: TIMEOUT,
     });
+    let output = "";
+    for (const stream of [child.stdout, child.stderr]) {
+      stream.setEncoding("utf8").on("data", (chunk) => {
+        output += chunk;
+      });
+    }
     const code = await new Promise((resolve, reject) => child.on("error", reject).on("close", resolve));
-    if (code !== 0) return false;
+    if (code !== 0) return output || "nothing: it took too long";
   }
-  return true;
+  return undefined;
 }
 
 /** Why the tests of a limit prove nothing, or undefined: they fail as they are, or pass with twice the limit. */
@@ -39,10 +45,11 @@ async function problemOf({ id, constant, file, tests }, paths) {
   try {
     for (const path of paths) await cp(join(ROOT, path), join(folder, path));
     for (const path of PACKAGES) await symlink(join(ROOT, path), join(folder, path));
-    if (!(await pass(folder, tests))) return `${id}: its tests fail without touching it`;
+    const failure = await failureOf(folder, tests);
+    if (failure) return `${id}: its tests fail without touching it\n${failure}`;
     const target = join(folder, file);
     await writeFile(target, doubled(await readFile(target, "utf8"), constant));
-    return (await pass(folder, tests)) ? `${id}: no test notices twice the limit` : undefined;
+    return (await failureOf(folder, tests)) ? undefined : `${id}: no test notices twice the limit`;
   } finally {
     await rm(folder, { recursive: true });
   }

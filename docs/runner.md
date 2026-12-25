@@ -13,7 +13,7 @@ computer. The shared setup (Node.js and the locked packages) is in `.github/acti
 | `scorecard` | Every Monday at 05:11 UTC and after each merge | [OpenSSF Scorecard](https://scorecard.dev), which publishes a score of how the repository is protected |
 | `dependencies` | Every Monday at 04:41 UTC | `npm run outdated` |
 | `weekly-count` | Every Monday at 05:23 UTC | `.github/scripts/weekly-count.mjs` over the last seven days of `ci-fast`, `ci-full` and `nightly` |
-| `sources` | When a lock file changes in `main` | `.github/scripts/sources.mjs`, which [keeps a copy of each package](dependencies.md#sources-archive) |
+| `sources` | When a lock file changes in `main`, and every Monday at 05:47 UTC | `.github/scripts/sources.mjs`, which [keeps a copy of each package](dependencies.md#sources-archive) |
 | `contribution-gate` | Every 15 minutes | The minimum for pull requests from outside, in [CONTRIBUTING.md](../CONTRIBUTING.md) |
 
 | Command | What fails |
@@ -24,7 +24,7 @@ computer. The shared setup (Node.js and the locked packages) is in `.github/acti
 | `npm run fuzz` | The same random tests with 20,000 cases each. `WEBMIA_FUZZ_SEED` repeats the seed that a failure prints |
 | `npm run mutants` | Tests that notice fewer than 90 % of the breaks made on purpose in the code. It takes about 15 minutes with four processors |
 | `npm run mutants:changed -- <commit>` | A break in a line changed since `<commit>` that no test notices |
-| `npm run coverage` | Under 88 % of the lines, 92 % of the branches or 90 % of the functions of `src/`, without counting the browser tests `verify/layout.js`, `verify/reading.js`, `verify/shape.js` or `verify/mould.js`, which run inside a page and only they reach |
+| `npm run coverage` | Under 88 % of the lines, 92 % of the branches or 90 % of the functions of `src/`, without counting the browser tests `verify/layout.js`, `verify/reading.js`, `verify/shape.js`, `verify/mould.js` or `verify/first-sight.js`, which run inside a page and only they reach |
 | `npm run limits` | A [limit](limits.md) that can be doubled in the code without its tests noticing. Needs Chromium |
 | `npm run signatures` | A package that the npm registry did not sign |
 | `npm run advisories` | A package with a known vulnerability, in the command or in the template |

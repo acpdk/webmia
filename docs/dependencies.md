@@ -38,18 +38,20 @@ read. The browser tests, which build a site and use local servers, run with the 
 
 ## Sources archive
 
-Every npm package that a lock file has named in any commit of `main` is kept outside git, so that any commit still
-builds if npm withdraws a version. On each change of a lock file in `main`, the `sources` workflow downloads the original
+Every npm package that a lock file has named in any commit of `main` is kept outside git, so that old commits still
+install if npm withdraws a version. On each change of a lock file in `main`, and every Monday, the `sources` workflow downloads the original
 `.tgz` of each package not yet kept, checks it against the SHA-512 in the lock file and uploads it to the release
 `sources-<year>` (then `sources-<year>-2` and so on, past GitHub's 1000 files a release). The lock file vouches for every
-byte, so the archive needs no signature of its own. Each package keeps its own license, inside it. The libraries
+byte, so the archive needs no signature of its own. A run uploads at most 400, because GitHub limits them by the hour, and the
+next one goes on. One that cannot be downloaded fails the run and stops no other. Each package keeps its own license, inside it. The libraries
 under the LGPL are left out ([D18](debt.md)).
 
-To install without npm's registry:
+To install without npm's registry, at any commit, with [`gh`](https://cli.github.com) signed in:
 
 ```sh
-node .github/scripts/sources.mjs restore /path/to/packages   # downloads and checks what the lock files name
-npm cache add /path/to/packages/*.tgz
+git show origin/main:.github/scripts/sources.mjs > /tmp/sources.mjs
+node /tmp/sources.mjs restore /tmp/packages   # downloads and checks what the lock files of this folder name
+npm cache add /tmp/packages/*.tgz
 npm ci --offline --ignore-scripts
 npm ci --offline --ignore-scripts --prefix template
 ```

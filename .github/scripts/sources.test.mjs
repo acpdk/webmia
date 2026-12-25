@@ -14,6 +14,7 @@ import {
   nextTag,
   packagesOf,
   restore,
+  UPLOADS_PER_RUN,
 } from "./sources.mjs";
 
 const integrityOf = (content) => `sha512-${createHash("sha512").update(content).digest("base64")}`;
@@ -30,7 +31,7 @@ function stand(content = (url) => url.split("/").at(-1)) {
     done,
     download: async (...where) => Buffer.from(content(where.at(-1))),
     create: async (tag) => done.push(tag),
-    upload: async (tag, asset) => done.push(`${tag} ${asset}`),
+    upload: async (tag, files) => done.push(`${tag} ${files.map(({ asset }) => asset).join(" ")}`),
   };
 }
 
@@ -72,14 +73,14 @@ test("only what no release holds is uploaded, to the newest release of the year"
     ["sources-2027-2", []],
   ]);
   const packages = ["a", "b", "c"].map((asset) => wanted(asset));
-  assert.equal(await archive({ packages, releases, year: 2027, host }), 1);
+  assert.equal((await archive({ packages, releases, year: 2027, host })).uploaded, 1);
   assert.deepEqual(host.done, ["sources-2027-10 c"]);
 });
 
 test("a release is opened when there is none for the year, and when the last one is full", async () => {
   const host = stand();
   await archive({ packages: [wanted("a"), wanted("b")], releases: new Map(), year: 2027, host });
-  assert.deepEqual(host.done, ["sources-2027", "sources-2027 a", "sources-2027 b"]);
+  assert.deepEqual(host.done, ["sources-2027", "sources-2027 a b"]);
   const full = stand();
   const releases = new Map([["sources-2027", Array(ASSETS_PER_RELEASE).fill("x")]]);
   await archive({ packages: [wanted("a")], releases, year: 2027, host: full });
@@ -89,7 +90,8 @@ test("a release is opened when there is none for the year, and when the last one
 test("a package that is not what the lock file names is neither uploaded nor brought back", async () => {
   const host = stand(() => "something else");
   const packages = [wanted("a")];
-  await assert.rejects(archive({ packages, releases: new Map(), year: 2027, host }), /a is not what/);
+  const { problems } = await archive({ packages, releases: new Map(), year: 2027, host });
+  assert.match(problems.join(), /a: is not what/);
   assert.deepEqual(host.done, []);
   const folder = await mkdtemp(join(tmpdir(), "webmia-sources-"));
   const releases = new Map([["sources-2027", ["a"]]]);
@@ -99,6 +101,24 @@ test("a package that is not what the lock file names is neither uploaded nor bro
   assert.equal(await restore({ packages, releases, folder, host: stand() }), 1);
   assert.equal(await readFile(join(folder, "a"), "utf8"), "a");
   await rm(folder, { recursive: true });
+});
+
+test("a package that npm withdrew stops no other", async () => {
+  const host = stand((url) => {
+    if (url.endsWith("gone")) throw new Error("answered 404");
+    return url.split("/").at(-1);
+  });
+  const packages = ["a", "gone", "b"].map((asset) => wanted(asset));
+  const result = await archive({ packages, releases: new Map(), year: 2027, host });
+  assert.deepEqual(result, { uploaded: 2, left: 0, problems: ["gone: answered 404"] });
+  assert.deepEqual(host.done, ["sources-2027", "sources-2027 a b"]);
+});
+
+test("a run uploads only what GitHub takes in an hour, and says what is left", async () => {
+  const host = stand();
+  const packages = Array.from({ length: UPLOADS_PER_RUN + 7 }, (_, index) => wanted(`p${index}`));
+  const { uploaded, left } = await archive({ packages, releases: new Map(), year: 2027, host });
+  assert.deepEqual([uploaded, left], [UPLOADS_PER_RUN, 7]);
 });
 
 test("a download that fails is tried again, and given up after four times", async () => {

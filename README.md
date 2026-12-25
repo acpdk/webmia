@@ -160,6 +160,7 @@ Both `ci-fast` and `ci-full` must pass before a pull request is merged. GitHub's
 npm ci --ignore-scripts && npm ci --prefix template --ignore-scripts
 npm run ci:fast
 npm run ci:full
+npm run mutants:changed -- origin/main   # breaks each changed line on purpose
 ```
 
 ## Repository

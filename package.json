@@ -36,7 +36,7 @@
     "age": "node scripts/check-dependencies.js age",
     "outdated": "node scripts/check-dependencies.js outdated",
     "ci:fast": "npm run lint && npm run check && npm test",
-    "ci:full": "npm run ci:fast && npm run coverage && npm run advisories && npm run e2e"
+    "ci:full": "npm run ci:fast && npm run coverage && npm run advisories && npm run signatures && npm run e2e && npm run limits"
   },
   "dependencies": {
     "axe-core": "4.14.1",

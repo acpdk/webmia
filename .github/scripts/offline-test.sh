@@ -21,6 +21,6 @@ esac
 WEBMIA_PROBE=1 "$offline" sh -c 'test -z "${WEBMIA_PROBE:-}"' || fail "a variable of the runner went through"
 "$offline" sudo -n true 2> /dev/null && fail "sudo works"
 "$offline" touch .git/probe 2> /dev/null && fail ".git can be written"
-"$offline" sh -c 'test -z "$(ls -A /run)"' || fail "/run shows the local services"
+"$offline" sh -c 'test -z "$(find /run -type s 2> /dev/null)"' || fail "/run shows the local services"
 
 echo "offline.sh isolates what it runs."

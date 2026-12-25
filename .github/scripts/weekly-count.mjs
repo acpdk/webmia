@@ -11,6 +11,10 @@ export const DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE = 100;
 const WORKFLOWS = ["ci-fast.yml", "ci-full.yml", "nightly.yml"];
+/** A scheduled run that passes its time limit is cancelled. */
+const FAILED = new Set(["failure", "timed_out", "cancelled"]);
+/** Fails on purpose until the freeze ends, and then `ci-fast` is run again. */
+const FREEZE_STEP = "main is not frozen";
 /** The job that only sums up the others. */
 const SUMMARY_JOB = "ci-full";
 
@@ -38,7 +42,10 @@ const runsSince = (api, repository, workflow, since) =>
 async function failedJobs(api, repository, run, attempt) {
   const path = `/repos/${repository}/actions/runs/${run.id}/attempts/${attempt}/jobs`;
   const failed = (await allPages(api, path, (page) => page.jobs))
-    .filter(({ conclusion }) => conclusion === "failure" || conclusion === "timed_out")
+    .filter(({ conclusion }) => FAILED.has(conclusion))
+    .filter(
+      ({ steps = [] }) => !steps.some((step) => step.name === FREEZE_STEP && step.conclusion === "failure"),
+    )
     .map(({ name }) => name);
   return failed.length > 1 ? failed.filter((name) => name !== SUMMARY_JOB) : failed;
 }
@@ -79,7 +86,7 @@ export async function count({ api, repository, now }) {
       const jobs = await repeatedJobs(api, repository, run);
       if (jobs.length > 0) repeated.push(named(jobs));
     }
-    if (run.conclusion === "failure" && run.event !== "pull_request") {
+    if (FAILED.has(run.conclusion) && run.event !== "pull_request" && run.head_branch === "main") {
       failed.push(named(await failedJobs(api, repository, run, run.run_attempt)));
     }
   }
@@ -89,7 +96,7 @@ export async function count({ api, repository, now }) {
     `Finished runs of ci-fast, ci-full and nightly: ${runs.length}`,
     "",
     ...section("Passed only when run again", repeated),
-    ...section("Failed without a pull request", failed),
+    ...section("Failed on main", failed),
   ].join("\n");
 }
 

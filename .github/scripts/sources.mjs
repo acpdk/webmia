@@ -1,6 +1,6 @@
 /**
  * Keeps every npm package that a lock file of `main` has ever named, as the original `.tgz`, in the
- * releases `sources-<year>[-<n>]`, so that any commit of `main` still builds if npm withdraws a version.
+ * releases `sources-<year>[-<n>]`, so that old commits of `main` still install if npm withdraws a version.
  * Each file is checked against the SHA-512 of its lock file before it is uploaded and again when it is
  * brought back. It only downloads: no package's code runs here. See docs/dependencies.md.
  */
@@ -15,6 +15,10 @@ import { fileURLToPath } from "node:url";
 const LOCKS = ["package-lock.json", "template/package-lock.json"];
 /** GitHub refuses more assets than this in one release. */
 export const ASSETS_PER_RELEASE = 1000;
+/** GitHub takes some 80 new files a minute and 500 an hour. */
+const BATCH = 50;
+const BATCH_WAIT_MS = 60_000;
+export const UPLOADS_PER_RUN = 400;
 const TRIES = 4;
 const WAIT_MS = 5_000;
 const TIMEOUT_MS = 120_000;
@@ -58,27 +62,52 @@ const newest = (releases, year) =>
     .sort((one, other) => one.localeCompare(other, "en", { numeric: true }))
     .at(-1);
 
+const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
+
+/** The packages of `batch` that are what the lock file names, and why each of the others is not here. */
+async function fetched(batch, host) {
+  const files = [];
+  const problems = [];
+  for (const { asset, url, integrity } of batch) {
+    try {
+      const content = await host.download(url);
+      if (!isWanted(content, integrity)) throw new Error("is not what the lock file names");
+      files.push({ asset, content });
+    } catch (error) {
+      problems.push(`${asset}: ${error.message}`);
+    }
+  }
+  return { files, problems };
+}
+
 /**
- * Uploads each of `packages` that no release holds. `releases` maps each tag to the names of its files;
- * `host` has `download(url)`, `create(tag)` and `upload(tag, asset, content)`. Returns how many it uploaded.
+ * Uploads the first of `packages` that no release holds, as many as GitHub takes in an hour; the next run
+ * goes on. `releases` maps each tag to the names of its files; `host` has `download(url)`, `create(tag)` and
+ * `upload(tag, files)`. One that cannot be downloaded stops no other. Returns `{ uploaded, left, problems }`.
  */
-export async function archive({ packages, releases, year, host }) {
+export async function archive({ packages, releases, year, host, wait = 0 }) {
   const held = new Set([...releases.values()].flat());
   const missing = packages.filter(({ asset }) => !held.has(asset));
+  const now = missing.slice(0, UPLOADS_PER_RUN);
+  const problems = [];
+  let uploaded = 0;
   let tag = newest(releases, year);
   let count = tag ? releases.get(tag).length : 0;
-  for (const { asset, url, integrity } of missing) {
-    const content = await host.download(url);
-    if (!isWanted(content, integrity)) throw new Error(`${asset} is not what the lock file names`);
-    if (!tag || count >= ASSETS_PER_RELEASE) {
+  for (let start = 0; start < now.length; start += BATCH) {
+    if (start > 0) await pause(wait);
+    const batch = await fetched(now.slice(start, start + BATCH), host);
+    problems.push(...batch.problems);
+    if (batch.files.length === 0) continue;
+    if (!tag || count + batch.files.length > ASSETS_PER_RELEASE) {
       tag = nextTag(year, tag);
       await host.create(tag);
       count = 0;
     }
-    await host.upload(tag, asset, content);
-    count++;
+    await host.upload(tag, batch.files);
+    count += batch.files.length;
+    uploaded += batch.files.length;
   }
-  return missing.length;
+  return { uploaded, left: missing.length - now.length, problems };
 }
 
 /** Downloads each of `packages` from the releases into `folder`. `host` has `download(tag, asset)`. */
@@ -103,7 +132,7 @@ export async function download(url, { wait = WAIT_MS } = {}) {
       return Buffer.from(await response.arrayBuffer());
     } catch (error) {
       if (attempt === TRIES) throw error;
-      await new Promise((resolve) => setTimeout(resolve, wait * attempt));
+      await pause(wait * attempt);
     }
   }
 }
@@ -156,18 +185,30 @@ async function archiveHistory(repository) {
           ...["release", "create", tag, "--repo", repository, "--prerelease", "--latest=false"],
           ...["--title", `${tag}: npm packages, not a WebmIA release`],
           "--notes",
-          "The npm packages that WebmIA's lock files name, unmodified and each under its own license, kept so that any commit of main still builds if npm withdraws a version. See docs/dependencies.md.",
+          "The npm packages that WebmIA's lock files name, unmodified and each under its own license, kept so that old commits of main still install if npm withdraws a version. See docs/dependencies.md.",
         ]),
-      upload: async (tag, asset, content) => {
-        const path = join(work, asset);
-        await writeFile(path, content);
-        program("gh", ["release", "upload", tag, path, "--repo", repository, "--clobber"]);
-        await rm(path);
+      upload: async (tag, files) => {
+        const paths = files.map(({ asset }) => join(work, asset));
+        await Promise.all(files.map(({ content }, index) => writeFile(paths[index], content)));
+        const retry = fileURLToPath(new URL("retry.sh", import.meta.url));
+        program(retry, ["gh", "release", "upload", tag, ...paths, "--repo", repository, "--clobber"]);
+        await Promise.all(paths.map((path) => rm(path)));
       },
     };
     const releases = sourceReleases(repository);
-    const uploaded = await archive({ packages, releases, year: new Date().getUTCFullYear(), host });
-    return `${packages.length} packages named, ${uploaded} uploaded`;
+    const year = new Date().getUTCFullYear();
+    const { uploaded, left, problems } = await archive({
+      packages,
+      releases,
+      year,
+      host,
+      wait: BATCH_WAIT_MS,
+    });
+    if (problems.length > 0) {
+      process.exitCode = 1;
+      process.stderr.write(`${problems.join("\n")}\n`);
+    }
+    return `${packages.length} packages named, ${uploaded} uploaded, ${left} left for the next run`;
   } finally {
     await rm(work, { recursive: true });
   }

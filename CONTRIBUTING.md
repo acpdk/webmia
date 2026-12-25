@@ -27,7 +27,7 @@ well that works:
 
 ```sh
 git clone https://github.com/acpdk/webmia && cd webmia
-npm ci && npm ci --prefix template --ignore-scripts
+npm ci --ignore-scripts && npm ci --prefix template --ignore-scripts
 npm run ci:fast
 ```
 
