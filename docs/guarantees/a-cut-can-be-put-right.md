@@ -1,5 +1,7 @@
 # A cut can be put right
 
+Part of the [guarantees](../guarantees.md).
+
 An upload or a rollback cut at any step can be put right completely.
 
 - Test: tests/sftp.test.js::a cut in any step of an update can be undone

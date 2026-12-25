@@ -1,5 +1,7 @@
 # A tampered server stays outside
 
+Part of the [guarantees](../guarantees.md).
+
 A tampered server cannot make WebmIA touch files outside the site's folder.
 
 - Test: tests/sftp-plan.test.js::a manifest cannot name files outside the site folder

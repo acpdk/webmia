@@ -108,6 +108,8 @@ test("changes to .github, even by a rename, are refused", () => {
     ".claude-plugin/marketplace.json",
     "docs/guarantees/no-covered-text.md",
     "docs/limits.md",
+    "docs/guarantees.md",
+    "docs/naming.md",
     "stryker.config.json",
     "docs/FOUNDATIONS.md",
   ]) {

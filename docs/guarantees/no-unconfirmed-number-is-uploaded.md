@@ -1,5 +1,7 @@
 # No unconfirmed number is uploaded
 
+Part of the [guarantees](../guarantees.md).
+
 A site whose text has a number that `site.yaml` does not confirm cannot be uploaded.
 
 - Test: tests/verify.test.js::finds numbers that nobody confirmed, in what is read and in what is heard

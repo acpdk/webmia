@@ -1,5 +1,7 @@
 # Nothing changes without yes
 
+Part of the [guarantees](../guarantees.md).
+
 Without --yes, no public site changes.
 
 - Test: tests/deploy.test.js::without --yes, publishing and rolling back only show the plan

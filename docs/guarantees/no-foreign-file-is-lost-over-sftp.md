@@ -1,5 +1,7 @@
 # No foreign file is lost over SFTP
 
+Part of the [guarantees](../guarantees.md).
+
 Over SFTP, a file WebmIA did not upload is never lost.
 
 - Test: tests/sftp.test.js::publishes, updates, removes only its own files and rolls back twice

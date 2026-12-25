@@ -1,5 +1,7 @@
 # No covered text
 
+Part of the [guarantees](../guarantees.md).
+
 Text under a picture, a decoration or another text is found at seven widths, from 320 to 2560 px, and again with the
 controls of the page at both ends.
 

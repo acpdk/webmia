@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync } from "node:crypto";
 import fs from "node:fs";
 import { join, normalize } from "node:path";
 import ssh2 from "ssh2";
@@ -104,15 +104,23 @@ function serveFiles(sftp, root, control) {
   sftp.on("EXTENDED", (id) => sftp.status(id, STATUS.OP_UNSUPPORTED));
 }
 
+/** The key comes from Node.js: about one in 256 of those that ssh2 makes cannot be read back by ssh2. */
+const newHostKey = () =>
+  generateKeyPairSync("ec", {
+    namedCurve: "prime256v1",
+    privateKeyEncoding: { type: "sec1", format: "pem" },
+    publicKeyEncoding: { type: "spki", format: "pem" },
+  }).privateKey;
+
 /** Starts an SSH server on this computer that accepts one user and password. */
 export async function startSftpServer(root, { password = "test-password" } = {}) {
-  const key = utils.generateKeyPairSync("ed25519");
+  const key = newHostKey();
   const control = { failOn: () => false, ignore: () => false, logins: 0 };
   const clients = new Set();
   control.drop = () => {
     for (const client of clients) client.end();
   };
-  const server = new Server({ hostKeys: [key.private] }, (client) => {
+  const server = new Server({ hostKeys: [key] }, (client) => {
     clients.add(client);
     client.setNoDelay(true);
     client.on("error", () => undefined);
@@ -129,7 +137,7 @@ export async function startSftpServer(root, { password = "test-password" } = {})
     );
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const digest = createHash("sha256").update(utils.parseKey(key.public).getPublicSSH()).digest("base64");
+  const digest = createHash("sha256").update(utils.parseKey(key).getPublicSSH()).digest("base64");
   return {
     port: server.address().port,
     hostKey: `SHA256:${digest.replace(/=+$/, "")}`,

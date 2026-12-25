@@ -3,7 +3,7 @@
 # namespaces that hold only the loopback interface, with an empty /run so no
 # local service can reach out for it. The command cannot use sudo, sees only the
 # variables named below, and .git is read-only. Needs sudo, unshare, mount,
-# setpriv and ip, which Ubuntu's runner images have. See docs/ci.md.
+# setpriv and ip, which Ubuntu's runner images have. See docs/runner.md.
 set -eu
 if [ "$#" -eq 0 ]; then
     echo "usage: offline.sh <command> [<argument>...]" >&2

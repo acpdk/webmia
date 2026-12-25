@@ -1,0 +1,42 @@
+# Keeps every npm package that a lock file of main has ever named, as the original `.tgz` checked against the
+# lock file's SHA-512, in the `sources-*` releases, so old commits of main still install if npm
+# withdraws a version. See docs/dependencies.md.
+#
+# It only downloads: no package's code runs here, which is why its job is the one that may write the
+# repository's contents (its releases).
+name: sources
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - package-lock.json
+      - template/package-lock.json
+      - .github/scripts/sources.mjs
+      - .github/workflows/sources.yml
+  # What a run leaves, because GitHub takes a number of files an hour, or what failed.
+  schedule:
+    - cron: "47 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sources
+
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write # uploads the packages to the releases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every commit, for the lock files of all of main's history.
+          fetch-depth: 0
+      - run: node .github/scripts/sources.mjs archive
+        env:
+          GH_TOKEN: ${{ github.token }}

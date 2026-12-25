@@ -1,5 +1,7 @@
 # Only a checked build is uploaded
 
+Part of the [guarantees](../guarantees.md).
+
 Only a build that passed every check in a browser can be uploaded.
 
 - Test: tests/deploy.test.js::nothing is published unless this exact build passed in a browser

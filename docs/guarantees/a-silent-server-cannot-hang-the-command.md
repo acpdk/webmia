@@ -1,5 +1,7 @@
 # A silent server cannot hang the command
 
+Part of the [guarantees](../guarantees.md).
+
 A server that stops answering cannot hang the command.
 
 - Test: tests/sftp.test.js::a server that stops answering ends in an error

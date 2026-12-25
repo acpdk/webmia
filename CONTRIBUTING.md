@@ -1,33 +1,44 @@
 # Contributing
 
-Thanks for helping. WebmIA is skills (Markdown for language models) plus a small Node.js command.
+WebmIA is a personal project built with language models (see [Why WebmIA](README.md#why-webmia)): skills, in Markdown, and
+a small Node.js command. Most of it is written by models, so the most useful contributions are the ones that test how
+well that works:
+
+- **Bug reports**, above all a site published without approval, a lost file or a leak
+  (report security problems privately, see [SECURITY.md](SECURITY.md)).
+- **Review and criticism** of the code, the design and the skills.
+- **Small, focused pull requests.** Larger changes are best discussed in an issue first, since they must fit
+  [the design](docs/FOUNDATIONS.md) and [the roadmap](docs/roadmap.md).
 
 ## Where to start
 
+- Issues labelled [good first issue](https://github.com/acpdk/webmia/labels/good%20first%20issue) are small and
+  self-contained. Those labelled [help wanted](https://github.com/acpdk/webmia/labels/help%20wanted) ask for review and
+  attacks. Say on the issue that you are taking it.
 - **Try it and say what got in the way**: ask an agent for a website and open an issue with what went wrong.
 - **Publish to a real host.** Cloudflare and SFTP have only run against stand-ins (D1 and D2 in
   [docs/debt.md](docs/debt.md)).
-- **Break it**: a page, a `site.yaml` or a server that gets past a [guarantee](docs/FOUNDATIONS.md#what-is-guaranteed).
+- **Break it**: a page, a `site.yaml` or a server that gets past a [guarantee](docs/guarantees.md).
 - **Check a country** that you know in `src/legal/countries.js`, with its official source.
 - Any other row of the [debt](docs/debt.md) or the [roadmap](docs/roadmap.md). Ask in Discussions before a large
   change.
 
-## Set up
+## Before opening a pull request
 
 ```sh
 git clone https://github.com/acpdk/webmia && cd webmia
-npm ci && npm ci --prefix template --ignore-scripts
+npm ci --ignore-scripts && npm ci --prefix template --ignore-scripts
 npm run ci:fast
 ```
 
 `npm run ci:full` also builds a site and opens it in Chromium: install it with
 `npx playwright-core install chromium` or set `WEBMIA_CHROMIUM`.
 
-## Rules
+Follow the rules in [docs/FOUNDATIONS.md](docs/FOUNDATIONS.md):
 
 - One goal per pull request, with its tests and documentation. A bug fix brings the test that failed.
-- Skills follow [docs/AUTHORING.md](docs/AUTHORING.md).
-- Code follows [these rules](docs/FOUNDATIONS.md#code): plain JavaScript modules, short functions, no shell, only
+- Skills follow [docs/skills.md](docs/skills.md).
+- Code follows [these rules](docs/FOUNDATIONS.md#code-conventions): plain JavaScript modules, short functions, no shell, only
   documentation comments. A command prints one envelope and never asks.
 - Anything that changes a public site shows its plan first and needs `--yes`.
 - Data from outside (`site.yaml`, built pages, answers from a server) is checked where it enters. Each file of `src/`
@@ -36,12 +47,13 @@ npm run ci:fast
 - In what you change, some test must notice each line being broken: `npm run mutants:changed -- origin/main`. For a break
   that changes nothing, write `// Stryker disable next-line <kind>: <why>`.
 - Nothing may assume a country, a language or a direction of writing.
-- A new dependency starts as an issue. It must be at least 7 days old and is pinned.
+- A new package is proposed in an issue first: what it does, why none already used does it, and its repository. It must
+  meet [these rules](docs/dependencies.md#which-package-is-accepted), and the project adds it itself.
 - New debt goes in [docs/debt.md](docs/debt.md). A new promise is a file in
-  `docs/guarantees/` with its test, linked from [docs/FOUNDATIONS.md](docs/FOUNDATIONS.md#what-is-guaranteed).
+  `docs/guarantees/` with its test, linked from [docs/guarantees.md](docs/guarantees.md).
 - Use [Conventional Commits](https://www.conventionalcommits.org), in English. No personal data.
 
-Pull requests are squash-merged. [docs/ci.md](docs/ci.md) explains every check and how `main` is protected.
+Pull requests are squash-merged. [docs/runner.md](docs/runner.md) explains every check and how `main` is protected.
 
 ## A person signs off every commit
 
@@ -70,7 +82,7 @@ that says why, when:
 - it changes what decides how the code is checked, built or which packages it trusts: `.github/`,
   `.claude/`, `.claude-plugin/`, `CLAUDE.md`, `scripts/`, any `package.json`, lock file, `.npmrc`,
   `.nvmrc` or `.gitattributes`, the settings of biome, gitleaks and zizmor, those of
-  Stryker, `docs/FOUNDATIONS.md`, `docs/limits.md` and `docs/guarantees/`. Open an issue instead.
+  Stryker, `docs/FOUNDATIONS.md`, `docs/limits.md`, `docs/naming.md`, `docs/guarantees.md` and `docs/guarantees/`. Open an issue instead.
 
 Drafts are checked once they are marked ready. The rest go to the maintainer, who decides. Changes
 without tests, outside the roadmap or that add nothing are closed with a short note, and so is a pull request whose

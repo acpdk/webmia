@@ -1,5 +1,7 @@
 # Nothing is taken over
 
+Part of the [guarantees](../guarantees.md).
+
 Publishing never takes over what another site or person has there without `--adopt`.
 
 - Test: tests/deploy.test.js::a domain in use is not taken over unless it is adopted
